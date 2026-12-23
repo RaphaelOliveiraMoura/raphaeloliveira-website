@@ -3,7 +3,7 @@ titulo: "Conceito novo do portfólio"
 pergunta: "Qual conceito de abertura dá ao portfólio o impacto do Camp Nou 3D sem deixar de parecer profissional?"
 status: rodando
 aguarda: raphael
-proximo_passo: "Raphael confirma a proposta do estúdio com três visitas; depois, três imagens da mesma câmera (recrutador, dev, futebol)"
+proximo_passo: "Raphael olha o storyboard das três visitas (http://raphaelserver.tail26c7d4.ts.net:4940/20261223-205546-um-estudio-tres-visitas.html) e o mural (http://raphaelserver.tail26c7d4.ts.net:4940/20261223-205430-mural-de-commits.html) e diz o que muda; falta dele um resultado publicável da nata.house ou do Boticário"
 aberto_em: 2026-12-23
 atualizado: 2026-12-23
 sessoes: [94954abf-ef3a-4c72-99b2-a3e391810b80]
@@ -50,3 +50,10 @@ chega naquela imagem: isso é o passo seguinte, com um quadro no Blender e um pr
   janela, os objetos e a ordem do conteúdo; nada fica escondido por perfil. Recrutador: manhã, valor em um
   minuto. Dev: madrugada, raio X do próprio site. Futebol: noite de jogo, com o estádio na janela. Cada
   visita tem link direto. Ordem de construção: recrutador, dev, futebol.
+- **2026-12-23, pedidos do Raphael:** não entendeu a visita do recrutador; no dev quer um quadro no estilo das
+  contribuições do GitHub, grande, imersivo e com diferencial; no futebol, um museu em que as obras são os projetos.
+- **2026-12-23, rodada 2:** storyboard em cenas (`scripts/previas-visitas.sh`) e protótipo do mural em three.js
+  (`experimentos/2026-12-23-mural/`, monta com `montar.mjs`). O mural usa a contagem diária real do GitHub:
+  20.928 contribuições de 2019 a 2026, das quais cerca de 92% em repositório privado. Por isso o site mostra
+  só a contagem, nunca o conteúdo, e os dados não entram no git. Diferencial: a parede se desfaz e vira uma
+  avenida no tempo. Conferido por print em desenho por software; o fps em placa e em celular não foi medido.
