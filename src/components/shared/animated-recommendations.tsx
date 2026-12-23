@@ -42,7 +42,8 @@ export function AnimatedRecommendations({
 
   const isActive = (index: number) => index === active;
 
-  const randomRotateY = () => Math.floor(Math.random() * 21) - 10;
+  // ângulo de -10 a 10 pelo índice: parece sorteado e não muda a cada render
+  const tiltOf = (index: number) => ((index * 13 + 4) % 21) - 10;
 
   useEffect(() => {
     if (!autoplay) return;
@@ -71,13 +72,13 @@ export function AnimatedRecommendations({
                     opacity: 0,
                     scale: 0.9,
                     z: -100,
-                    rotate: randomRotateY(),
+                    rotate: tiltOf(index),
                   }}
                   animate={{
                     opacity: isActive(index) ? 1 : 0.7,
                     scale: isActive(index) ? 1 : 0.95,
                     z: isActive(index) ? 0 : -100,
-                    rotate: isActive(index) ? 0 : randomRotateY(),
+                    rotate: isActive(index) ? 0 : tiltOf(index),
                     zIndex: isActive(index)
                       ? 999
                       : recommendations.length + 2 - index,
@@ -87,7 +88,7 @@ export function AnimatedRecommendations({
                     opacity: 0,
                     scale: 0.9,
                     z: 100,
-                    rotate: randomRotateY(),
+                    rotate: tiltOf(index),
                   }}
                   transition={{
                     duration: 0.4,
