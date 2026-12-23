@@ -3,7 +3,7 @@ titulo: "Conceito novo do portfólio"
 pergunta: "Qual conceito de abertura dá ao portfólio o impacto do Camp Nou 3D sem deixar de parecer profissional?"
 status: rodando
 aguarda: raphael
-proximo_passo: "Raphael olha a página dos nove conceitos e diz quais dois ou três seguem (número) e o que não gostou: http://raphaelserver.tail26c7d4.ts.net:4940/20261223-201504-nove-caminhos-portfolio.html"
+proximo_passo: "Raphael confirma a proposta do estúdio com três visitas; depois, três imagens da mesma câmera (recrutador, dev, futebol)"
 aberto_em: 2026-12-23
 atualizado: 2026-12-23
 sessoes: [94954abf-ef3a-4c72-99b2-a3e391810b80]
@@ -43,3 +43,10 @@ chega naquela imagem: isso é o passo seguinte, com um quadro no Blender e um pr
 - **2026-12-23, rodada 1:** oito imagens geradas, todas aproveitadas na primeira tentativa; a 4 usa a tela real
   do Camp Nou 3D. Página comparativa em `assets/conceitos/nove-caminhos-portfolio.html`, conferida a 1440
   e 390 px. Misturas propostas: museu + vista explodida, relevo + cinema editorial, cidade + estúdio.
+- **2026-12-23, escolha do Raphael:** explorar o **estúdio** (2), com a experiência mudando conforme quem
+  visita: dev, recrutador ou fã de futebol.
+- **2026-12-23, proposta (falta o Raphael confirmar):** um estúdio só, que se transforma. A pergunta é
+  "o que te trouxe aqui?" e se responde pegando um objeto da mesa (pasta, notebook, bola). Mudam a luz, a
+  janela, os objetos e a ordem do conteúdo; nada fica escondido por perfil. Recrutador: manhã, valor em um
+  minuto. Dev: madrugada, raio X do próprio site. Futebol: noite de jogo, com o estádio na janela. Cada
+  visita tem link direto. Ordem de construção: recrutador, dev, futebol.
