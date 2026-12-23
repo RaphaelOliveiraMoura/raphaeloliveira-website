@@ -1,0 +1,21 @@
+#!/bin/bash
+# Prévias dos conceitos do portfólio (experimentos/2026-12-23-conceito-do-portfolio.md).
+# Uso, da raiz do repo: scripts/previas-conceito.sh [nome...]   Pula as que já existem.
+cd "$(dirname "$0")/.." || exit 1
+REGRAS="Photorealistic high-end 3D render, looks like an offline Blender Cycles still with global illumination and soft contact shadows. Hero frame of a premium award-winning website. One clear protagonist, few and large elements, strong sense of scale. Keep the lower left third calm and darker for a headline added later. No text, no letters, no numbers, no logos, no watermark, no user interface. No recognisable people."
+gerar() {
+  local nome="$1"; shift
+  if [ ${#ALVOS[@]} -gt 0 ] && [[ " ${ALVOS[*]} " != *" $nome "* ]]; then return; fi
+  [ -f "assets/conceitos/$nome.png" ] && return
+  echo "$nome"
+  ~/projects/nexus/bin/gerar-imagem "assets/conceitos/$nome.png" "$1 $REGRAS" --formato "Landscape 16:9, 1536x864"
+}
+ALVOS=("$@")
+gerar cidade "Aerial view at dusk of an architectural scale model of a hilly city, all generic buildings in matte off-white plaster, a mountain ridge behind. Only five special buildings are made of real coloured materials and glow warmly from inside: a large football stadium with construction cranes in the centre right as protagonist, a modern bus terminal with a curved roof, a small game house with a bright red roof, a slim radio tower, a glass studio tower. Thin lines of light run along the streets connecting them."
+gerar estudio "A software engineer's studio at night on a high floor, seen from behind the desk chair: a long dark walnut desk, one laptop casting soft light, a warm brass lamp, a ceramic mug, a worn leather football, a few beautiful objects, and a huge floor-to-ceiling window showing a hilly city at night with thousands of lights. Rich real materials, warm lamp against deep blue city, quiet and cinematic."
+gerar explodida "A single smartphone-sized product object floating in a near-black studio, shown as a precise exploded view: glass screen, thin glowing layer, machined aluminium frame, translucent circuit board, small orange anodised modules, all separated along one diagonal axis on the right side of the frame. Razor-thin rim light, deep black background, very precise industrial design photography."
+gerar museu "Interior of a monumental brutalist concrete museum hall with a single shaft of daylight from a skylight. In the centre right stands one colossal installation: a detailed football stadium model floating above a shallow reflecting pool. A tiny anonymous human silhouette seen from behind gives scale. Through a tall doorway beyond, a second gallery with one giant glowing red cube. Calm, silent, awe inspiring."
+gerar tunel "View from inside a dark football stadium players' tunnel looking out to the blinding floodlit green pitch and huge stands at night, light haze. Along the right wall of the tunnel a row of elegant dark wood lockers, each lit from inside, each holding one single symbolic object: a glowing game cube, a miniature bus, a model stadium, a stack of cards. Wet concrete floor reflecting the light. Epic, tense, moments before kickoff."
+gerar maquina "A gigantic beautiful kinetic marble machine filling the right two thirds of a warm light grey studio: polished brass rails, white enamel wheels, dark walnut frames, glass tubes, with five clearly distinct large stages, and one single glowing orange ball rolling along the rail in the foreground. Precise, elegant, playful engineering, like a Swiss watch the size of a house."
+gerar relevo "A vast mountain range at night built entirely from thousands of thin stacked contour lines of light, like a data sculpture, dark graphite terrain. Five peaks rise far higher than the rest, each summit glowing in warm amber, a thin luminous path linking them. Low aerial camera, deep atmospheric haze, faint stars. Minimal, scientific and majestic."
+gerar controle "A cinematic mission control room at night, dark and elegant, almost empty: a single curved console in the foreground, and in front of it an enormous curved wall display showing one large softly glowing relief globe-like map with five bright points and flowing arcs of light, no text. Deep graphite, amber and pale green light, polished floor reflections, 1960s space programme elegance with modern restraint."

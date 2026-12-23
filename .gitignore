@@ -48,3 +48,6 @@ next-env.d.ts
 raphaeloliveira-website
 # Preferências locais do Claude Code
 .claude/settings.local.json
+
+# prévias geradas (experimentos/)
+/assets/conceitos/
