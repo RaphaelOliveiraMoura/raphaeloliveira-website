@@ -2,8 +2,8 @@
 titulo: "Conceito novo do portfólio"
 pergunta: "Qual conceito de abertura dá ao portfólio o impacto do Camp Nou 3D sem deixar de parecer profissional?"
 status: rodando
-aguarda: nada
-proximo_passo: "Gerar uma prévia por conceito e montar a página comparativa"
+aguarda: raphael
+proximo_passo: "Raphael olha a página dos nove conceitos e diz quais dois ou três seguem (número) e o que não gostou: http://raphaelserver.tail26c7d4.ts.net:4940/20261223-201504-nove-caminhos-portfolio.html"
 aberto_em: 2026-12-23
 atualizado: 2026-12-23
 sessoes: [94954abf-ef3a-4c72-99b2-a3e391810b80]
@@ -40,3 +40,6 @@ chega naquela imagem: isso é o passo seguinte, com um quadro no Blender e um pr
 
 - **2026-12-23:** aberto com nove conceitos. Imagens pelo `scripts/previas-conceito.sh`
   (Codex, `nexus/bin/gerar-imagem`), em `assets/conceitos/` (fora do git).
+- **2026-12-23, rodada 1:** oito imagens geradas, todas aproveitadas na primeira tentativa; a 4 usa a tela real
+  do Camp Nou 3D. Página comparativa em `assets/conceitos/nove-caminhos-portfolio.html`, conferida a 1440
+  e 390 px. Misturas propostas: museu + vista explodida, relevo + cinema editorial, cidade + estúdio.
