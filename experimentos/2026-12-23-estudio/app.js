@@ -170,7 +170,7 @@ const VISITAS = {
       },
       {
         forma: "ano",
-        ...palco([0, -2.75, 1.5], [0.05, -0.5, 1.4], [0.7, 0.32, 1.0]),
+        ...palco([-0.05, -3.4, 1.55], [-0.02, -0.5, 1.47], [0.7, 0.32, 1.0]),
         nome: "Match Moment",
         html: `<h2>Qual final veio antes?</h2><p class="sub" id="quiz">Toque nas cartas em ordem, da mais antiga à mais nova.</p>${telaReal("momento", "https://match-moment.com", "Jogar o Match Moment")}`,
       },
