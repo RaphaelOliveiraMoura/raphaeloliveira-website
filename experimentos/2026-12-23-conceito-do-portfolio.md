@@ -183,6 +183,10 @@ chega naquela imagem: isso é o passo seguinte, com um quadro no Blender e um pr
   caminho de reserva. Testado em Chrome sem tela, com o envio simulado; faltam um envio de verdade e um celular de verdade.
 - **2026-12-24, publicado:** com o ok do Raphael, o site novo foi ao ar em www.raphaeloliveira.dev. O teste de ponta a ponta passou
   contra o endereço público. O sitemap já estava cadastrado no Search Console.
+- **2026-12-24, correção depois de publicar:** o Raphael viu que o topo com os ícones tinha sumido. Ao levar a página para o Next, o
+  topo e o campo do caderno ficaram com `hidden`, e a impressão do currículo saía em branco. Os testes não pegaram porque
+  preenchiam o recado por código e ninguém comparou com a versão aprovada. Corrigido com fotos das duas versões lado a lado, e os
+  testes agora conferem o topo, a digitação e a impressão.
 
 ## Resultado
 

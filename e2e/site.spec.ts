@@ -46,10 +46,9 @@ test("o caderno manda o recado, e o recado não se perde quando falha", async ({
   const tocar = (s: string) =>
     page.locator(s).evaluate((b: HTMLElement) => b.click());
   await tocar("#rolo [data-mexe=pasta]");
-  await page.locator("#papel").evaluate((x: HTMLTextAreaElement) => {
-    x.value = "Gostei do site";
-    x.dispatchEvent(new Event("input"));
-  });
+  // digita de verdade: preencher por código esconde um campo que não recebe foco
+  await page.locator("#papel").focus();
+  await page.keyboard.type("Gostei do site");
   await tocar("#envia");
   await expect(page.locator("#aviso")).toContainText("Escreva o seu e-mail");
   await page.locator("#de").fill("ana@exemplo.com");
@@ -69,6 +68,27 @@ test("o caderno manda o recado, e o recado não se perde quando falha", async ({
     timeout: 30_000,
   });
   expect(erros).toEqual([]);
+});
+
+test("o topo troca de visita com os ícones", async ({ page }) => {
+  await abrir(page, "/#trabalho/projetos");
+  await expect(page.locator("#nome")).toBeVisible();
+  const itens = page
+    .getByRole("navigation", { name: "Visitas" })
+    .locator("img");
+  await expect(itens).toHaveCount(3);
+  for (const x of await itens.all()) await expect(x).toBeVisible();
+});
+
+test("o currículo sai na impressão", async ({ page }) => {
+  await abrir(page, "/#trabalho/contato");
+  await page
+    .locator("#rolo [data-cv]")
+    .first()
+    .evaluate((b: HTMLElement) => b.click());
+  await page.emulateMedia({ media: "print" });
+  await expect(page.locator("#cv .folha")).toBeVisible();
+  await expect(page.locator("#c")).toBeHidden();
 });
 
 test("sem JavaScript, o texto inteiro aparece", async ({

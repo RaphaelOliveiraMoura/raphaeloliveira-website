@@ -2589,7 +2589,7 @@ nav [aria-current] span {
     overflow: visible;
   }
   body:before,
-  body > :not(#cv),
+  [data-casca] > :not(#cv),
   #cv .lado {
     display: none !important;
   }
@@ -2651,13 +2651,15 @@ nav [aria-current] span {
   }
 }
 
-/* links pequenos da entrada */
+/* links pequenos da entrada, no rodapé, sem empurrar o menu */
 .miudo {
+  position: absolute;
+  right: var(--lat);
+  bottom: 22px;
   display: flex;
   flex-wrap: wrap;
   gap: 6px 22px;
-  margin-top: 20px;
-  font-size: 15px;
+  font-size: 14px;
   color: #cfc4b4;
 }
 .miudo a {
@@ -2670,6 +2672,14 @@ nav [aria-current] span {
   text-underline-offset: 4px;
 }
 @media (max-width: 699px) {
+  .miudo {
+    left: 20px;
+    right: 20px;
+    bottom: 12px;
+    justify-content: space-between;
+    gap: 0;
+    font-size: 13px;
+  }
   #remete {
     width: 100%;
   }

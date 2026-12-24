@@ -9,14 +9,14 @@ const SETA = (d: string) =>
   `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
 const CASCA = `<canvas id="c" aria-hidden="true"></canvas>
 <div id="carga"><p>Raphael de Oliveira Moura</p><b class="quanto">0%</b><span class="frase">Acendendo a cidade</span><a href="/simples">Ver a versão simples</a></div>
-<header hidden><a href="#" id="nome">Raphael de Oliveira Moura</a><nav aria-label="Visitas"></nav></header>
+<header><a href="#" id="nome">Raphael de Oliveira Moura</a><nav aria-label="Visitas"></nav></header>
 <main id="rolo"></main><div id="ancoras"></div><div id="pontos"></div>
 <div id="toques" aria-hidden="true"></div><div id="dica" aria-hidden="true"></div>
-<footer id="barra" hidden><button id="volta" aria-label="Voltar">${SETA("M19 12H5M11 6l-6 6 6 6")}</button><div id="linhaf"><ol id="passos"></ol><b id="pino"></b><p id="onde"></p></div><button id="segue" aria-label="Próximo"><span></span>${SETA("M5 12h14M13 6l6 6-6 6")}</button></footer>
+<footer id="barra" hidden><button id="volta" aria-label="Voltar">${SETA("M19 12H5M11 6l-6 6 6 6")}</button><div id="linhaf"><ol id="passos"></ol><b id="pino"></b><p id="onde"></p></div><button id="segue"><span></span>${SETA("M5 12h14M13 6l6 6-6 6")}</button></footer>
 <aside id="caso" aria-live="polite" hidden></aside>
 <aside id="note" aria-label="Perguntas para o Raphael" inert></aside>
 <aside id="cv" aria-label="Currículo" hidden></aside><aside id="insp" hidden></aside>
-<textarea id="papel" class="fantasma" aria-label="Seu recado para o Raphael" hidden></textarea>
+<textarea id="papel" class="fantasma" aria-label="Seu recado para o Raphael"></textarea>
 <aside id="carta" hidden></aside><div id="caixa" hidden><span></span></div>`;
 
 function temPlaca() {
