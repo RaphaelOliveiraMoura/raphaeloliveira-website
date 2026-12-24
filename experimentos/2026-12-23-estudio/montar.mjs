@@ -1,5 +1,5 @@
 // Monta o protótipo em assets/conceitos/estudio/web. Da raiz: node experimentos/2026-12-23-estudio/montar.mjs
-// Antes: baixar-pecas.py, scripts/vistas-janela.sh, estudio.py -- --gravar, limpar-luz.py e pontos.py. O Camp Nou vem do repo campnou-3d ao lado.
+// Antes: baixar-pecas.py, scripts/vistas-janela.sh, estudio.py -- --gravar, limpar-luz.py, pontos.py e planta.py. O Camp Nou vem do repo campnou-3d ao lado.
 import {
   copyFileSync,
   existsSync,
@@ -20,7 +20,8 @@ const aqui = "experimentos/2026-12-23-estudio/",
   W = M + "web/",
   C = "../campnou-3d/public/";
 const ALCANCE = 6;
-for (const d of ["draco", "telas"]) mkdirSync(W + d, { recursive: true });
+for (const d of ["draco", "telas", "objetos"])
+  mkdirSync(W + d, { recursive: true });
 const velho = (de, para) =>
   !existsSync(para) || statSync(de).mtimeMs > statSync(para).mtimeMs;
 async function gravarLuz(de, para, reduz, quality) {
@@ -65,6 +66,7 @@ await Promise.all(
 for (const [a, b] of [
   [M + "estudio.glb", "estudio.glb"],
   [M + "pontos.bin", "pontos.bin"],
+  [M + "planta.bin", "planta.bin"],
   ...[
     "campnou",
     "api",
@@ -82,6 +84,15 @@ for (const [a, b] of [
   [aqui + "estilo.css", "estilo.css"],
 ])
   copyFileSync(a, W + b);
+await Promise.all(
+  ["trabalho", "codigo", "futebol"].map((v) =>
+    sharp(`${M}objeto-${v}.png`)
+      .trim()
+      .resize(240, 240, { fit: "contain", background: "#0000" })
+      .webp({ quality: 88 })
+      .toFile(`${W}objetos/${v}.webp`),
+  ),
+);
 await montarMarcas(sharp, `${A}carreira/marcas/`, W);
 // o inspetor mostra o trecho do estudio.py que criou cada objeto
 const py = readFileSync(aqui + "estudio.py", "utf8"),

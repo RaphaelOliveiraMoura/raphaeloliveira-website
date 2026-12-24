@@ -54,21 +54,39 @@ export function iluminar(m, mapas) {
   return m;
 }
 
+// a janela pode mostrar os três lugares de uma vez, um em cada vidro (em pé, um em cada faixa)
+export const janela = {
+  abre: { value: 0 },
+  faixas: { value: 0 },
+  brilho: { value: new THREE.Vector3(1, 1, 1) },
+};
 export function criarVista(tex) {
   const m = new THREE.ShaderMaterial({
     uniforms: {
       uPeso: peso,
       uPenumbra: penumbra,
+      uAbre: janela.abre,
+      uFaixas: janela.faixas,
+      uBrilho: janela.brilho,
       a: { value: tex[0] },
       b: { value: tex[1] },
       c: { value: tex[2] },
     },
     toneMapped: false,
     vertexShader:
-      "varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
-    fragmentShader: `varying vec2 vUv; uniform vec3 uPeso; uniform float uPenumbra; uniform sampler2D a, b, c;
-      void main(){ gl_FragColor = vec4(uPeso.x * texture2D(a, vUv).rgb * 1.08 + uPeso.y * texture2D(b, vUv).rgb * .85 + uPeso.z * texture2D(c, vUv).rgb, 1.0);
-      gl_FragColor.rgb *= mix(.3, 1., uPenumbra);
+      "varying vec2 vUv; varying vec3 vM; void main(){ vUv = uv; vM = (modelMatrix * vec4(position, 1.0)).xyz; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
+    fragmentShader: `varying vec2 vUv; varying vec3 vM; uniform vec3 uPeso, uBrilho; uniform float uPenumbra, uAbre, uFaixas; uniform sampler2D a, b, c;
+      vec3 cor(vec2 u, vec3 p){ return p.x * texture2D(a, u).rgb * 1.08 + p.y * texture2D(b, u).rgb * .85 + p.z * texture2D(c, u).rgb; }
+      void main(){ vec3 f = cor(vUv, uPeso) * mix(.3, 1., uPenumbra);
+      if (uAbre > .001) {
+        vec3 d = vM - cameraPosition; vec2 q = cameraPosition.xy + d.xy * ((-3.04 - cameraPosition.z) / d.z);
+        float s = uFaixas > .5 ? floor(clamp((3.3 - q.y) / 1.1, 0., 2.99)) : floor(clamp((q.x + 3.99) / 2.66, 0., 2.99));
+        vec3 p = vec3(s < .5, s > .5 && s < 1.5, s > 1.5);
+        vec2 u = uFaixas > .5 ? vec2(vUv.x, vUv.y - (1. - s) * .2) : vec2(vUv.x - (s - 1.) * .27, vUv.y);
+        float risco = uFaixas > .5 ? smoothstep(.012, .02, abs(fract((3.3 - q.y) / 1.1 + .5) - .5)) : 1.;
+        f = mix(f, cor(u, p) * dot(uBrilho, p) * risco, uAbre);
+      }
+      gl_FragColor = vec4(f, 1.0);
       #include <colorspace_fragment>
       }`,
   });

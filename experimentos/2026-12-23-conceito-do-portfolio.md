@@ -3,7 +3,7 @@ titulo: "Conceito novo do portfólio"
 pergunta: "Qual conceito de abertura dá ao portfólio o impacto do Camp Nou 3D sem deixar de parecer profissional?"
 status: rodando
 aguarda: raphael
-proximo_passo: "Raphael confere a estante com a luz definitiva na porta 5310 (paradas Projetos e Carreira) e aprova os textos dos projetos e da carreira. Depois: confirmar o uso das marcas, medir num celular de verdade, aliviar o peso e publicar"
+proximo_passo: "Raphael escolhe uma versão de cada parte (carregamento, troca de visita, perguntas, currículo) no botão Variações da porta 5310 e aprova os textos novos. Depois: tirar as outras versões do código, confirmar as marcas, medir num celular de verdade, aliviar o peso e publicar"
 aberto_em: 2026-12-23
 atualizado: 2026-12-24
 sessoes: [94954abf-ef3a-4c72-99b2-a3e391810b80]
@@ -146,3 +146,12 @@ chega naquela imagem: isso é o passo seguinte, com um quadro no Blender e um pr
   a esquerda. Saíram do modelo o filete de latão, o aparador e os peões, e do `montar.mjs` o remendo que apagava a sombra deles.
   As fitas são finas e deixaram grão na luz: o `limpar-luz.py` filtra as gravações no processador, em menos de dois minutos.
   Testado a 1280×720 (oito maquetes, crachás e botões) e em prints a 390×844; falta um celular de verdade.
+- **2026-12-24, pedido do Raphael:** variações imersivas do carregamento, das perguntas no notebook, de um currículo dinâmico e de
+  uma troca mais intuitiva entre Trabalho, Código e Futebol.
+- **2026-12-24, rodada 15:** três versões de cada, trocadas ao vivo pelo botão Variações (`variacoes.js`; a escolha fica no endereço).
+  Carregamento (`carga.js`): cidade que acende, sala em traços (`planta.py` tira as linhas do modelo) e crachá de visitante. Troca
+  (`troca.js`): janela com os três lugares, interruptor e objetos da mesa. Perguntas: a sala responde (`salaresponde.js`), conversa
+  escrita (`conversa.js`, respostas prontas, sem IA) e cartas (`cartas.js`). Currículo (`curriculo.js`): por foco, por vaga colada e
+  por ano, com PDF pela impressão do navegador (uma página em cada foco). O progresso agora conta os bytes da sala.
+  Testado em Chrome sem tela a 1280×720 e 390×844, com quadros controlados: a fluidez das animações falta ver num aparelho.
+  Recomendação: cidade, janela, a sala responde e por foco. Imagem: `assets/conceitos/variacoes-rodada15.jpg`.
