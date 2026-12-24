@@ -3,7 +3,7 @@ titulo: "Conceito novo do portfólio"
 pergunta: "Qual conceito de abertura dá ao portfólio o impacto do Camp Nou 3D sem deixar de parecer profissional?"
 status: rodando
 aguarda: raphael
-proximo_passo: "Raphael olha o storyboard das três visitas (http://raphaelserver.tail26c7d4.ts.net:4940/20261223-205546-um-estudio-tres-visitas.html) e o mural (http://raphaelserver.tail26c7d4.ts.net:4940/20261223-205430-mural-de-commits.html) e diz o que muda; falta dele um resultado publicável da nata.house ou do Boticário"
+proximo_passo: "Raphael anda pelo protótipo do estúdio (http://raphaelserver.tail26c7d4.ts.net:5310) e diz se é este o caminho e qual ideia quer na visita do dev; faltam dele um resultado publicável da nata.house ou do Boticário e o PDF do currículo"
 aberto_em: 2026-12-23
 atualizado: 2026-12-23
 sessoes: [94954abf-ef3a-4c72-99b2-a3e391810b80]
@@ -57,3 +57,16 @@ chega naquela imagem: isso é o passo seguinte, com um quadro no Blender e um pr
   20.928 contribuições de 2019 a 2026, das quais cerca de 92% em repositório privado. Por isso o site mostra
   só a contagem, nunca o conteúdo, e os dados não entram no git. Diferencial: a parede se desfaz e vira uma
   avenida no tempo. Conferido por print em desenho por software; o fps em placa e em celular não foi medido.
+- **2026-12-23, retorno do Raphael:** achou o mural de commits estranho (sai do caminho) e não entendeu as três
+  visitas por imagem; pediu algo próximo do site de verdade e outras ideias.
+- **2026-12-23, rodada 3:** protótipo navegável do estúdio em `experimentos/2026-12-23-estudio/`. A sala é modelada
+  no Blender (`estudio.py`), com a luz de dia, noite e jogo gravada em textura e misturada no navegador, então a
+  sala se transforma na frente do visitante. Recrutador: três provas clicáveis, trajetória na parede e contato.
+  Dev, no lugar do mural: inspetor da própria sala, com o código de cada objeto, hora do dia, vista explodida,
+  malha e bola que quica. Futebol: museu com o modelo real do Camp Nou, placar lendo a Barça API e um jogo de
+  ordenar finais. Roda com `nexus start raphaeloliveira-estudio` (porta 5310, no raphaelserver).
+  Conferido por print em 1440 e 390 px e por clique nas interações; 60 fps numa RTX 3060. Falta medir em celular
+  de verdade, e a página pesa 44 MB no total (16 MB da sala), o que precisa cair muito antes de ir ao ar.
+- **2026-12-23, outras ideias para a visita do dev:** entrar na tela do notebook (um sistema jogável); máquina do
+  tempo (arrastar pelos commits e ver a sala nascer do arame até hoje); caça a bugs escondidos na sala; vista
+  explodida de cada projeto, mostrando a arquitetura.
