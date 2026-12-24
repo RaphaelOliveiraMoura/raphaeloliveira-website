@@ -1,13 +1,13 @@
 ---
 titulo: "Entrada do site"
 pergunta: "O site precisa de uma tela de escolha na abertura, ou deve começar direto no trabalho?"
-status: rodando
-aguarda: raphael
-proximo_passo: "O Raphael compara os seis conjuntos de botões em http://raphaelserver.tail26c7d4.ts.net:5310/?ui=2 (1 a 6) e escolhe um ou uma mistura."
+status: deu-certo
+aguarda: nada
+proximo_passo: ""
 aberto_em: 2026-12-24
 atualizado: 2026-12-24
 sessoes: [94954abf-ef3a-4c72-99b2-a3e391810b80]
-resultado_em: ""
+resultado_em: src/estudio/app.js
 ---
 
 # Entrada do site
@@ -29,6 +29,11 @@ esconde o menu do topo.
 5. **Objetos da mesa:** a escolha acontece nos três objetos, com o nome em cima de cada um.
 6. **Projetos na frente:** nome, cargo e três projetos com a tela real.
 
+## Resultado
+
+O site abre direto no trabalho, sem tela de escolha, com os botões do conjunto Enxuto (2026-12-24, escolha do Raphael). Código e
+Futebol ficam no menu do topo. A frase da abertura não cita cidade: ele achou "Grande BH" estranho.
+
 ## Diário
 
 - **2026-12-24:** as seis estão na branch local `entradas` (cópia de trabalho em `~/.cache/raphaeloliveira-entradas`), servidas na
@@ -37,3 +42,5 @@ esconde o menu do topo.
 - **2026-12-24, rodada 2:** seis conjuntos na mesma prévia, com `?ui=1` a `6`: hoje, enxuto, vidro, latão, lista e cartões. Nos cinco
   novos, Projetos vem primeiro, o texto da abertura ganhou contraste e, no celular, os botões cabem em uma linha e os da Carreira
   não cobrem mais os nomes das empresas (defeito que está no site publicado). Recomendado: o 2, enxuto.
+- **2026-12-24, escolha final:** Enxuto e a frase "Sou o Raphael. Programo há mais de 10 anos e trabalho com...". As três visitas
+  foram conferidas por foto no computador e no celular, e os 6 testes de ponta a ponta passaram. Celular de verdade: não testado.
