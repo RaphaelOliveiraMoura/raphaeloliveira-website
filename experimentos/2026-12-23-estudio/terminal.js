@@ -46,8 +46,8 @@ export function criarTerminal({ canvas, textura, mandar, leve }) {
     quem: () => [
       "Raphael de Oliveira Moura",
       "Engenheiro de software em Belo Horizonte.",
-      "Programa profissionalmente desde 2019.",
-      "Hoje, desenvolvedor fullstack no Grupo Boticário.",
+      "Programa há mais de 10 anos.",
+      "Hoje, Tech Lead no Grupo Boticário.",
     ],
     projetos: () =>
       Object.entries(PROJETOS).map(([n, [d]]) => `${n.padEnd(10)}${d}`),

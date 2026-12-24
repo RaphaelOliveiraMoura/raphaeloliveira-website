@@ -3,7 +3,7 @@ titulo: "Conceito novo do portfólio"
 pergunta: "Qual conceito de abertura dá ao portfólio o impacto do Camp Nou 3D sem deixar de parecer profissional?"
 status: rodando
 aguarda: raphael
-proximo_passo: "Raphael responde a primeira rodada de perguntas da carreira (a lista fica no Nexus, na frente do site); depois, levar ao estúdio o que ele liberar e medir num celular de verdade"
+proximo_passo: "Raphael lê os textos da visita Trabalho (porta 5310, parada Carreira) e aprova ou corrige; só então o commit deles vai para o GitHub. Depois, medir num celular de verdade e aliviar o peso da página"
 aberto_em: 2026-12-23
 atualizado: 2026-12-24
 sessoes: [94954abf-ef3a-4c72-99b2-a3e391810b80]
@@ -100,3 +100,8 @@ chega naquela imagem: isso é o passo seguinte, com um quadro no Blender e um pr
   61 quadros por segundo. Celular de verdade segue sem medida.
 - **2026-12-24, retorno do Raphael:** o rumo ficou como ele queria. O próximo é o conteúdo: mapear a carreira. O mapa
   mora no Nexus (privado), porque este repo é público; aqui só entra o que ele liberar.
+- **2026-12-24, rodada 7, a carreira na sala:** cada marco do fio de latão abre a sua etapa, e a câmera vai até ele. São
+  cinco, de 2019 a 2026, mais Formação e Hashord em botões. Dá para andar entre as etapas pelas setas, e clicar em qualquer
+  ponto do fio abre a mais próxima. Os textos moram em `carreira.js`; a abertura, as perguntas do notebook e o terminal
+  acompanham. Conferido por software em 1280 × 720 e 390 × 844: cliques, setas, Esc e arrasto. Celular de verdade segue
+  sem medida.

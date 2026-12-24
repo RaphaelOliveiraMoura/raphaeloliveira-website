@@ -1,20 +1,25 @@
-// A tela do notebook na visita Trabalho: a pessoa faz a pergunta e o notebook responde. Só fatos do currículo.
+// A tela do notebook na visita Trabalho: a pessoa faz a pergunta e o notebook responde. Só fatos já públicos ou aprovados pelo Raphael.
+// Cada resposta cabe em quatro linhas no celular: até uns 120 caracteres.
 const TINTA = "#2a2018",
   FUNDO = "#f6efe4",
   COR = "#b5461f";
 export const PERGUNTAS = [
   {
     q: "O que você faz hoje?",
-    r: "Sou desenvolvedor Fullstack III no Grupo Boticário. Trabalho nos sistemas internos, com React e Node.js.",
+    r: "Sou Tech Lead no Grupo Boticário. Meu time cria os produtos digitais da infraestrutura das lojas físicas.",
   },
   {
     q: "Já liderou um time?",
-    r: "Sim. Na nata.house fui de dev a líder técnico, do primeiro contato com o cliente à arquitetura e ao time.",
+    r: "Sim. Lidero um time no Boticário e já liderei cerca de 5 desenvolvedores na nata.house.",
     ir: ["Ver a carreira", "trabalho/carreira"],
   },
   {
     q: "Com o que você trabalha?",
-    r: "TypeScript, React, Next.js e Node.js. Também uso PostgreSQL, AWS e Docker.",
+    r: "TypeScript, Node.js, NestJS, React, Next.js, React Native e Electron, com AWS, PostgreSQL e Docker.",
+  },
+  {
+    q: "Como você usa IA?",
+    r: "Em code review, documentação e correção de vulnerabilidades. Também crio agentes e servidores MCP.",
   },
   {
     q: "Tem algo seu no ar?",

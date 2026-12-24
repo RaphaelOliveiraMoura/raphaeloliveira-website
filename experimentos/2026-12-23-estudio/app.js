@@ -6,6 +6,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { HDRLoader } from "three/addons/loaders/HDRLoader.js";
 
 import { criarCaderno, FOLHA, LIMITE } from "./caderno.js";
+import { ETAPAS, EXTRAS } from "./carreira.js";
 import { criarEntrevista, PERGUNTAS } from "./entrevista.js";
 import { criarFutebol } from "./futebol.js";
 import { criarVista, iluminar, penumbra, peso } from "./luz.js";
@@ -59,7 +60,7 @@ const VISITAS = {
         v: 52,
         nome: "Quem sou",
         px: ["bola", "cadeira", "planta"],
-        html: `<h1>Da primeira conversa ao sistema no ar.</h1><p class="sub">Raphael de Oliveira Moura, engenheiro de software em Belo Horizonte. Vivo disso desde 2019.</p><div class="bts"><button class="bt" data-parada="1">Ver projetos</button><button class="bt l" data-mexe="pasta">Escrever para mim</button></div>`,
+        html: `<h1>Tech Lead no Grupo Boticário</h1><p class="sub">Trabalho com arquitetura de software, desenvolvimento full stack e engenharia com IA. Programo há mais de 10 anos.</p><div class="bts"><button class="bt" data-parada="2">Ver a carreira</button><button class="bt l" data-parada="1">Ver projetos</button></div>`,
       },
       {
         p: [-1.2, -0.75, 1.5],
@@ -76,7 +77,7 @@ const VISITAS = {
         v: 50,
         r: [2.9, 0.2],
         nome: "Carreira",
-        html: `<h2>De estagiário a líder técnico</h2><p class="sub">Hoje, desenvolvedor fullstack no Grupo Boticário.</p>`,
+        html: `<h2>De estagiário a Tech Lead</h2><p class="sub">Escolha uma etapa e veja o que eu fiz nela.</p><div class="bts"><button class="bt l" data-etapa="formacao">Formação</button><button class="bt l" data-etapa="hashord">Hashord</button></div>`,
         cls: "claro topo",
         anc: "marcos",
       },
@@ -200,11 +201,13 @@ const CASOS = {
     link: "https://www.terminal-ibirite.com",
   },
   peoes: {
-    nome: "nata.house",
-    numero: "De dev a líder",
-    legenda: '<span class="falta">Falta um número seu aqui</span>',
-    problema: "Projetos de clientes diferentes, do primeiro contato à entrega.",
-    decisao: "Assumi a liderança técnica, cuidando da arquitetura e do time.",
+    nome: "Betruck",
+    numero: "Cerca de 5",
+    legenda: "desenvolvedores no time que liderei, na nata.house.",
+    problema: "Gestão do transporte rodoviário de cargas para transportadoras.",
+    decisao:
+      "Entrevistei o cliente, modelei os dados, desenhei a arquitetura e desenvolvi junto com o time.",
+    link: "https://betruck.com.br",
   },
 };
 const ANCORAS = {
@@ -216,14 +219,7 @@ const ANCORAS = {
   projetos: [
     ["estadio", [-3.7, -1.28, 0.86], "Camp Nou 3D"],
     ["terminal", [-3.7, -0.55, 0.88], "Terminal Ibirité"],
-    ["peoes", [-3.7, 0.12, 0.9], "nata.house"],
-  ],
-  marcos: [
-    [[-4, -2.35, 1.42], "2019", "Estágio, Kukac"],
-    [[-4, -1.45, 1.6], "2019", "Dev, Kukac"],
-    [[-4, -0.55, 1.78], "2020", "Dev, nata.house"],
-    [[-4, 0.35, 1.96], "2022", "Líder, nata.house"],
-    [[-4, 1.25, 2.14], "2024", "Fullstack III, Boticário"],
+    ["peoes", [-3.7, 0.12, 0.9], "Betruck"],
   ],
 };
 
@@ -661,6 +657,7 @@ document.addEventListener("click", (e) => {
   else if (d.parada) chegar(+d.parada);
   else if (d.luz) luzDe(+d.luz);
   else if (d.caso) abrirCaso(d.caso);
+  else if (d.etapa) abrirEtapa(d.etapa);
   else if (d.cmd) term.rodar(d.cmd);
   else if (d.perg) responder(+d.perg);
   else if (d.carta) sugerir(+d.carta);
@@ -673,6 +670,13 @@ document.addEventListener("click", (e) => {
 });
 addEventListener("keydown", (e) => {
   if (e.key === "Escape") return fecharCaso();
+  const lado = { ArrowRight: 1, ArrowLeft: -1 }[e.key],
+    etapas = Object.keys(ETAPAS);
+  if (lado && ETAPAS[zoom]) {
+    const outra = etapas[etapas.indexOf(zoom) + lado];
+    if (outra) abrirEtapa(outra);
+    return;
+  }
   if (
     document.body.dataset.parada === "terminal" &&
     e.target.id !== "linha" &&
@@ -708,6 +712,24 @@ function abrirCaso(k) {
   $("#caso").innerHTML =
     `${c.img ? `<img src="telas/${c.img}.webp" alt="Tela do ${c.nome}" width="640" height="400">` : ""}<button class="x" aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h3>${c.nome}</h3><p class="num">${c.numero}</p><p class="leg">${c.legenda}</p><dl><dt>Problema</dt><dd>${c.problema}</dd><dt>Decisão</dt><dd>${c.decisao}</dd></dl><div class="bts">${c.link ? `<a class="bt" href="${c.link}" target="_blank" rel="noopener">Ver no ar</a>` : ""}<button class="bt l" data-caso="${prox}">${CASOS[prox].nome} ${SETA}</button></div>`;
   $("#caso").hidden = false;
+}
+// cada etapa da carreira abre ao lado do seu marco na parede
+const FECHAR = `<button class="x" aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`;
+function abrirEtapa(k) {
+  const c = ETAPAS[k] ?? EXTRAS[k],
+    ks = Object.keys(ETAPAS),
+    vizinha = (d, t) => {
+      const v = ks[ks.indexOf(k) + d];
+      return v
+        ? `<button class="bt l" data-etapa="${v}" aria-label="${t}: ${ETAPAS[v].marco.join(", ")}, ${ETAPAS[v].ano}">${d < 0 ? "Anterior" : `Próxima ${SETA}`}</button>`
+        : "";
+    };
+  zoom = k;
+  olhar3.x = olhar3.y = 0;
+  $("#caso").innerHTML =
+    `${FECHAR}<h3>${c.onde}</h3><p class="num cargo">${c.cargo}</p><p class="leg">${c.quando}</p>${c.corpo}${ETAPAS[k] ? `<div class="bts fixo">${vizinha(-1, "Anterior")}${vizinha(1, "Próxima")}</div>` : ""}`;
+  $("#caso").hidden = false;
+  $("#caso").scrollTop = 0;
 }
 function fecharCaso() {
   if (zoom === "pasta") {
@@ -815,9 +837,15 @@ const nova = (grupo, pos, html, cls = "", dono) => {
 ANCORAS.projetos.forEach(([o, p, t]) =>
   nova("projetos", p, `<button data-caso="${o}">${t}</button>`, "", o),
 );
-ANCORAS.marcos.forEach(([p, a, t]) =>
-  nova("marcos", p, `<b>${a}</b>${t}`, "marco"),
-);
+for (const [k, e] of Object.entries(ETAPAS)) {
+  nova(
+    "marcos",
+    e.p,
+    `<button data-etapa="${k}"><b>${e.ano}</b>${e.marco[0]}<span>, ${e.marco[1]}</span></button>`,
+    "marco",
+  );
+  ancs.at(-1).etapa = k;
+}
 function mostrarLiga(times, jogo) {
   const p = $("#liga");
   if (!times) {
@@ -1036,6 +1064,14 @@ function alvoAtual() {
     };
   if (ps.anc === "projetos" && CASOS[n])
     return { n, dica: "Ver de perto", faz: () => abrirCaso(n) };
+  if (ps.anc === "marcos" && n === "trajetoria") {
+    // qualquer ponto do fio leva à etapa mais próxima
+    const y = -raio.intersectObject(obj.trajetoria, true)[0].point.z,
+      [k, t] = Object.entries(ETAPAS).reduce((a, b) =>
+        Math.abs(b[1].p[1] - y) < Math.abs(a[1].p[1] - y) ? b : a,
+      );
+    return { dica: `Ver ${t.ano}`, faz: () => abrirEtapa(k) };
+  }
   return pode(n) ? { n, dica: rotulo(n), faz: () => agir(n) } : null;
 }
 function tocavel() {
@@ -1078,8 +1114,9 @@ addEventListener("pointermove", (e) => {
   arrasto.px = e.clientX;
   arrasto.py = e.clientY;
   if (zoom === "pasta") return;
-  if (zoom) obj[zoom].rotation.y += dx * 0.01;
-  else if (VISITAS[visita].paradas[idx].forma === "estadio")
+  if (zoom) {
+    if (obj[zoom]) obj[zoom].rotation.y += dx * 0.01;
+  } else if (VISITAS[visita].paradas[idx].forma === "estadio")
     futebol.girar(dx * 0.006);
   else {
     const k = 1.7 / innerWidth;
@@ -1194,6 +1231,14 @@ function quadro(agora) {
     A.copy(V(c[0] + 1.25, c[1] + (leve ? 0 : 0.18), 1.2));
     C1.copy(V(c[0], c[1] + (leve ? 0 : 0.22), leve ? 0.5 : 0.8));
     v = 40;
+  } else if (ETAPAS[zoom]) {
+    const [, y, z] = ETAPAS[zoom].p,
+      ultima = z > 2.1; // o disco de hoje é maior
+    A.copy(V(-1.9, y + (leve ? 0 : 0.35), 1.72));
+    C1.copy(
+      V(-4, y + (leve ? 0 : 0.5), z - (leve ? (ultima ? 0.62 : 0.75) : 0.08)),
+    );
+    v = 44;
   }
   if (visita === "entrada" && leve) C1.y -= 0.42;
   if (visita === "entrada") {
@@ -1291,13 +1336,14 @@ function quadro(agora) {
   );
   const g = ps[parada].anc;
   ancs.forEach((x) => {
-    const lig = carregou && x.grupo === g && assenta && !zoom;
+    const lig =
+      carregou && x.grupo === g && assenta && (!zoom || x.etapa === zoom);
     x.d.classList.toggle("on", lig);
     if (!lig) return;
     const [px, py] = projetar(x.pos);
     x.d.style.transform =
       x.cls === "marco"
-        ? `translate(${px}px,${py}px) translate(-50%,${leve && x.n % 2 ? "16px" : `calc(-100% - ${x.pos.y > 2.1 ? (leve ? 24 : 58) : 20}px)`})`
+        ? `translate(${px}px,${py}px) translate(-50%,${leve && x.n % 2 && !zoom ? "16px" : `calc(-100% - ${x.pos.y > 2.1 ? (leve ? (zoom ? 54 : 24) : zoom ? 84 : 58) : 20}px)`})`
         : `translate(${px}px,${py}px) translate(-50%,calc(-100% - ${leve && grupoAlto(x) ? 82 : 30}px))`;
     x.d.classList.toggle("alto", leve && grupoAlto(x));
   });

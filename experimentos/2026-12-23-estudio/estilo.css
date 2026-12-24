@@ -726,6 +726,22 @@ body:has(.ponto:hover) #dica {
   line-height: 1.3;
   font-size: 15px;
 }
+.anc.marco button {
+  padding: 8px 12px;
+  border-radius: 16px;
+  background: none;
+  color: inherit;
+  font-weight: 550;
+  box-shadow: none;
+}
+.anc.marco button:hover,
+.anc.marco button:focus-visible {
+  background: #241c14;
+  color: #fff;
+}
+.anc.marco button:after {
+  content: none;
+}
 .anc.marco b {
   display: block;
   font-size: 24px;
@@ -777,6 +793,25 @@ body:has(.ponto:hover) #dica {
   margin-top: 10px;
   font-size: 18px;
   line-height: 1.4;
+}
+#caso .cargo {
+  font-size: clamp(30px, 2.7vw, 40px);
+  padding-right: 44px;
+}
+/* o texto da etapa rola, e os botões ficam */
+#caso:has(.fixo) {
+  padding-bottom: 0;
+}
+#caso .fixo {
+  position: sticky;
+  bottom: 0;
+  margin: 8px -36px 0;
+  padding: 14px 36px 22px;
+  background: #201914;
+}
+#caso .corpo {
+  margin-top: 20px;
+  color: #ddd3c7;
 }
 #caso dl {
   margin-top: 24px;
@@ -1286,6 +1321,16 @@ input[type="range"]::-moz-range-thumb {
   #carta .x {
     top: 14px;
     right: 14px;
+  }
+  #caso:has(.fixo) {
+    max-height: 60svh;
+  }
+  #caso .fixo {
+    margin: 8px -24px 0;
+    padding: 12px 24px 16px;
+  }
+  .anc.marco span {
+    display: none;
   }
   #caso dl {
     margin-top: 16px;
