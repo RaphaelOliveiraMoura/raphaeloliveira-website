@@ -86,7 +86,6 @@ export const EMPRESAS = {
         ],
       },
     ],
-    tudo: [CHATBOTS, APRENDIZADO],
   },
   nata: {
     nome: "nata.house",
@@ -112,7 +111,6 @@ export const EMPRESAS = {
         itens: ENTREGAS_NATA,
       },
     ],
-    tudo: [...LIDERANCA_NATA, ...ENTREGAS_NATA],
     tec: "TypeScript, NestJS, React, React Native, AWS e Docker",
   },
   boticario: {
@@ -139,7 +137,6 @@ export const EMPRESAS = {
         itens: ENTREGAS_GB,
       },
     ],
-    tudo: [LIDERANCA_GB[0], ...ENTREGAS_GB, LIDERANCA_GB[1]],
     tec: "TypeScript, NestJS, React, Next.js, Electron e AWS",
   },
 };

@@ -11,6 +11,7 @@ import { criarEntrevista, PERGUNTAS } from "./entrevista.js";
 import { criarFutebol } from "./futebol.js";
 import { criarVista, iluminar, penumbra, peso } from "./luz.js";
 import { criarMexer } from "./mexer.js";
+import { criarParede } from "./parede.js";
 import { criarTerminal } from "./terminal.js";
 
 const $ = (s) => document.querySelector(s),
@@ -657,9 +658,11 @@ document.addEventListener("click", (e) => {
   else if (d.parada) chegar(+d.parada);
   else if (d.luz) luzDe(+d.luz);
   else if (d.caso) abrirCaso(d.caso);
-  else if (d.etapa) abrirEtapa(d.etapa, d.cargo && +d.cargo);
-  else if (d.aba) abrirEtapa(zoom, +d.aba);
-  else if (d.vari) trocarVari(d.vari);
+  else if (d.etapa) abrirEtapa(d.etapa, +(d.cargo ?? 0));
+  else if (d.aba) {
+    b.focus();
+    abrirEtapa(zoom, +d.aba);
+  } else if (d.vari) trocarVari(d.vari);
   else if (d.cmd) term.rodar(d.cmd);
   else if (d.perg) responder(+d.perg);
   else if (d.carta) sugerir(+d.carta);
@@ -674,7 +677,9 @@ addEventListener("keydown", (e) => {
   if (e.key === "Escape") return fecharCaso();
   const lado = { ArrowRight: 1, ArrowLeft: -1 }[e.key],
     etapas = Object.keys(EMPRESAS);
-  if (lado && EMPRESAS[zoom] && !e.target.matches("[role=tab]")) {
+  if (lado && EMPRESAS[zoom] && e.target.matches("[role=tab]"))
+    return abrirEtapa(zoom, 1 - cargoAberto);
+  if (lado && EMPRESAS[zoom]) {
     const outra = etapas[etapas.indexOf(zoom) + lado];
     if (outra) abrirEtapa(outra);
     return;
@@ -715,9 +720,18 @@ function abrirCaso(k) {
     `${c.img ? `<img src="telas/${c.img}.webp" alt="Tela do ${c.nome}" width="640" height="400">` : ""}<button class="x" aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h3>${c.nome}</h3><p class="num">${c.numero}</p><p class="leg">${c.legenda}</p><dl><dt>Problema</dt><dd>${c.problema}</dd><dt>Decisão</dt><dd>${c.decisao}</dd></dl><div class="bts">${c.link ? `<a class="bt" href="${c.link}" target="_blank" rel="noopener">Ver no ar</a>` : ""}<button class="bt l" data-caso="${prox}">${CASOS[prox].nome} ${SETA}</button></div>`;
   $("#caso").hidden = false;
 }
-// a carreira por empresa, em três variações para escolher: ?carreira=a (tudo junto), b (abas) ou c (mural)
+// a carreira por empresa, em seis versões para escolher: ?carreira=b (fio), d (quadros), e (maquetes), f (tela cheia), g (crachás), h (o quadro abre em tela cheia)
+const VERSOES = ["b", "d", "e", "f", "g", "h"];
+const cheia = () => vari === "f" || vari === "h";
 let vari = new URLSearchParams(location.search).get("carreira");
-if (!["a", "b", "c"].includes(vari)) vari = "a";
+if (!VERSOES.includes(vari)) vari = "d";
+const parede = criarParede({ sala, base, leve });
+let cargoAberto = 0;
+const FOTO = {
+  kukac: ["kukac", "kukac"],
+  nata: ["nata-lead", "nata-dev"],
+  boticario: ["gb-lead", "gb-dev"],
+};
 function trocarVari(v) {
   vari = v;
   document.body.dataset.vari = v;
@@ -725,7 +739,24 @@ function trocarVari(v) {
     b.setAttribute("aria-pressed", String(b.dataset.vari === v)),
   );
   history.replaceState({}, "", `?carreira=${v}${location.hash}`);
-  if (EMPRESAS[zoom]) abrirEtapa(zoom);
+  parede.trocar(v === "h" ? "d" : v);
+  if (cheia())
+    Object.values(FOTO)
+      .flat()
+      .forEach((n) => (new Image().src = `telas/carreira-${n}.webp`));
+  if (EMPRESAS[zoom]) abrirEtapa(zoom, cargoAberto);
+}
+// a foto da empresa toma a tela, e a troca de cargo passa de uma para a outra
+function fundo(nome) {
+  const f = $("#fundo");
+  f.classList.toggle("on", !!nome);
+  if (!nome || f.dataset.nome === nome) return;
+  f.dataset.nome = nome;
+  const i = new Image();
+  i.alt = "";
+  i.src = `telas/carreira-${nome}.webp`;
+  f.append(i);
+  while (f.children.length > 2) f.firstChild.remove();
 }
 const SETA_VOLTA = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>`;
 const FECHAR = `<button class="x" aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`;
@@ -744,26 +775,28 @@ function abrirEtapa(k, cargo = 0) {
   let html;
   if (x) html = topo(x.onde, x.cargo, x.quando) + x.corpo;
   else {
-    const tec = c.tec ? [["Tecnologias", c.tec]] : [],
-      cargos = `<ul class="cargos">${c.cargos.map((g) => `<li><b>${g.nome}</b><span>${g.breve}</span></li>`).join("")}</ul>`;
-    if (vari === "a")
-      html = topo(c.nome, c.titulo, "") + cargos + LISTA([...c.tudo, ...tec]);
-    else if (vari === "b") {
-      const g = c.cargos[cargo];
-      html = `${topo(c.nome, c.titulo, c.quando)}<div class="abas" role="tablist">${c.cargos
-        .map(
-          (q, i) =>
-            `<button role="tab" data-aba="${i}" aria-selected="${i === cargo}">${q.nome}</button>`,
-        )
-        .join("")}</div><p class="leg">${g.quando}</p>${LISTA(g.itens)}`;
-    } else
-      html = `${topo(c.nome, c.titulo, c.quando)}<ul class="cartoes">${[...c.tudo, ...tec].map(([a, b], i) => `<li style="--n:${i}"><b>${a}</b>${b}</li>`).join("")}</ul>`;
+    const g = c.cargos[cargo],
+      tec = c.tec ? [["Tecnologias", c.tec]] : [];
+    html = `${topo(c.nome, cheia() ? g.nome : c.titulo, cheia() ? "" : c.quando)}<div class="abas" role="tablist">${c.cargos
+      .map(
+        (q, i) =>
+          `<button role="tab" data-aba="${i}" aria-selected="${i === cargo}">${q.nome}</button>`,
+      )
+      .join(
+        "",
+      )}</div><p class="leg">${g.quando}</p>${LISTA([...g.itens, ...tec])}`;
     html += `<div class="bts fixo">${vizinha(-1)}${vizinha(1)}</div>`;
   }
+  const naAba = document.activeElement?.matches("[role=tab]");
   zoom = k;
+  cargoAberto = cargo;
   olhar3.x = olhar3.y = 0;
+  if (x) parede.fechar();
+  else parede.abrir(k, cargo);
+  fundo(!x && cheia() ? FOTO[k][cargo] : null);
   $("#caso").innerHTML = html;
-  $("#caso").classList.toggle("mural", !x && vari === "c");
+  $("#caso").classList.toggle("cheia", !x && cheia());
+  if (naAba) $("#caso [aria-selected=true]")?.focus();
   $("#caso").hidden = false;
   $("#caso").scrollTop = 0;
 }
@@ -775,7 +808,9 @@ function fecharCaso() {
   }
   zoom = null;
   $("#caso").hidden = true;
-  $("#caso").classList.remove("mural");
+  $("#caso").classList.remove("cheia");
+  parede.fechar();
+  fundo(null);
 }
 
 // ---------- o caderno: escrever, dobrar e mandar ----------
@@ -874,30 +909,34 @@ const nova = (grupo, pos, html, cls = "", dono) => {
 ANCORAS.projetos.forEach(([o, p, t]) =>
   nova("projetos", p, `<button data-caso="${o}">${t}</button>`, "", o),
 );
+// a legenda de cada empresa muda de lugar conforme a versão: em cima do fio ou embaixo do quadro e da prateleira
+const EMBAIXO = {
+  d: {
+    kukac: [-2.32, 1.03],
+    nata: [-1.0, 1.26],
+    boticario: [0.68, 1.55],
+  },
+  e: {
+    kukac: [-2.32, 0.95],
+    nata: [-1.0, 1.15],
+    boticario: [0.62, 1.37],
+  },
+};
 for (const [k, e] of Object.entries(EMPRESAS)) {
   const [a, b] = [e.marcos[0].p, e.marcos.at(-1).p];
-  const marca = (vs, mais = {}) =>
-    Object.assign(ancs.at(-1), { etapa: k, vs, ...mais });
-  // variações a e c: ano e cargo em cada marco, e a empresa numa chave embaixo
-  e.marcos.forEach((m) => {
-    nova(
-      "marcos",
-      m.p,
-      `<button data-etapa="${k}"><b>${m.ano}</b><span>${m.cargo}</span></button>`,
-      "marco",
-    );
-    marca("ac", { disco: m.ano === "2026" });
-  });
-  nova("marcos", a, `<button data-etapa="${k}">${e.curto}</button>`, "chave");
-  marca("ac", { ate: V(...b) });
-  // variação b: uma legenda por empresa
   nova(
     "marcos",
     [a[0], (a[1] + b[1]) / 2, b[2]],
     `<button data-etapa="${k}"><b>${e.curto}</b><span>${e.faixa}</span></button>`,
-    "marco grupo",
+    "marco",
   );
-  marca("b", { disco: k === "boticario" });
+  Object.assign(ancs.at(-1), {
+    etapa: k,
+    disco: k === "boticario",
+    baixo: Object.fromEntries(
+      Object.entries(EMBAIXO).map(([v, o]) => [v, V(-3.9, ...o[k])]),
+    ),
+  });
 }
 function mostrarLiga(times, jogo) {
   const p = $("#liga");
@@ -1117,6 +1156,14 @@ function alvoAtual() {
     };
   if (ps.anc === "projetos" && CASOS[n])
     return { n, dica: "Ver de perto", faz: () => abrirCaso(n) };
+  if (ps.anc === "marcos") {
+    const p = parede.alvo(raio);
+    if (p)
+      return {
+        dica: `Ver ${EMPRESAS[p.k].nome}`,
+        faz: () => abrirEtapa(p.k, p.cargo),
+      };
+  }
   if (ps.anc === "marcos" && n === "trajetoria") {
     // qualquer ponto do fio leva à empresa mais próxima
     const y = -raio.intersectObject(obj.trajetoria, true)[0].point.z,
@@ -1170,6 +1217,7 @@ addEventListener("pointermove", (e) => {
   if (zoom === "pasta") return;
   if (zoom) {
     if (obj[zoom]) obj[zoom].rotation.y += dx * 0.01;
+    else parede.girar(dx * 0.012);
   } else if (VISITAS[visita].paradas[idx].forma === "estadio")
     futebol.girar(dx * 0.006);
   else {
@@ -1199,6 +1247,21 @@ document.addEventListener("click", (e) => {
   if (performance.now() - acabouArrasto < 60) return;
   if (zoom === "pasta")
     return caderno.voando() || $("#papel").focus({ preventScroll: true });
+  if (EMPRESAS[zoom]) {
+    // tocar no crachá aberto vira o verso; tocar em outra peça vai até ela
+    ptr.set(
+      (e.clientX / innerWidth) * 2 - 1,
+      1 - (e.clientY / innerHeight) * 2,
+    );
+    raio.setFromCamera(ptr, camera);
+    const p = parede.alvo(raio);
+    if (p) {
+      if (p.k !== zoom || (p.cargo !== cargoAberto && p.k !== "kukac"))
+        abrirEtapa(p.k, p.cargo);
+      else parede.virar(p.k, p.cargo);
+      return;
+    }
+  }
   if (zoom) return fecharCaso();
   ptr.set((e.clientX / innerWidth) * 2 - 1, 1 - (e.clientY / innerHeight) * 2);
   raio.setFromCamera(ptr, camera);
@@ -1286,20 +1349,17 @@ function quadro(agora) {
     C1.copy(V(c[0], c[1] + (leve ? 0 : 0.22), leve ? 0.5 : 0.8));
     v = 40;
   } else if (EMPRESAS[zoom]) {
-    // enquadra o trecho do fio que pertence à empresa; no mural ele sobe e os cartões ocupam a parede
-    const ms = EMPRESAS[zoom].marcos,
-      y = (ms[0].p[1] + ms.at(-1).p[1]) / 2,
-      z = (ms[0].p[2] + ms.at(-1).p[2]) / 2,
-      mural = vari === "c" && !leve;
-    A.copy(V(-1.5, y + (leve ? 0 : mural ? -0.1 : 0.4), 1.72));
-    C1.copy(
-      V(
-        -4,
-        y + (leve ? 0 : mural ? -0.22 : 0.72),
-        z - (leve ? 0.86 : mural ? (z > 2 ? 0.44 : 0.26) : 0.05),
-      ),
-    );
     v = 44;
+    if (
+      !parede.camera(zoom, cargoAberto, camera.aspect, v + emPe() * 24, A, C1)
+    ) {
+      // no fio, enquadra o trecho que pertence à empresa
+      const ms = EMPRESAS[zoom].marcos,
+        y = (ms[0].p[1] + ms.at(-1).p[1]) / 2,
+        z = (ms[0].p[2] + ms.at(-1).p[2]) / 2;
+      A.copy(V(-1.5, y + (leve ? 0 : 0.4), 1.72));
+      C1.copy(V(-4, y + (leve ? 0 : 0.72), z - (leve ? 0.86 : 0.05)));
+    }
   }
   if (visita === "entrada" && leve) C1.y -= 0.42;
   if (visita === "entrada") {
@@ -1401,19 +1461,16 @@ function quadro(agora) {
       carregou &&
       x.grupo === g &&
       assenta &&
-      (!x.vs || x.vs.includes(vari)) &&
-      (!zoom || (x.etapa === zoom && vari !== "c"));
+      (!zoom || (x.etapa === zoom && vari === "b"));
     x.d.classList.toggle("on", lig);
     if (!lig) return;
-    const [px, py] = projetar(x.pos);
-    if (x.ate) {
-      // a chave abraça os marcos da mesma empresa, logo abaixo do mais baixo
-      const [bx] = projetar(x.ate);
-      x.d.style.width = `${Math.max(leve ? 58 : 84, Math.abs(bx - px) + 34)}px`;
-      x.d.style.transform = `translate(${(px + bx) / 2}px,${py + (leve ? 14 : 20)}px) translate(-50%,0)`;
+    const baixo = x.baixo?.[vari === "h" ? "d" : vari],
+      [px, py] = projetar(baixo ?? x.pos);
+    if (baixo) {
+      x.d.style.transform = `translate(${px}px,${py}px) translate(-50%,${leve ? 0 : 4}px)`;
       return;
     }
-    x.d.style.transform = x.vs
+    x.d.style.transform = x.etapa
       ? `translate(${px}px,${py}px) translate(-50%,calc(-100% - ${x.disco ? (leve ? (zoom ? 46 : 22) : zoom ? 72 : 58) : leve ? 12 : 20}px))`
       : `translate(${px}px,${py}px) translate(-50%,calc(-100% - ${leve && grupoAlto(x) ? 82 : 30}px))`;
     x.d.classList.toggle("alto", leve && grupoAlto(x));
@@ -1437,6 +1494,13 @@ function quadro(agora) {
   }
   $("#barra").style.setProperty("--g", n > 1 ? prog / (n - 1) : 0);
   mexer.anima(dt);
+  raio.setFromCamera(ptr, camera);
+  parede.anima(
+    dt,
+    fino && dentroCanvas && moveu ? raio : null,
+    ptrS,
+    visita === "trabalho" && ps[parada].anc === "marcos",
+  );
   term.anima(dt);
   inspecionar();
   tocavel();

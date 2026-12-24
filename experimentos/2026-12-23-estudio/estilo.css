@@ -753,41 +753,9 @@ body:has(.ponto:hover) #dica {
 .anc.marco button span {
   display: block;
 }
-.anc.marco.grupo b {
-  font-size: 28px;
+.anc.marco b {
+  font-size: 26px;
 }
-/* a chave que junta os marcos da mesma empresa */
-.anc.chave {
-  color: #241c14;
-}
-.anc.chave:before {
-  content: "";
-  display: block;
-  height: 9px;
-  border: solid #241c14b3;
-  border-width: 0 1.5px 1.5px;
-  border-radius: 0 0 7px 7px;
-}
-.anc.chave button {
-  margin-top: 4px;
-  padding: 6px 12px;
-  border-radius: 14px;
-  background: none;
-  color: inherit;
-  font-size: 17px;
-  font-weight: 640;
-  font-stretch: 112%;
-  box-shadow: none;
-}
-.anc.chave button:hover,
-.anc.chave button:focus-visible {
-  background: #241c14;
-  color: #fff;
-}
-.anc.chave button:after {
-  content: none;
-}
-
 /* seletor das variações: só enquanto o Raphael escolhe */
 #vari {
   position: fixed;
@@ -806,7 +774,9 @@ body[data-parada="carreira"] #vari {
   display: flex;
 }
 #vari button {
-  width: 40px;
+  padding: 0 14px;
+  font-size: 14px;
+  white-space: nowrap;
   height: 36px;
   border-radius: 99px;
   font-weight: 650;
@@ -864,48 +834,6 @@ body[data-parada="carreira"] #vari {
   font-size: clamp(30px, 2.7vw, 40px);
   padding-right: 44px;
 }
-#caso .cargos {
-  list-style: none;
-  padding: 0;
-  margin-top: 18px;
-  display: grid;
-  gap: 8px;
-}
-#caso .cargos li {
-  display: flex;
-  flex-wrap: wrap;
-  column-gap: 10px;
-  align-items: baseline;
-  padding-left: 20px;
-  position: relative;
-  line-height: 1.35;
-}
-#caso .cargos li:before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 7px;
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: var(--luz);
-}
-#caso .cargos li + li:before {
-  background: #a89d8f;
-}
-#caso .cargos li:not(:last-child):after {
-  content: "";
-  position: absolute;
-  left: 4px;
-  top: 18px;
-  bottom: -13px;
-  width: 1px;
-  background: #ffffff40;
-}
-#caso .cargos span {
-  color: #ddd3c7;
-  font-size: 16px;
-}
 #caso .abas {
   display: flex;
   gap: 4px;
@@ -925,86 +853,115 @@ body[data-parada="carreira"] #vari {
   color: #16110c;
 }
 
-/* mural: a parede vira o painel, e cada entrega é um cartão */
-#caso.mural {
+/* tela cheia: a foto da empresa cobre a sala */
+#fundo {
+  position: fixed;
+  inset: 0;
+  background: #16110c;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.7s;
+}
+#fundo.on {
+  opacity: 1;
+}
+/* na h, a câmera chega perto do quadro antes de a foto tomar a tela */
+body[data-vari="h"] #fundo.on {
+  transition-delay: 0.45s;
+}
+body[data-vari="h"] #caso.cheia {
+  animation-delay: 0.6s;
+  animation-fill-mode: backwards;
+}
+#fundo img {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 82%;
+  height: 100%;
+  object-fit: cover;
+  animation:
+    surge 0.9s both,
+    aproxima 14s both ease-out;
+}
+#fundo:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, #120d09 19%, #120d09e6 38%, #120d0900 66%);
+}
+@keyframes surge {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes aproxima {
+  from {
+    transform: scale(1.09);
+  }
+}
+#caso.cheia {
   left: var(--lat);
-  width: auto;
-  top: 96px;
-  max-height: none;
+  right: auto;
+  width: min(620px, 52vw);
   padding: 0;
-  overflow: visible;
-  color: #241c14;
+  border-radius: 0;
   background: none;
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
   box-shadow: none;
-  display: flex;
-  flex-direction: column;
-  pointer-events: none;
+  scrollbar-width: none;
 }
-#caso.mural[hidden] {
-  display: none;
+#caso.cheia:not([hidden]) {
+  animation-name: sobe-texto;
 }
-#caso.mural button {
-  pointer-events: auto;
-}
-#caso.mural:not([hidden]) {
-  animation: none;
-}
-#caso.mural h3 {
-  color: #6b3a1c;
-}
-#caso.mural .cargo {
-  max-width: 12ch;
-  margin-top: 6px;
-}
-#caso.mural .x {
-  top: 0;
-  right: 0;
-  background: #14100dc7;
-  color: #fff;
-}
-#caso .cartoes {
-  list-style: none;
-  padding: 0;
-  margin-top: auto;
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 12px;
-}
-#caso .cartoes li {
-  padding: 16px 18px 18px;
-  border-radius: 14px;
-  background: #fbf7f0;
-  color: #40352a;
-  font-size: 15px;
-  line-height: 1.4;
-  box-shadow: 0 10px 26px #0004;
-  animation: prega 0.6s calc(var(--n) * 60ms + 0.35s) both var(--sai);
-}
-#caso .cartoes b {
-  display: block;
-  margin-bottom: 4px;
-  font-size: 17px;
-  color: #16110c;
-}
-@keyframes prega {
+@keyframes sobe-texto {
   from {
     opacity: 0;
-    transform: translateY(26px);
+    transform: translateY(24px);
   }
 }
-#caso.mural .fixo {
-  position: absolute;
-  top: 0;
-  right: 56px;
-  bottom: auto;
+#caso.cheia {
+  bottom: 96px;
+  max-height: calc(100svh - 172px);
+}
+#caso.cheia .cargo {
+  font-size: clamp(40px, min(5.4vw, 7.4svh), 76px);
+  margin-top: 6px;
+}
+#caso.cheia .x {
+  position: fixed;
+  top: 88px;
+  right: var(--lat);
+  background: #14100dc7;
+}
+#caso.cheia .leg {
+  margin-top: 8px;
+}
+#caso.cheia .abas {
+  margin-top: 14px;
+  width: fit-content;
+}
+#caso.cheia .abas button {
+  white-space: nowrap;
+  padding: 8px 20px;
+}
+#caso.cheia dl {
+  display: grid;
+  grid-template-columns: 170px 1fr;
+  gap: 8px 20px;
+  margin-top: 12px;
+  padding-top: 12px;
+  font-size: 16px;
+  line-height: 1.42;
+}
+#caso.cheia dl > * {
   margin: 0;
+}
+#caso.cheia .fixo {
+  position: static;
+  margin: 12px 0 0;
   padding: 0;
   background: none;
-}
-#caso.mural .bt.l {
-  background: #14100dc7;
 }
 /* o texto da etapa rola, e os botões ficam */
 #caso:has(.fixo) {
@@ -1537,62 +1494,76 @@ input[type="range"]::-moz-range-thumb {
     margin: 8px -24px 0;
     padding: 12px 24px 16px;
   }
-  /* sem espaço para cinco cargos: na variação a fica o ano, e a chave diz a empresa */
-  .anc.marco:not(.grupo) span {
-    display: none;
-  }
   .anc.marco button {
     padding: 8px 4px;
   }
-  .anc.marco.grupo b {
+  .anc.marco b {
     font-size: 16px;
   }
-  .anc.marco.grupo span {
+  .anc.marco span {
     white-space: nowrap;
   }
-  .anc.chave button {
-    padding: 6px 0;
-    font-size: 13px;
-  }
   #vari {
-    top: 51px;
+    top: 8px;
     left: auto;
     right: 12px;
     transform: none;
   }
   #vari button {
-    width: 23px;
+    padding: 0 6px;
   }
-  #caso.mural {
+  #vari span {
+    display: none;
+  }
+  #caso.cheia {
     left: 0;
     right: 0;
-    top: auto;
-    max-height: none;
+    width: auto;
     padding: 0 20px;
+    max-height: 54svh;
   }
-  #caso.mural .cargo {
-    max-width: none;
+  #caso.cheia .cargo {
+    font-size: 36px;
   }
-  #caso.mural .x {
-    right: 20px;
+  #caso.cheia dl {
+    display: block;
   }
-  #caso.mural .cartoes {
-    display: flex;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    scrollbar-width: none;
-    margin: 18px -20px 0;
-    padding: 0 20px 14px;
-    pointer-events: auto;
+  #caso.cheia dd {
+    margin-bottom: 14px;
   }
-  #caso .cartoes li {
-    flex: 0 0 76%;
-    scroll-snap-align: center;
-    font-size: 16px;
+  #caso.cheia .fixo {
+    margin: 14px 0 0;
   }
-  #caso.mural .fixo {
-    position: static;
-    margin: 4px 0 0;
+  /* a peça aberta precisa caber entre o menu e o painel */
+  body[data-parada="carreira"] #caso:not(.cheia):has(.fixo) {
+    max-height: 47svh;
+    padding-top: 24px;
+  }
+  body[data-parada="carreira"] #caso:not(.cheia) .cargo {
+    font-size: 25px;
+    margin-top: 6px;
+  }
+  body[data-parada="carreira"] #caso .abas {
+    margin-top: 12px;
+  }
+  body[data-vari="d"] .anc.marco span,
+  body[data-vari="h"] .anc.marco span,
+  body[data-vari="e"] .anc.marco span {
+    display: none;
+  }
+  #fundo img {
+    width: 100%;
+    height: 48%;
+    object-position: 70% 50%;
+  }
+  #fundo:after {
+    background: linear-gradient(
+      #120d0966,
+      #120d0900 16%,
+      #120d0900 24%,
+      #120d09e0 38%,
+      #120d09 48%
+    );
   }
   #caso dl {
     margin-top: 16px;

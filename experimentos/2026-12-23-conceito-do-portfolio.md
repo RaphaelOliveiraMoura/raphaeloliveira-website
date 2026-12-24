@@ -3,7 +3,7 @@ titulo: "Conceito novo do portfólio"
 pergunta: "Qual conceito de abertura dá ao portfólio o impacto do Camp Nou 3D sem deixar de parecer profissional?"
 status: rodando
 aguarda: raphael
-proximo_passo: "Raphael escolhe a variação da carreira por empresa (porta 5310, ?carreira=a, b ou c, parada Carreira) e aprova os textos; só então os commits vão para o GitHub. Depois, medir num celular de verdade e aliviar o peso da página"
+proximo_passo: "Raphael escolhe a versão da carreira na parada Carreira (porta 5310, ?carreira=b, d, e, f, g ou h) e aprova os textos; só então os commits vão para o GitHub. Depois, medir num celular de verdade e aliviar o peso da página"
 aberto_em: 2026-12-23
 atualizado: 2026-12-24
 sessoes: [94954abf-ef3a-4c72-99b2-a3e391810b80]
@@ -110,3 +110,9 @@ chega naquela imagem: isso é o passo seguinte, com um quadro no Blender e um pr
 - **2026-12-24, rodada 8:** três variações no próprio protótipo, trocadas por um seletor. A: chaves juntam os marcos da mesma
   empresa, e o painel traz os cargos e todas as entregas (rola bastante). B: só as empresas na parede e uma aba por cargo.
   C: parede da A, e as entregas viram cartões abertos todos de uma vez. Recomendada: C.
+- **2026-12-24, retorno do Raphael:** gostou da B (empresas na parede, cargos em abas) e pediu mais versões, com outras imagens
+  e outros detalhes. A e C saíram do código.
+- **2026-12-24, rodada 9:** cinco versões novas sobre a B. D: quadros na parede, com a foto trocando junto com a aba. E: maquetes
+  3D em prateleiras, que giram na mão. F: a foto toma a tela. G: crachás pendurados no fio, que balançam e viram. H: os quadros
+  da D, e entrar em um abre a tela cheia da F. As cinco fotos (uma por cargo) saíram do Codex, pela `scripts/imagens-carreira.sh`,
+  com o estilo no próprio script. Recomendada: H.
