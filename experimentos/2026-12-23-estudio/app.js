@@ -11,7 +11,8 @@ import { criarEntrevista, PERGUNTAS } from "./entrevista.js";
 import { criarFutebol } from "./futebol.js";
 import { criarVista, iluminar, penumbra, peso } from "./luz.js";
 import { criarMexer } from "./mexer.js";
-import { CARTAZES, criarParede, VERSOES } from "./parede.js";
+import { MURAIS } from "./murais.js";
+import { criarParede } from "./parede.js";
 import { criarTerminal } from "./terminal.js";
 
 const $ = (s) => document.querySelector(s),
@@ -375,6 +376,10 @@ new GLTFLoader(ger)
     const pg = VISITAS.trabalho.paradas.find((x) => x.nome === "Perguntas");
     pg.m = par.m;
     pg.p = par.p;
+    // o filete de latão deu lugar aos murais: sai do desenho e do toque
+    obj.trajetoria.traverse((o) => o.layers.disableAll());
+    sala.updateMatrixWorld(true);
+    entregarCasca({ malha: obj.paredes, mapas: grupos.casca });
     caderno = criarCaderno({ sala, obj });
     for (const t of teclas) sala.add(t);
     mexer = criarMexer({ sala, obj, inicial, leve });
@@ -662,7 +667,7 @@ document.addEventListener("click", (e) => {
   else if (d.aba) {
     b.focus();
     abrirEtapa(zoom, +d.aba);
-  } else if (d.vari) trocarVari(d.vari);
+  } else if (d.mural) trocarMural(d.mural);
   else if (d.cmd) term.rodar(d.cmd);
   else if (d.perg) responder(+d.perg);
   else if (d.carta) sugerir(+d.carta);
@@ -720,35 +725,21 @@ function abrirCaso(k) {
     `${c.img ? `<img src="telas/${c.img}.webp" alt="Tela do ${c.nome}" width="640" height="400">` : ""}<button class="x" aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h3>${c.nome}</h3><p class="num">${c.numero}</p><p class="leg">${c.legenda}</p><dl><dt>Problema</dt><dd>${c.problema}</dd><dt>Decisão</dt><dd>${c.decisao}</dd></dl><div class="bts">${c.link ? `<a class="bt" href="${c.link}" target="_blank" rel="noopener">Ver no ar</a>` : ""}<button class="bt l" data-caso="${prox}">${CASOS[prox].nome} ${SETA}</button></div>`;
   $("#caso").hidden = false;
 }
-// a carreira por empresa, em cinco versões para escolher: ?carreira=leque, vira, corrente, letreiro ou cartaz
-let vari = new URLSearchParams(location.search).get("carreira");
-if (!VERSOES.includes(vari)) vari = VERSOES[0];
-const cheia = () => vari === "cartaz";
-const parede = criarParede({ sala, base, leve });
+// onde os crachás da carreira ficam pendurados, em cinco versões para escolher: ?mural=ripado, vitrines, arcos,
+// escura ou painel
+let entregarCasca;
+const casca = new Promise((ok) => (entregarCasca = ok));
+const parede = criarParede({ sala, base, leve, casca });
 let cargoAberto = 0;
-function trocarVari(v) {
-  vari = v;
-  document.body.dataset.vari = v;
-  $$("#vari button").forEach((b) =>
-    b.setAttribute("aria-pressed", String(b.dataset.vari === v)),
+function trocarMural(v) {
+  document.body.dataset.mural = v;
+  $$("#mural button").forEach((b) =>
+    b.setAttribute("aria-pressed", String(b.dataset.mural === v)),
   );
-  history.replaceState({}, "", `?carreira=${v}${location.hash}`);
+  history.replaceState({}, "", `?mural=${v}${location.hash}`);
   parede
     .trocar(v)
     .catch((e) => console.error("a parede da carreira não carregou", e));
-  if (EMPRESAS[zoom]) abrirEtapa(zoom, cargoAberto);
-}
-// a foto da empresa toma a tela, e a troca de cargo passa de uma para a outra
-function fundo(nome) {
-  const f = $("#fundo");
-  f.classList.toggle("on", !!nome);
-  if (!nome || f.dataset.nome === nome) return;
-  f.dataset.nome = nome;
-  const i = new Image();
-  i.alt = "";
-  i.src = `marcas/cartaz-${nome}.webp`;
-  f.append(i);
-  while (f.children.length > 2) f.firstChild.remove();
 }
 const SOBE = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>`;
 const SETA_VOLTA = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>`;
@@ -770,7 +761,7 @@ function abrirEtapa(k, cargo = 0) {
   else {
     const g = c.cargos[cargo],
       tec = c.tec ? [["Tecnologias", c.tec]] : [];
-    html = `${topo(c.nome, cheia() ? g.nome : c.titulo, cheia() ? "" : c.quando)}<div class="abas" role="tablist">${c.cargos
+    html = `${topo(c.nome, c.titulo, c.quando)}<div class="abas" role="tablist">${c.cargos
       .map(
         (q, i) =>
           `<button role="tab" data-aba="${i}" aria-selected="${i === cargo}">${q.nome}</button>`,
@@ -786,9 +777,7 @@ function abrirEtapa(k, cargo = 0) {
   olhar3.x = olhar3.y = 0;
   if (x) parede.fechar();
   else parede.abrir(k, cargo);
-  fundo(!x && cheia() ? CARTAZES[k][cargo] : null);
   $("#caso").innerHTML = html;
-  $("#caso").classList.toggle("cheia", !x && cheia());
   if (naAba) $("#caso [aria-selected=true]")?.focus();
   $("#caso").hidden = false;
   $("#caso").scrollTop = 0;
@@ -801,9 +790,7 @@ function fecharCaso() {
   }
   zoom = null;
   $("#caso").hidden = true;
-  $("#caso").classList.remove("cheia");
   parede.fechar();
-  fundo(null);
 }
 
 // ---------- o caderno: escrever, dobrar e mandar ----------
@@ -1138,15 +1125,6 @@ function alvoAtual() {
         faz: () => abrirEtapa(p.k, p.cargo),
       };
   }
-  if (ps.anc === "marcos" && n === "trajetoria") {
-    // qualquer ponto do fio leva à empresa mais próxima
-    const y = -raio.intersectObject(obj.trajetoria, true)[0].point.z,
-      longe = ([, c]) => Math.min(...c.marcos.map((m) => Math.abs(m.p[1] - y))),
-      [k, c] = Object.entries(EMPRESAS).reduce((a, b) =>
-        longe(b) < longe(a) ? b : a,
-      );
-    return { dica: `Ver ${c.nome}`, faz: () => abrirEtapa(k) };
-  }
   return pode(n) ? { n, dica: rotulo(n), faz: () => agir(n) } : null;
 }
 function tocavel() {
@@ -1323,7 +1301,7 @@ function quadro(agora) {
     v = 40;
   } else if (EMPRESAS[zoom]) {
     v = 44;
-    parede.camera(zoom, cargoAberto, camera.aspect, v + emPe() * 24, A, C1);
+    parede.camera(zoom, camera.aspect, v + emPe() * 24, A, C1);
   }
   if (visita === "entrada" && leve) C1.y -= 0.42;
   if (visita === "entrada") {
@@ -1433,7 +1411,7 @@ function quadro(agora) {
     if (lugar) x.pos.copy(V(-3.9, ...lugar));
     const [px, py] = projetar(x.pos);
     if (lugar) {
-      x.d.style.transform = `translate(${px}px,${py}px) translate(-50%,${vari === "cartaz" ? "0" : "-100%"})`;
+      x.d.style.transform = `translate(${px}px,${py}px) translate(-50%,-100%)`;
       return;
     }
     x.d.style.transform = `translate(${px}px,${py}px) translate(-50%,calc(-100% - ${leve && grupoAlto(x) ? 82 : 30}px))`;
@@ -1486,7 +1464,8 @@ function quadro(agora) {
   requestAnimationFrame(quadro);
 }
 let carregou = false;
-trocarVari(vari);
+const pedido = new URLSearchParams(location.search).get("mural");
+trocarMural(MURAIS.includes(pedido) ? pedido : MURAIS[0]);
 ir(location.hash.slice(1) || "entrada", false);
 mPeso.copy(alvoP);
 ger.onLoad = () => {

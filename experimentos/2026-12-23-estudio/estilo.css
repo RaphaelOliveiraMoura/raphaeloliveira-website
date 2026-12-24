@@ -756,8 +756,22 @@ body:has(.ponto:hover) #dica {
 .anc.marco b {
   font-size: 26px;
 }
+/* na parede escura, o que está escrito sobre ela clareia */
+body[data-mural="escura"] .anc.marco {
+  color: #fff6ea;
+}
+/* de pé, o título fica sobre o teto, que segue claro */
+@media (min-width: 700px) {
+  body[data-mural="escura"] .claro h2,
+  body[data-mural="escura"] .claro p.sub {
+    color: #fff6ea;
+  }
+  body[data-mural="escura"] .claro .bt.l {
+    background: #ffffff24;
+  }
+}
 /* seletor das variações: só enquanto o Raphael escolhe */
-#vari {
+#mural {
   position: fixed;
   z-index: 10;
   top: 20px;
@@ -770,10 +784,10 @@ body:has(.ponto:hover) #dica {
   background: #fff;
   color: #16110c;
 }
-body[data-parada="carreira"] #vari {
+body[data-parada="carreira"] #mural {
   display: flex;
 }
-#vari button {
+#mural button {
   padding: 0 11px;
   font-size: 14px;
   white-space: nowrap;
@@ -781,7 +795,7 @@ body[data-parada="carreira"] #vari {
   border-radius: 99px;
   font-weight: 650;
 }
-#vari button[aria-pressed="true"] {
+#mural button[aria-pressed="true"] {
   background: #16110c;
   color: #fff;
 }
@@ -865,117 +879,6 @@ body[data-parada="carreira"] #vari {
 #caso .abas [aria-selected="true"] {
   background: var(--luz);
   color: #16110c;
-}
-
-/* tela cheia: a foto da empresa cobre a sala */
-#fundo {
-  position: fixed;
-  inset: 0;
-  background: #16110c;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.7s;
-}
-#fundo.on {
-  opacity: 1;
-}
-/* nos cartazes, a câmera chega perto do quadro antes de a foto tomar a tela */
-body[data-vari="cartaz"] #fundo.on {
-  transition-delay: 0.45s;
-}
-body[data-vari="cartaz"] #caso.cheia {
-  animation-delay: 0.6s;
-  animation-fill-mode: backwards;
-}
-#fundo img {
-  position: absolute;
-  inset: 0 0 0 auto;
-  width: 82%;
-  height: 100%;
-  object-fit: cover;
-  animation:
-    surge 0.9s both,
-    aproxima 14s both ease-out;
-}
-#fundo:after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(90deg, #120d09 19%, #120d09e6 38%, #120d0900 66%);
-}
-@keyframes surge {
-  from {
-    opacity: 0;
-  }
-}
-@keyframes aproxima {
-  from {
-    transform: scale(1.09);
-  }
-}
-#caso.cheia {
-  left: var(--lat);
-  right: auto;
-  width: min(620px, 52vw);
-  padding: 0;
-  border-radius: 0;
-  background: none;
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-  box-shadow: none;
-  scrollbar-width: none;
-}
-#caso.cheia:not([hidden]) {
-  animation-name: sobe-texto;
-}
-@keyframes sobe-texto {
-  from {
-    opacity: 0;
-    transform: translateY(24px);
-  }
-}
-#caso.cheia {
-  bottom: 96px;
-  max-height: calc(100svh - 172px);
-}
-#caso.cheia .cargo {
-  font-size: clamp(40px, min(5.4vw, 7.4svh), 76px);
-  margin-top: 6px;
-}
-#caso.cheia .x {
-  position: fixed;
-  top: 88px;
-  right: var(--lat);
-  background: #14100dc7;
-}
-#caso.cheia .leg {
-  margin-top: 8px;
-}
-#caso.cheia .abas {
-  margin-top: 14px;
-  width: fit-content;
-}
-#caso.cheia .abas button {
-  white-space: nowrap;
-  padding: 8px 20px;
-}
-#caso.cheia dl {
-  display: grid;
-  grid-template-columns: 170px 1fr;
-  gap: 8px 20px;
-  margin-top: 12px;
-  padding-top: 12px;
-  font-size: 16px;
-  line-height: 1.42;
-}
-#caso.cheia dl > * {
-  margin: 0;
-}
-#caso.cheia .fixo {
-  position: static;
-  margin: 12px 0 0;
-  padding: 0;
-  background: none;
 }
 /* o texto da etapa rola, e os botões ficam */
 #caso:has(.fixo) {
@@ -1517,65 +1420,29 @@ input[type="range"]::-moz-range-thumb {
   .anc.marco span {
     white-space: nowrap;
   }
-  #vari {
+  #mural {
     top: 8px;
     left: auto;
     right: 12px;
     transform: none;
   }
-  #vari button {
+  #mural button {
     padding: 0 6px;
   }
-  #vari span {
+  #mural span {
     display: none;
   }
-  #caso.cheia {
-    left: 0;
-    right: 0;
-    width: auto;
-    padding: 0 20px;
-    max-height: 54svh;
-  }
-  #caso.cheia .cargo {
-    font-size: 36px;
-  }
-  #caso.cheia dl {
-    display: block;
-  }
-  #caso.cheia dd {
-    margin-bottom: 14px;
-  }
-  #caso.cheia .fixo {
-    margin: 14px 0 0;
-  }
   /* a peça aberta precisa caber entre o menu e o painel */
-  body[data-parada="carreira"] #caso:not(.cheia):has(.fixo) {
+  body[data-parada="carreira"] #caso:has(.fixo) {
     max-height: 47svh;
     padding-top: 24px;
   }
-  body[data-parada="carreira"] #caso:not(.cheia) .cargo {
+  body[data-parada="carreira"] #caso .cargo {
     font-size: 25px;
     margin-top: 6px;
   }
   body[data-parada="carreira"] #caso .abas {
     margin-top: 12px;
-  }
-  body[data-vari="cartaz"] .anc.marco button span {
-    display: none;
-  }
-  #fundo img {
-    width: 100%;
-    height: 48%;
-    object-position: 70% 50%;
-  }
-  #fundo:after {
-    background: linear-gradient(
-      #120d0966,
-      #120d0900 16%,
-      #120d0900 24%,
-      #120d09e0 38%,
-      #120d09 48%
-    );
   }
   #caso dl {
     margin-top: 16px;

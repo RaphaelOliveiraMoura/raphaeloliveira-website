@@ -3,7 +3,7 @@ titulo: "Conceito novo do portfólio"
 pergunta: "Qual conceito de abertura dá ao portfólio o impacto do Camp Nou 3D sem deixar de parecer profissional?"
 status: rodando
 aguarda: raphael
-proximo_passo: "Raphael escolhe entre crachás (leque, vira, corrente) e quadros (letreiro, cartaz) na porta 5310, ?carreira=<nome>, parada Carreira, e aprova os textos. Antes de publicar: confirmar o uso das marcas, sobretudo a do Grupo Boticário. Depois, medir num celular de verdade"
+proximo_passo: "Raphael escolhe o mural do Leque (ripado, vitrines, arcos, escura, painel) na porta 5310, ?mural=<nome>, parada Carreira, e aprova os textos. Antes de publicar: confirmar o uso das marcas, sobretudo a do Grupo Boticário. Depois, medir num celular de verdade"
 aberto_em: 2026-12-23
 atualizado: 2026-12-24
 sessoes: [94954abf-ef3a-4c72-99b2-a3e391810b80]
@@ -123,3 +123,9 @@ chega naquela imagem: isso é o passo seguinte, com um quadro no Blender e um pr
   plaquinha da promoção no meio. Letreiro: logo em relevo e uma plaqueta por cargo. Cartaz: dois quadros por empresa, o da
   promoção maior, que abrem em tela cheia. As fotos com modelos do site do Boticário ficaram de fora, pelo direito de imagem.
   Os crachás são desenho nosso: não copiam o crachá funcional de nenhuma empresa. Maquetes, fio e tela cheia saíram do código.
+- **2026-12-24, retorno do Raphael:** gostou do Leque; quer variações do mural onde ele fica pendurado.
+- **2026-12-24, rodada 11:** o Leque ficou, e as outras quatro versões saíram do código. Cinco murais no lugar do filete de latão:
+  ripado de nogueira em degraus, vitrines iluminadas, arcos pintados na cor de cada empresa, parede escura com linha de luz e
+  painel furado. As peças usam a luz gravada na parede (três pontos do mapa bastam para achar o resto). O filete tinha deixado a
+  sombra no mapa de luz: o `montar.mjs` apaga a marca copiando os vizinhos na direção do sol, sem gravar de novo no Blender.
+  Testado a 1280×720 e 390×844 sem placa de vídeo; falta um celular de verdade.

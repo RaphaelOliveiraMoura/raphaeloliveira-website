@@ -23,12 +23,57 @@ const ALCANCE = 6;
 for (const d of ["draco", "telas"]) mkdirSync(W + d, { recursive: true });
 const velho = (de, para) =>
   !existsSync(para) || statSync(de).mtimeMs > statSync(para).mtimeMs;
+// O filete de latão saiu da parede, mas a sombra dele ficou gravada no mapa de luz. Cada ponto da marca copia a luz
+// dos vizinhos na direção em que o sol corta a parede, para a borda da luz continuar reta.
+function apagarFilete(f, lado) {
+  const PX = 0.043063 * lado, // pontos do mapa por metro de parede
+    U = (y) => 0.00271 * lado + (y + 4.6) * PX,
+    V = (z) => 0.17502 * lado - z * PX,
+    ys = [-2.35, -1.45, -0.55, 0.35, 1.25],
+    zs = [1.42, 1.6, 1.78, 1.96, 2.14],
+    folga = 5,
+    marca = new Set(),
+    pinta = (x0, x1, y0, y1, dentro = () => true) => {
+      for (let y = Math.floor(y0); y <= y1; y++)
+        for (let x = Math.floor(x0); x <= x1; x++)
+          if (dentro(x, y)) marca.add(y * lado + x);
+    };
+  ys.forEach((a, i) => {
+    const x = U(a),
+      y = V(zs[i]),
+      r = (i < 4 ? 0.05 : 0.16) * PX + folga;
+    pinta(x - r, x + r, y - r, y + r, (p, q) => Math.hypot(p - x, q - y) < r);
+    if (i === 4) return;
+    const x2 = U(ys[i + 1]),
+      y2 = V(zs[i + 1]);
+    pinta(x - folga, x2 + folga, y - folga, y + folga);
+    pinta(x2 - folga, x2 + folga, y2 - folga, y + folga);
+  });
+  const novo = new Map(),
+    anda = (x, y, s) => {
+      for (let d = 1; ; d++) {
+        const p = Math.round(y - s * d * 0.65) * lado + Math.round(x + s * d);
+        if (!marca.has(p)) return [p, d];
+      }
+    };
+  for (const p of marca) {
+    const x = p % lado,
+      y = (p - x) / lado,
+      [a, da] = anda(x, y, 1),
+      [b, db] = anda(x, y, -1);
+    novo.set(
+      p,
+      [0, 1, 2].map((c) => (f[a * 3 + c] * db + f[b * 3 + c] * da) / (da + db)),
+    );
+  }
+  for (const [p, cor] of novo) f.set(cor, p * 3);
+}
 await Promise.all(
   ["dia", "noite", "jogo"].flatMap((e) => [
     ...["casca", "moveis", "objetos"].map(async (g) => {
       const de = `${M}luz-${e}-${g}.npy`,
         para = `${W}luz-${e}-${g}.webp`;
-      if (!velho(de, para)) return;
+      if (!velho(de, para) && !velho(aqui + "montar.mjs", para)) return;
       const b = readFileSync(de),
         ini = 10 + b.readUInt16LE(8),
         n = (b.length - ini) / 2,
@@ -37,6 +82,7 @@ await Promise.all(
         ),
         lado = Math.sqrt(n / 3),
         o = Buffer.alloc(n);
+      if (g === "casca") apagarFilete(f, lado);
       for (let i = 0; i < n; i++) {
         const x = Math.min(1, Math.max(0, f[i] / ALCANCE));
         o[i] = Math.round(
