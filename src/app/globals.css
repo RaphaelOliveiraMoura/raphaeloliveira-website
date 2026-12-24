@@ -1,216 +1,37 @@
-@import "tailwindcss";
-@import "../styles/theme.css";
-@import "../styles/animations.css";
-@import "tw-animate-css";
-@import "shadcn/tailwind.css";
-
-@custom-variant dark (&:is(.dark *));
-
-@theme inline {
-  /* Cores semanticas */
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
-  --color-popover: var(--popover);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-primary: var(--primary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-secondary: var(--secondary);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-accent: var(--accent);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-destructive: var(--destructive);
-  --color-destructive-foreground: var(--destructive-foreground);
-  --color-border: var(--border);
-  --color-input: var(--input);
-  --color-ring: var(--ring);
-
-  /* Tipografia */
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-  --font-size-xs: 0.75rem;
-  --font-size-sm: 0.875rem;
-  --font-size-base: 1rem;
-  --font-size-lg: 1.125rem;
-  --font-size-xl: 1.25rem;
-  --font-size-2xl: 1.5rem;
-  --font-size-3xl: 1.875rem;
-  --font-size-4xl: 2.25rem;
-
-  /* Radius */
-  --radius-sm: 0.25rem;
-  --radius-md: 0.375rem;
-  --radius-lg: 0.5rem;
-  --radius-xl: 0.75rem;
-  --radius-2xl: 1rem;
-  --radius-full: 9999px;
-
-  /* Sombras */
-  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
-  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
-  --shadow-lg:
-    0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
-  --shadow-xl:
-    0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
-
-  --color-sidebar-ring: var(--sidebar-ring);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar: var(--sidebar);
-  --color-chart-5: var(--chart-5);
-  --color-chart-4: var(--chart-4);
-  --color-chart-3: var(--chart-3);
-  --color-chart-2: var(--chart-2);
-  --color-chart-1: var(--chart-1);
-  --radius-3xl: calc(var(--radius) + 12px);
-  --radius-4xl: calc(var(--radius) + 16px);
-
-  /* Animacao - Duracoes */
-  --duration-fast: var(--animate-duration-fast);
-  --duration-normal: var(--animate-duration-normal);
-  --duration-slow: var(--animate-duration-slow);
-
-  /* Animacao - Easings */
-  --ease-in: var(--animate-ease-in);
-  --ease-out: var(--animate-ease-out);
-  --ease-in-out: var(--animate-ease-in-out);
-
-  /* Animacao - Keyframes */
-  --animate-shimmer: shimmer 2s infinite linear;
-  --animate-shake: shake 0.4s ease-in-out;
-  --animate-wiggle: wiggle 0.5s ease-in-out;
-  --animate-glow-pulse: glow-pulse 2s ease-in-out infinite;
-  --animate-draw: draw 0.6s ease-out forwards;
-  --animate-fade-in-up: fade-in-up 0.4s ease-out forwards;
-  --animate-fade-in-down: fade-in-down 0.4s ease-out forwards;
-  --animate-slide-in-left: slide-in-left 0.3s ease-out forwards;
-  --animate-slide-in-right: slide-in-right 0.3s ease-out forwards;
-  --animate-scale-in: scale-in 0.2s ease-out forwards;
-  --animate-bounce-in: bounce-in 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
-  --animate-gradient-shift: gradient-shift 3s ease-in-out infinite;
-  --animate-marquee: marquee var(--marquee-duration, 40s) linear infinite;
-  --animate-border-beam-rotate: border-beam-rotate 6s linear infinite;
+/* o que toda página usa; o estúdio traz o próprio estilo quando abre (src/estudio/estilo.css) */
+@font-face {
+  font-family: Archivo;
+  src: url("/estudio/fontes/archivo.woff2") format("woff2");
+  font-weight: 400 800;
+  font-stretch: 62% 125%;
+  font-display: swap;
 }
-
-body {
-  font-family: var(--font-sans), system-ui, sans-serif;
+@font-face {
+  font-family: "Geist Mono";
+  src: url("/estudio/fontes/geist-mono.woff2") format("woff2");
+  font-weight: 400 500;
+  font-display: swap;
 }
-
-:root {
-  --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.646 0.222 41.116);
-  --chart-2: oklch(0.6 0.118 184.704);
-  --chart-3: oklch(0.398 0.07 227.392);
-  --chart-4: oklch(0.828 0.189 84.429);
-  --chart-5: oklch(0.769 0.188 70.08);
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+@font-face {
+  font-family: Caveat;
+  src: url("/estudio/fontes/caveat.woff2") format("woff2");
+  font-weight: 500 600;
+  font-display: swap;
 }
-
-.dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.488 0.243 264.376);
-  --chart-2: oklch(0.696 0.17 162.48);
-  --chart-3: oklch(0.769 0.188 70.08);
-  --chart-4: oklch(0.627 0.265 303.9);
-  --chart-5: oklch(0.645 0.246 16.439);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+* {
+  box-sizing: border-box;
+  margin: 0;
 }
-
-@layer base {
-  html {
-    scroll-behavior: smooth;
-  }
-  * {
-    border-color: var(--color-border);
-    outline-color: color-mix(in oklch, var(--color-ring) 50%, transparent);
-  }
-  body {
-    background-color: var(--color-background);
-    color: var(--color-foreground);
-    transition:
-      background-color 0.3s ease,
-      color 0.3s ease;
-  }
-
-  /* Focus ring com transicao suave */
-  :focus-visible {
-    transition:
-      box-shadow 0.15s ease-out,
-      outline 0.15s ease-out;
-  }
-
-  /* Imagens com fade-in ao carregar */
-  img {
-    opacity: 1;
-    transition: opacity 0.3s ease;
-  }
-  img[loading="lazy"] {
-    opacity: 0;
-  }
-  img[loading="lazy"][data-loaded="true"] {
-    opacity: 1;
-  }
-
-  /* Text wrap balance para titulos */
-  h1,
-  h2,
-  h3 {
-    text-wrap: balance;
-  }
+html {
+  background: #0c0b0a;
+  color: #fff;
+  font:
+    17px/1.5 Archivo,
+    system-ui,
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: 100%;
+}
+[hidden] {
+  display: none !important;
 }

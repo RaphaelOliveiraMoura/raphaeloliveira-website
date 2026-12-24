@@ -1,18 +1,26 @@
-import Link from "next/link";
+import type { Metadata } from "next";
 
-import { Button } from "@/components/ui/button";
+import { Moldura } from "@/components/moldura";
 
-export default function GlobalNotFound() {
+import e from "@/components/texto.module.css";
+
+export const metadata: Metadata = {
+  title: "Página não encontrada",
+  robots: { index: false },
+};
+
+export default function NaoAchei() {
   return (
-    <div className="flex min-h-[60vh] flex-col items-center justify-center gap-6 px-4">
-      <h1 className="text-6xl font-bold text-muted-foreground">404</h1>
-      <h2 className="text-xl font-semibold">Página não encontrada</h2>
-      <p className="max-w-sm text-center text-sm text-muted-foreground">
-        A página que você procura não existe ou foi movida.
-      </p>
-      <Button asChild>
-        <Link href="/">Voltar ao início</Link>
-      </Button>
-    </div>
+    <Moldura>
+      <div className={`${e.faixa} ${e.abre}`}>
+        <h1>Esta página não existe</h1>
+        <p className={e.sub}>O endereço mudou ou foi digitado errado.</p>
+        <div className={e.acoes}>
+          <a className={`${e.botao} ${e.forte}`} href="/">
+            Ir para o início
+          </a>
+        </div>
+      </div>
+    </Moldura>
   );
 }

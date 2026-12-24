@@ -3,7 +3,7 @@ titulo: "Conceito novo do portfólio"
 pergunta: "Qual conceito de abertura dá ao portfólio o impacto do Camp Nou 3D sem deixar de parecer profissional?"
 status: rodando
 aguarda: raphael
-proximo_passo: "Raphael olha o Painel refeito na porta 5310 (#trabalho/perguntas) e aprova os textos novos. Depois: confirmar as marcas, medir num celular de verdade, aliviar o peso e publicar"
+proximo_passo: "Raphael valida a versão simples (porta 5310, /simples), testa no celular dele, decide se o Nexus fica na estante e autoriza a publicação. Para o recado chegar: senha de app do Gmail nas variáveis RECADO_SMTP_USER e RECADO_SMTP_SENHA da Vercel"
 aberto_em: 2026-12-23
 atualizado: 2026-12-24
 sessoes: [94954abf-ef3a-4c72-99b2-a3e391810b80]
@@ -175,3 +175,9 @@ chega naquela imagem: isso é o passo seguinte, com um quadro no Blender e um pr
   compartilhamento e dados estruturados. O caderno usa `mailto:`, então depende do programa de e-mail de quem visita. No site no
   ar, `/en` e `/es` apontam o canonical para a página em português, com título e descrição iguais. Busca em 28 dias: 10
   impressões e 1 clique.
+- **2026-12-24, o estúdio virou o site do repo:** pedido do Raphael. O código saiu de `experimentos/2026-12-23-estudio/` para
+  `src/estudio/`, dentro de um Next enxuto com páginas estáticas; o site anterior está na branch `site-antigo`. O celular passou de
+  22,5 MB para 8,1 MB na entrada (texturas em webp, reflexos pela metade e a luz do jogo carregada depois). Entraram a versão
+  simples (`/simples`, que também aparece sem 3D ou sem JavaScript), uma página por projeto com link, metadados, dados
+  estruturados, sitemap, ícones e imagens de compartilhamento. O caderno envia por `/api/recado`, com o e-mail de quem visita como
+  caminho de reserva. Testado em Chrome sem tela, com o envio simulado; faltam um envio de verdade e um celular de verdade.

@@ -51,3 +51,7 @@ raphaeloliveira-website
 
 # prévias geradas (experimentos/)
 /assets/conceitos/
+
+# Playwright
+/test-results/
+/playwright-report/

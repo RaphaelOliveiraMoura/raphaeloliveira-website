@@ -1,5 +1,5 @@
 #!/bin/bash
-# As vistas da janela do estúdio (protótipo em experimentos/2026-12-23-estudio/). Da raiz: scripts/vistas-janela.sh [nome...]
+# As vistas da janela do estúdio (a cena é montada em scripts/estudio/). Da raiz: scripts/vistas-janela.sh [nome...]
 cd "$(dirname "$0")/.." || exit 1
 R="Photorealistic wide panorama seen from a high floor, straight-on, no window, no frame, no interior. The horizon sits exactly at half height. No text, no letters, no logos, no watermark, no people."
 ALVOS=("$@")

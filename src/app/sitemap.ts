@@ -1,20 +1,15 @@
 import type { MetadataRoute } from "next";
 
-import { SITE_URL } from "@/lib/seo/site";
+import { COM_PAGINA } from "@/lib/conteudo";
+import { SITE } from "@/lib/site";
+
+// a data muda à mão, junto com o conteúdo: data nova a cada deploy ensina o Google a ignorar o campo
+const MUDOU = "2026-12-24";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
-    {
-      url: SITE_URL,
-      lastModified: new Date(),
-      changeFrequency: "monthly",
-      priority: 1,
-    },
-    {
-      url: `${SITE_URL}/privacidade`,
-      lastModified: new Date("2026-11-17"),
-      changeFrequency: "yearly",
-      priority: 0.2,
-    },
-  ];
+    "",
+    ...COM_PAGINA.map((p) => `/projetos/${p.slug}`),
+    "/privacidade",
+  ].map((rota) => ({ url: `${SITE}${rota}`, lastModified: MUDOU }));
 }

@@ -1,0 +1,26 @@
+/* o primeiro quadro, antes de o estúdio chegar: igual ao carregamento dele (src/estudio/carga.js) */
+.casca > :global(#carga) {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-content: end start;
+  gap: 2px;
+  padding: 0 clamp(20px, 4vw, 64px) 48px;
+  font-size: 18px;
+  font-weight: 550;
+}
+.casca > :global(#carga b) {
+  font-size: clamp(64px, 9vw, 148px);
+  line-height: 1;
+  font-weight: 560;
+  font-stretch: 125%;
+  letter-spacing: -0.05em;
+}
+.casca > :global(#carga a) {
+  justify-self: start;
+  margin-top: 10px;
+  color: #cfc4b4;
+  font-weight: 450;
+  text-underline-offset: 4px;
+}

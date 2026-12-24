@@ -1,9 +1,0 @@
-import { defineRouting } from "next-intl/routing";
-
-import { defaultLocale, locales } from "@/config/i18n";
-
-export const routing = defineRouting({
-  locales,
-  defaultLocale,
-  localePrefix: "as-needed",
-});

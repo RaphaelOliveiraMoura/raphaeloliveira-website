@@ -7,7 +7,6 @@ import posthog from "posthog-js";
 /**
  * Captura erros que ocorrem fora do root layout.
  * Precisa incluir <html> e <body> pois substitui o layout inteiro.
- * Nao utiliza componentes internos (podem estar indisponiveis).
  */
 export default function GlobalError({
   error,
@@ -45,7 +44,7 @@ export default function GlobalError({
             color: "#666",
           }}
         >
-          Ocorreu um erro critico na aplicacao. Tente recarregar a pagina.
+          A página não abriu. Tente de novo.
         </p>
         <button
           onClick={reset}
