@@ -757,21 +757,43 @@ body:has(.ponto:hover) #dica {
   font-size: 26px;
 }
 /* na parede escura, o que está escrito sobre ela clareia */
-body[data-mural="escura"] .anc.marco {
+.anc.marco {
   color: #fff6ea;
 }
 /* de pé, o título fica sobre o teto, que segue claro */
 @media (min-width: 700px) {
-  body[data-mural="escura"] .claro h2,
-  body[data-mural="escura"] .claro p.sub {
+  .claro h2,
+  .claro p.sub {
     color: #fff6ea;
   }
-  body[data-mural="escura"] .claro .bt.l {
+  .claro .bt.l {
     background: #ffffff24;
   }
 }
+/* na estante, o nome cabe na borda da prateleira */
+body[data-movel="estante"] .anc:has([data-caso]) button {
+  padding: 4px 12px;
+  font-size: 14px;
+}
+body[data-movel="estante"] .anc:has([data-caso]) button:after {
+  content: none;
+}
+/* embaixo do móvel só sobra o chão: título e apoio em uma linha cada */
+@media (min-width: 700px) {
+  section.chao {
+    padding-bottom: 124px;
+  }
+  .chao h2 {
+    max-width: none;
+    font-size: clamp(28px, 3vw, 46px);
+  }
+  .chao p.sub {
+    max-width: none;
+    margin-top: 6px;
+  }
+}
 /* seletor das variações: só enquanto o Raphael escolhe */
-#mural {
+#movel {
   position: fixed;
   z-index: 10;
   top: 20px;
@@ -784,10 +806,10 @@ body[data-mural="escura"] .anc.marco {
   background: #fff;
   color: #16110c;
 }
-body[data-parada="carreira"] #mural {
+body:is([data-parada="carreira"], [data-parada="projetos"]) #movel {
   display: flex;
 }
-#mural button {
+#movel button {
   padding: 0 11px;
   font-size: 14px;
   white-space: nowrap;
@@ -795,7 +817,7 @@ body[data-parada="carreira"] #mural {
   border-radius: 99px;
   font-weight: 650;
 }
-#mural button[aria-pressed="true"] {
+#movel button[aria-pressed="true"] {
   background: #16110c;
   color: #fff;
 }
@@ -1342,6 +1364,10 @@ input[type="range"]::-moz-range-thumb {
     padding: 9px 14px;
     font-size: 15px;
   }
+  .anc:has([data-caso]) button {
+    padding: 8px 11px;
+    font-size: 13px;
+  }
   .anc.marco {
     white-space: normal;
     width: 92px;
@@ -1417,19 +1443,23 @@ input[type="range"]::-moz-range-thumb {
   .anc.marco b {
     font-size: 16px;
   }
+  body[data-movel="estante"] .anc:has([data-caso]) button {
+    padding: 3px 9px;
+    font-size: 12px;
+  }
   .anc.marco span {
     white-space: nowrap;
   }
-  #mural {
+  #movel {
     top: 8px;
     left: auto;
     right: 12px;
     transform: none;
   }
-  #mural button {
+  #movel button {
     padding: 0 6px;
   }
-  #mural span {
+  #movel span {
     display: none;
   }
   /* a peça aberta precisa caber entre o menu e o painel */

@@ -3,7 +3,7 @@ titulo: "Conceito novo do portfólio"
 pergunta: "Qual conceito de abertura dá ao portfólio o impacto do Camp Nou 3D sem deixar de parecer profissional?"
 status: rodando
 aguarda: raphael
-proximo_passo: "Raphael escolhe o mural do Leque (ripado, vitrines, arcos, escura, painel) na porta 5310, ?mural=<nome>, parada Carreira, e aprova os textos. Antes de publicar: confirmar o uso das marcas, sobretudo a do Grupo Boticário. Depois, medir num celular de verdade"
+proximo_passo: "Raphael escolhe o móvel dos projetos (aparador, bancada, pedestais, estante) na porta 5310, ?movel=<nome>, paradas Projetos e Carreira, e aprova os textos. Depois da escolha: modelar o móvel no Blender e gravar a luz de novo (placa livre), confirmar o uso das marcas antes de publicar e medir num celular de verdade"
 aberto_em: 2026-12-23
 atualizado: 2026-12-24
 sessoes: [94954abf-ef3a-4c72-99b2-a3e391810b80]
@@ -129,3 +129,10 @@ chega naquela imagem: isso é o passo seguinte, com um quadro no Blender e um pr
   painel furado. As peças usam a luz gravada na parede (três pontos do mapa bastam para achar o resto). O filete tinha deixado a
   sombra no mapa de luz: o `montar.mjs` apaga a marca copiando os vizinhos na direção do sol, sem gravar de novo no Blender.
   Testado a 1280×720 e 390×844 sem placa de vídeo; falta um celular de verdade.
+- **2026-12-24, retorno do Raphael:** gostou da parede escura; achou estranha a proporção entre crachás e bancada, e os dois colados.
+  Camp Nou e Terminal ficam por serem projetos pessoais; Betruck sai, talvez para o Ito, ou um móvel que mostre mais projetos.
+- **2026-12-24, rodada 12:** a causa era o crachá de 59 cm sobre um móvel de 68 cm. Agora ele tem 50 cm, a linha subiu e o móvel
+  fica centralizado embaixo. Quatro móveis: aparador (Camp Nou, Terminal, Ito), bancada suspensa e pedestais (mais Buildup
+  Football e Torcida Fut Gibi) e estante de seis nichos (mais Fui Multado). As maquetes novas são código (`pecas.js`). A Betruck
+  continua contada no crachá da nata.house. Os outros murais saíram do código. A sombra do aparador antigo é apagada na
+  montagem, e a dos móveis novos é aproximada: a definitiva sai do Blender depois da escolha.

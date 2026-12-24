@@ -1,10 +1,10 @@
 // A carreira na parede, agrupada por empresa: dois crachás no mesmo cordão, com a promoção à vista. As marcas vêm de
-// marcas.mjs, e o lugar onde os crachás ficam pendurados vem de murais.js.
+// marcas.mjs, e a parede onde os crachás ficam pendurados vem de cenario.js.
 // Tudo é desenhado num plano de frente para a sala: x corre para a direita, y sobe e z sai da parede.
 import * as THREE from "three";
 
 import { EMPRESAS } from "./carreira.js";
-import { criarMurais } from "./murais.js";
+import { criarCenario } from "./cenario.js";
 
 const MARCA = {
   kukac: {
@@ -244,10 +244,10 @@ export function criarParede({ sala, base, leve, casca }) {
       }
     });
   }
-  const arteFita = (k, cor) =>
+  const arteFita = (k) =>
     tela(64, 256, (g, W, H) => {
       const m = MARCA[k];
-      g.fillStyle = cor ?? (k === "boticario" ? "#001e3a" : m.cor);
+      g.fillStyle = k === "boticario" ? "#001e3a" : m.cor;
       g.fillRect(0, 0, W, H);
       if (k !== "boticario") return;
       ["#ff4d00", "#d2da00", "#7bc121", "#009cda"].forEach((c, i) => {
@@ -269,24 +269,27 @@ export function criarParede({ sala, base, leve, casca }) {
       f.rotation.z = -s * 0.15 * (0.15 / comp);
     }
     caixa(pai, 0.05, 0.034, 0.014, latao, 0, -comp - 0.004, 0);
-    return m;
   };
 
   // ---------- crachás ----------
   const crachas = [];
   const CW = 0.42,
     CH = 0.588,
-    CORDA = 0.13;
+    CORDA = 0.13,
+    TAM = 0.85; // em cima de um móvel de 68 cm, o crachá em tamanho cheio parecia um pôster
   const crachasProntos = new THREE.Group();
   raiz.add(crachasProntos);
   function montarCrachas() {
     for (const k of Object.keys(MARCA)) {
       const pivo = new THREE.Group();
       pivo.userData = { k, cargo: 0 };
+      const [x, y] = lugares[k];
+      pivo.position.set(x, y - 0.002, 0.07);
+      pivo.scale.setScalar(TAM);
       crachasProntos.add(pivo);
       const c = {
         k,
-        x: 0,
+        x,
         pivo,
         ang: 0,
         vel: 0,
@@ -294,8 +297,15 @@ export function criarParede({ sala, base, leve, casca }) {
         fase: crachas.length * 3,
       };
       crachas.push(c);
-      c.fita = cordao(pivo, k, CORDA);
-      c.s = sombra(crachasProntos, CW, CH, 0, 0);
+      cordao(pivo, k, CORDA);
+      c.s = sombra(
+        crachasProntos,
+        CW * TAM,
+        CH * TAM,
+        x,
+        y - (CORDA + CH / 2) * TAM - 0.04,
+        0.006,
+      );
       c.cartas = [0, 1].map((cargo) => {
         // cada cartão gira em volta do prendedor
         const eixo = new THREE.Group();
@@ -316,17 +326,30 @@ export function criarParede({ sala, base, leve, casca }) {
       });
     }
   }
-  const pegar = criarMurais({ raiz, casca, veio, latao, tela, sombra });
-  let mural = null,
-    pedido = "",
+  const cenario = criarCenario({
+    raiz,
+    casca,
+    veio,
+    latao,
+    tela,
+    borrao,
+    leve,
+  });
+  const { lugares } = cenario;
+  let pronta = false,
     aberto = null,
     sob = null,
     T = 0,
-    ultimoX = null,
-    marcas = null;
+    ultimoX = null;
+  Promise.all([carregarMarcas(), cenario.maquetes])
+    .then(() => {
+      montarCrachas();
+      pronta = true;
+    })
+    .catch((e) => console.error("a parede da carreira não carregou", e));
 
   function acha(raio) {
-    if (!mural) return null;
+    if (!pronta) return null;
     let o = raio
       .intersectObject(crachasProntos, true)
       .find((h) => h.object.material.depthWrite)?.object;
@@ -336,26 +359,12 @@ export function criarParede({ sala, base, leve, casca }) {
     return { k, cargo };
   }
   return {
-    async trocar(nome) {
-      pedido = nome;
-      marcas ??= carregarMarcas().then(montarCrachas);
-      const [novo] = await Promise.all([pegar(nome), marcas]);
-      if (pedido !== nome) return void (novo.grupo.visible = false);
-      if (mural) mural.grupo.visible = false;
-      mural = novo;
-      mural.grupo.visible = true;
-      for (const c of crachas) {
-        const [x, y] = mural.lugares[c.k];
-        c.x = x;
-        c.pivo.position.set(x, y - 0.002, mural.recuo + 0.07);
-        c.s.position.set(x, y - CORDA - CH / 2 - 0.04, mural.recuo + 0.006);
-        c.fita.map.dispose();
-        c.fita.map = arteFita(c.k, mural.fita?.[c.k]);
-      }
-    },
+    maquetes: cenario.maquetes,
+    movel: cenario.movel,
+    centro: cenario.centro,
     alvo: acha,
     // onde fica o nome da empresa
-    legenda: (k) => mural?.legenda[k],
+    legenda: (k) => cenario.legenda[k],
     abrir(k, cargo) {
       const novo = aberto?.k !== k || aberto.cargo !== cargo;
       aberto = { k, cargo };
@@ -374,9 +383,15 @@ export function criarParede({ sala, base, leve, casca }) {
     },
     // posição e mira da câmera para a peça aberta, já deixando o lugar do painel
     camera(k, aspecto, v, P, M) {
-      if (!mural) return false;
-      const [x0, y0] = mural.lugares[k],
-        p = { x: x0, y: y0 - 0.42, z: 0.1, w: 1.04, h: 0.82 };
+      if (!pronta) return false;
+      const [x0, y0] = lugares[k],
+        p = {
+          x: x0,
+          y: y0 - 0.42 * TAM,
+          z: 0.1,
+          w: 1.04 * TAM,
+          h: 0.82 * TAM,
+        };
       const alto = 2 * Math.tan(((v / 2) * Math.PI) / 180),
         largo = alto * aspecto,
         d = Math.max(
@@ -392,7 +407,7 @@ export function criarParede({ sala, base, leve, casca }) {
     },
     anima(dt, raio, ptr, visivel) {
       T += dt;
-      if (!mural || !visivel) return;
+      if (!pronta || !visivel) return;
       sob = raio ? acha(raio) : null;
       const vx = ultimoX === null ? 0 : (ptr.x - ultimoX) / Math.max(dt, 0.008);
       ultimoX = ptr.x;
@@ -408,7 +423,7 @@ export function criarParede({ sala, base, leve, casca }) {
         c.pivo.rotation.z = c.ang;
         c.s.position.x = c.x + 0.03 + c.ang * 0.35;
         c.pivo.position.z +=
-          (mural.recuo + (meu ? 0.2 : 0.07) - c.pivo.position.z) * suave(dt, 5);
+          ((meu ? 0.2 : 0.07) - c.pivo.position.z) * suave(dt, 5);
         c.cartas.forEach((eixo, i) => {
           // o cargo aberto vem para a frente, e o outro abre para o lado dele
           const frente = i === cargo,
