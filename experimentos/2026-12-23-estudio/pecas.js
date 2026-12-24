@@ -208,3 +208,95 @@ export function radar({ peca, tela }) {
     { color: "#111111" },
   );
 }
+
+// o cronômetro da partida: o jogo é pôr os lances na ordem do tempo
+export function momento({ peca, tela }) {
+  const R = 0.1,
+    Y = 0.135;
+  peca([caixa(0.26, 0.024, 0.15, 0, 0.012, 0)], { color: "#3a2415" });
+  peca([caixa(0.07, 0.03, 0.06, 0, 0.034, 0)], { color: "#3a2415" });
+  const disco = (r, h, z) =>
+    new THREE.CylinderGeometry(r, r, h, 56)
+      .rotateX(Math.PI / 2)
+      .translate(0, Y, z);
+  peca(
+    [
+      disco(R, 0.04, 0),
+      tubo(0.012, 0.012, 0.03, 0, Y + R + 0.012, 0),
+      tubo(0.02, 0.02, 0.018, 0, Y + R + 0.034, 0),
+      tubo(0.009, 0.009, 0.026, 0, 0, 0)
+        .rotateZ(-0.7)
+        .translate(0.072, Y + 0.085, 0),
+    ],
+    { color: "#d9a441" },
+  );
+  const face = tela(512, 512, (g, w) => {
+    const c = w / 2;
+    g.fillStyle = "#f8f3e7";
+    g.fillRect(0, 0, w, w);
+    g.translate(c, c);
+    g.strokeStyle = "#1b1b1f";
+    for (let i = 0; i < 60; i++) {
+      g.lineWidth = i % 5 ? 4 : 11;
+      g.beginPath();
+      g.moveTo(0, -236);
+      g.lineTo(0, i % 5 ? -216 : -200);
+      g.stroke();
+      g.rotate(Math.PI / 30);
+    }
+    g.fillStyle = "#1b1b1f";
+    g.font = "800 92px Archivo, sans-serif";
+    g.textAlign = "center";
+    g.fillText("90", 0, 130);
+    g.rotate(0.75);
+    g.strokeStyle = "#d8462f";
+    g.lineWidth = 14;
+    g.lineCap = "round";
+    g.beginPath();
+    g.moveTo(0, 44);
+    g.lineTo(0, -178);
+    g.stroke();
+    g.fillStyle = "#d8462f";
+    g.beginPath();
+    g.arc(0, 0, 22, 0, 7);
+    g.fill();
+  });
+  peca([new THREE.CircleGeometry(R * 0.88, 56).translate(0, Y, 0.0215)], {
+    map: face,
+  });
+}
+
+// um centro e tudo que se liga a ele
+export function nexus({ peca }) {
+  const C = new THREE.Vector3(0, 0.185, 0),
+    cores = ["#ffb27a", "#7fb2ff", "#7fd1a3"],
+    pontas = cores.map(() => []),
+    hastes = [];
+  peca([tubo(0.09, 0.1, 0.022, 0, 0.011, 0)], { color: "#191c24" });
+  hastes.push(tubo(0.006, 0.006, 0.13, 0, 0.085, 0));
+  const N = 11;
+  for (let i = 0; i < N; i++) {
+    // espalha os pontos por igual numa esfera
+    const y = 1 - (2 * (i + 0.5)) / N,
+      r = Math.sqrt(1 - y * y),
+      a = i * 2.39996,
+      d = new THREE.Vector3(Math.cos(a) * r, y * 0.85, Math.sin(a) * r),
+      l = 0.1 + (i % 3) * 0.012,
+      p = C.clone().addScaledVector(d, l);
+    if (p.y < 0.07) continue;
+    pontas[i % 3].push(bola(0.013 + (i % 2) * 0.005, p.x, p.y, p.z));
+    hastes.push(
+      new THREE.CylinderGeometry(0.0022, 0.0022, l, 8)
+        .applyQuaternion(
+          new THREE.Quaternion().setFromUnitVectors(
+            new THREE.Vector3(0, 1, 0),
+            d.clone().normalize(),
+          ),
+        )
+        .translate(...C.clone().lerp(p, 0.5).toArray()),
+    );
+  }
+  peca([bola(0.04, C.x, C.y, C.z)], { color: "#fff1dc" });
+  peca(hastes, { color: "#c9a56a" });
+  pontas.forEach((g, i) => g.length && peca(g, { color: cores[i] }));
+}

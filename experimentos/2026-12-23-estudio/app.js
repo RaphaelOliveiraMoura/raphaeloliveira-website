@@ -185,6 +185,7 @@ const CASOS = {
   estadio: {
     img: "campnou",
     nome: "Camp Nou 3D",
+    curto: "Camp Nou",
     numero: "28 a 53",
     legenda: "quadros por segundo num celular de entrada. Antes, eram 5.",
     problema: "O estádio inteiro no navegador travava em celular simples.",
@@ -195,6 +196,7 @@ const CASOS = {
   terminal: {
     img: "ibirite",
     nome: "Terminal Ibirité",
+    curto: "Terminal",
     numero: "No ar",
     legenda: "com público e receita própria.",
     problema:
@@ -216,6 +218,7 @@ const CASOS = {
   tatica: {
     img: "buildup",
     nome: "Buildup Football",
+    curto: "Buildup",
     numero: "3 níveis",
     legenda: "de adversário num jogo de futebol por turnos.",
     problema: "Fazer a tática decidir a partida, sem depender de sorte.",
@@ -226,6 +229,7 @@ const CASOS = {
   torcida: {
     img: "torcida",
     nome: "Torcida Fut Gibi",
+    curto: "Torcida",
     numero: "Ao vivo",
     legenda: "cada torcedor ocupa uma cadeira no estádio do seu time.",
     problema: "Juntar muita gente no mesmo estádio 3D, dentro do navegador.",
@@ -242,6 +246,26 @@ const CASOS = {
     decisao:
       "Uma frase para completar. A página aplica a tolerância da lei e responde na hora, com valor e pontos.",
     link: "https://fuimultado.onapp.tech",
+  },
+  momento: {
+    img: "momento",
+    nome: "Match Moment",
+    numero: "Conceito A",
+    legenda: "como projeto aplicado da minha pós em Arquitetura de Software.",
+    problema:
+      "Transformar a história do futebol num jogo rápido de ordenar partidas.",
+    decisao:
+      "As partidas ficam em arquivos e passam por revisão antes de entrar. O jogo roda sem banco, que só guarda o ranking.",
+    link: "https://www.match-moment.com",
+  },
+  nexus: {
+    nome: "Nexus",
+    numero: "Um lugar só",
+    legenda: "para tudo que eu mantenho: painel, linha de comando e MCP.",
+    problema:
+      "Tocar vários projetos sozinho e dar à IA o contexto certo em cada um.",
+    decisao:
+      "Um núcleo com três entradas. Os agentes consultam o que já foi decidido e registram o que descobrem.",
   },
 };
 const ANCORAS = {
@@ -752,7 +776,7 @@ function abrirCaso(k) {
     `${c.img ? `<img src="telas/${c.img}.webp" alt="Tela do ${c.nome}" width="640" height="400">` : ""}<button class="x" aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h3>${c.nome}</h3><p class="num">${c.numero}</p><p class="leg">${c.legenda}</p><dl><dt>Problema</dt><dd>${c.problema}</dd><dt>Decisão</dt><dd>${c.decisao}</dd></dl><div class="bts">${c.link ? `<a class="bt" href="${c.link}" target="_blank" rel="noopener">Ver no ar</a>` : ""}<button class="bt l" data-caso="${prox}">${CASOS[prox].nome} ${SETA}</button></div>`;
   $("#caso").hidden = false;
 }
-// o móvel dos projetos, em quatro versões para escolher: ?movel=aparador, bancada, pedestais ou estante
+// a estante dos projetos, em cinco versões para escolher: ?estante=nichos, baixa, escada, metal ou suspensa
 let entregarCasca;
 const casca = new Promise((ok) => (entregarCasca = ok));
 const parede = criarParede({ sala, base, leve, casca });
@@ -768,7 +792,7 @@ async function trocarMovel(v) {
   $$("#movel button").forEach((b) =>
     b.setAttribute("aria-pressed", String(b.dataset.movel === v)),
   );
-  history.replaceState({}, "", `?movel=${v}${location.hash}`);
+  history.replaceState({}, "", `?estante=${v}${location.hash}`);
   const maquetes = await parede.maquetes;
   for (const [n, g] of Object.entries(maquetes)) {
     if (obj[n]) continue;
@@ -797,10 +821,7 @@ async function trocarMovel(v) {
   par.m = [-3.75, y, alto];
   par.r = [cel, 0];
   some(obj.peoes, true);
-  some(obj.aparador, v !== "aparador");
-  // o aparador nasceu com o centro em -0,55
-  inicial.aparador.z = -(parede.centro + 0.55);
-  let i = 0;
+  some(obj.aparador, true);
   for (const n of Object.keys(CASOS)) {
     const l = movel.itens[n];
     some(obj[n], !l);
@@ -810,19 +831,18 @@ async function trocarMovel(v) {
     obj[n].position.copy(inicial[n]);
     centro[n] = inicial[n].clone().setY(py + 0.1);
   }
-  obj.aparador.position.copy(inicial.aparador);
-  // os rótulos se revezam em duas alturas no celular, na ordem em que aparecem na parede
-  Object.entries(movel.itens)
-    .sort((p, q) => p[1][0] - q[1][0])
-    .forEach(([n]) => {
-      const x = ancs.find((k) => k.dono === n);
-      x.pos.copy(inicial[n]);
-      // no nicho, o nome fica na borda da prateleira, embaixo da maquete
-      x.pos.y += movel.nicho ? -0.03 : 0.2;
-      if (movel.nicho) x.pos.x = -3.46;
-      x.n = i++;
-    });
-  const TROCA = [/Três|Cinco|Seis/, { 3: "Três", 5: "Cinco", 6: "Seis" }[i]];
+  // o nome fica na borda da prateleira, embaixo da maquete
+  for (const n of Object.keys(movel.itens)) {
+    const x = ancs.find((k) => k.dono === n);
+    x.pos.copy(inicial[n]);
+    // acima da altura do olho, o nome desce um pouco para não tapar a base da maquete
+    x.pos.y -= x.pos.y > 1.2 ? 0.1 : 0.03;
+    x.pos.x = -3.46;
+  }
+  const TROCA = [
+    /Três|Seis|Oito/,
+    { 6: "Seis", 8: "Oito" }[Object.keys(movel.itens).length],
+  ];
   par.html = par.html.replace(...TROCA);
   const titulo = $("section.chao h2");
   if (titulo) titulo.innerHTML = titulo.innerHTML.replace(...TROCA);
@@ -977,7 +997,7 @@ for (const [k, c] of Object.entries(CASOS))
   nova(
     "projetos",
     [0, 0, 0],
-    `<button data-caso="${k}">${c.nome}</button>`,
+    `<button data-caso="${k}" aria-label="${c.nome}">${(leve && c.curto) || c.nome}</button>`,
     "",
     k,
   );
@@ -1065,7 +1085,6 @@ ancs.forEach((a) => {
     });
   }
 });
-const grupoAlto = (x) => x.grupo === "projetos" && x.n % 2 === 1;
 const q = new THREE.Vector3();
 function projetar(v) {
   q.copy(v).project(camera);
@@ -1387,9 +1406,9 @@ function quadro(agora) {
       C1.lerp(C2.copy(q).add(B.set(0, 0.02, 0)), w);
     }
   } else if (zoom && obj[zoom] && visita === "trabalho") {
-    // no nicho, o olhar entra reto, por baixo da prateleira de cima
-    const [y, z] = movel.itens[zoom] ?? [0, 0],
-      sobe = movel.nicho ? 0.2 : 0.52;
+    // dentro da estante, o olhar entra reto, por baixo da tábua de cima
+    const [y, z, , coberto] = movel.itens[zoom] ?? [0, 0],
+      sobe = coberto ? 0.2 : 0.52;
     A.copy(V(-2.45, y + (leve ? 0 : 0.18), z + sobe));
     C1.copy(V(-3.7, y + (leve ? 0 : 0.22), z + (leve ? -0.18 : 0.12)));
     v = 40;
@@ -1515,8 +1534,7 @@ function quadro(agora) {
       x.d.style.transform = `translate(${px}px,${py}px) translate(-50%,-100%)`;
       return;
     }
-    x.d.style.transform = `translate(${px}px,${py}px) translate(-50%,${movel.nicho && g === "projetos" ? "-50%" : `calc(-100% - ${leve && grupoAlto(x) ? 82 : 30}px)`})`;
-    x.d.classList.toggle("alto", leve && grupoAlto(x) && !movel.nicho);
+    x.d.style.transform = `translate(${px}px,${py}px) translate(-50%,${g === "projetos" ? "-50%" : "calc(-100% - 30px)"})`;
   });
   pontosVivos.forEach((b) => {
     const n = b.dataset.mexe,
@@ -1565,7 +1583,7 @@ function quadro(agora) {
   requestAnimationFrame(quadro);
 }
 let carregou = false;
-const pedido = new URLSearchParams(location.search).get("movel");
+const pedido = new URLSearchParams(location.search).get("estante");
 trocarMovel(MOVEIS.includes(pedido) ? pedido : MOVEIS[0]).catch((e) =>
   console.error("o móvel dos projetos não carregou", e),
 );

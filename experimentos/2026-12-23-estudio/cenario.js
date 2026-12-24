@@ -1,4 +1,4 @@
-// A parede escura com a linha de luz, e o móvel com os projetos, em quatro versões para escolher. As coordenadas são as da
+// A parede escura com a linha de luz, e a estante com os projetos, em cinco versões para escolher. As coordenadas são as da
 // parede (parede.js): x corre para a direita, y sobe e z sai dela. As peças recebem a luz gravada na própria parede,
 // e por isso o sol que entra pela janela passa por cima delas.
 import * as THREE from "three";
@@ -7,7 +7,7 @@ import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { iluminar } from "./luz.js";
 import * as PECAS from "./pecas.js";
 
-export const MOVEIS = ["aparador", "bancada", "pedestais", "estante"];
+export const MOVEIS = ["nichos", "baixa", "escada", "metal", "suspensa"];
 const PAREDE = -0.015; // a face da parede
 const LADO = { x0: -4.6, x1: 3, alto: 3.3 };
 
@@ -214,185 +214,265 @@ export function criarCenario({ raiz, casca, veio, latao, tela, borrao, leve }) {
     for (const [x, y] of Object.values(lugares)) pino(g, x, y, 0);
   }
 
-  // ---------- os móveis: cada um diz onde fica cada projeto e de onde a câmera olha ----------
+  // ---------- as estantes: cada uma diz onde fica cada projeto e de onde a câmera olha ----------
   const MADEIRA = { map: veio, color: "#b39c88", roughness: 0.5 },
-    ESCURO = { color: "#1c120b", roughness: 0.8 };
-  const fileira = (nomes, passo, y, z = 0.27) =>
-    Object.fromEntries(
-      nomes.map((n, i) => [
-        n,
-        [CENTRO + (i - (nomes.length - 1) / 2) * passo, y, z],
-      ]),
+    ESCURO = { color: "#1c120b", roughness: 0.8 },
+    FERRO = { color: "#17181a", roughness: 0.45, metalness: 0.4 },
+    E = 0.034,
+    D = 0.52;
+  let papel = null;
+  // o fundo iluminado de um nicho; x é o meio, y é o chão dele
+  function nicho(g, x, y, w, h) {
+    papel ??= tela(512, 200, (c, W, H) => {
+      c.fillStyle = "#4a3a2d";
+      c.fillRect(0, 0, W, H);
+      const luz = c.createLinearGradient(0, 0, 0, H);
+      luz.addColorStop(0, "#ffdca8");
+      luz.addColorStop(0.35, "#d7a467b0");
+      luz.addColorStop(1, "#2a1b1080");
+      c.fillStyle = luz;
+      c.fillRect(0, 0, W, H);
+    });
+    const f = new THREE.Mesh(
+      new THREE.PlaneGeometry(w, h),
+      new THREE.MeshBasicMaterial({ map: papel, toneMapped: false }),
     );
-  const CINCO = ["estadio", "ito", "terminal", "tatica", "torcida"];
-  const MONTAR = {
-    // o aparador veio do Blender: aqui ele só anda para o centro dos crachás
-    aparador(g) {
-      contato(g, 2.5, 0.62, CENTRO, 0, 0.3, 0.75);
-      sombraNaParede(g, 2.5, 0.72, CENTRO, 0.34);
-      return {
-        itens: fileira(["estadio", "terminal", "ito"], 0.74, 0.68, 0.29),
-        olho: { d: 2.75, alto: 0.34, cel: 1.7 },
-      };
-    },
-    // uma peça só, suspensa, com a mesma luz da parede por baixo
-    bancada(g) {
-      const W = 4.3,
-        D = 0.52,
-        A = 0.24,
-        B = 0.66;
-      const madeira = [
-          comVeio(bloco(W, 0.036, D, CENTRO, B - 0.018, D / 2)),
-          comVeio(bloco(W, 0.03, D, CENTRO, A + 0.015, D / 2)),
-          comVeio(
-            bloco(
-              0.034,
-              B - A - 0.066,
-              D,
-              CENTRO - W / 2 + 0.017,
-              (A + B) / 2,
-              D / 2,
-            ),
-            true,
-          ),
-          comVeio(
-            bloco(
-              0.034,
-              B - A - 0.066,
-              D,
-              CENTRO + W / 2 - 0.017,
-              (A + B) / 2,
-              D / 2,
-            ),
-            true,
-          ),
-        ],
-        n = 76,
-        p = (W - 0.09) / n;
-      for (let i = 0; i < n; i++)
+    f.position.set(x, y + h / 2, 0.012);
+    g.add(
+      f,
+      new THREE.Mesh(
+        bloco(w - 0.04, 0.007, 0.014, x, y + h - 0.004, 0.05),
+        aceso,
+      ),
+    );
+  }
+  // colunas de nichos lado a lado; cada coluna diz quantos andares tem
+  function caixote(g, W, A, H, andares) {
+    const n = andares.length,
+      p = (W - E) / n,
+      madeira = [],
+      col = (i) => CENTRO - W / 2 + E / 2 + p * (i + 0.5),
+      piso = (k) => A + k * H;
+    andares.forEach((q, i) => {
+      for (let k = 0; k <= q; k++) {
+        // a tábua que passa por baixo da coluna vizinha já conta para as duas
         madeira.push(
-          comVeio(
-            bloco(
-              p * 0.6,
-              B - A - 0.072,
-              0.022,
-              CENTRO - W / 2 + 0.045 + p * (i + 0.5),
-              (A + B) / 2,
-              D - 0.03,
-            ),
-            true,
-          ),
+          comVeio(bloco(p + E, E, D, col(i), piso(k) + E / 2, D / 2)),
         );
-      naLuz(g, mergeGeometries(madeira), MADEIRA);
-      naLuz(
-        g,
-        bloco(
-          W - 0.07,
-          B - A - 0.06,
-          D - 0.06,
-          CENTRO,
-          (A + B) / 2,
-          D / 2 - 0.02,
+        if (k < q) nicho(g, col(i), piso(k) + E, p - E, H - E);
+      }
+      sombraNaParede(g, p, q * H, col(i), A + (q * H) / 2 - 0.05);
+    });
+    for (let i = 0; i <= n; i++) {
+      const q = Math.max(andares[i - 1] ?? 0, andares[i] ?? 0);
+      madeira.push(
+        comVeio(
+          bloco(
+            E,
+            q * H - 0.002,
+            D - 0.004,
+            CENTRO - W / 2 + E / 2 + p * i,
+            A + (q * H) / 2 + E / 2,
+            D / 2,
+          ),
+          true,
         ),
-        ESCURO,
       );
-      luzPorBaixo(g, W, A, D);
-      sombraNaParede(g, W, 0.5, CENTRO, 0.42);
+    }
+    naLuz(g, mergeGeometries(madeira), MADEIRA);
+    naLuz(
+      g,
+      mergeGeometries(
+        [-1, 1].map((s) =>
+          bloco(0.05, A, D - 0.14, CENTRO + s * (W / 2 - 0.3), A / 2, D / 2),
+        ),
+      ),
+      ESCURO,
+    );
+    contato(g, W, D * 1.1, CENTRO, 0, D / 2, 0.7);
+    // o lugar de um projeto: coluna, andar, e se tem tábua em cima
+    return (i, k) => [col(i), piso(k) + E, D / 2 + 0.01, k < andares[i]];
+  }
+  // tábua solta na parede, com luz por baixo
+  function tabua(g, x, y, w, d = 0.42) {
+    naLuz(g, comVeio(bloco(w, 0.05, d, x, y - 0.025, d / 2)), MADEIRA);
+    g.add(
+      new THREE.Mesh(bloco(w - 0.16, 0.007, 0.014, x, y - 0.054, 0.05), aceso),
+    );
+    brilho(g, clarao(), w + 0.3, 0.6, x, y - 0.2, -0.007, 0.55, "#ffffff");
+  }
+  let luzDaTabua = null;
+  const clarao = () =>
+    (luzDaTabua ??= tela(1024, 256, (c, W, H) => {
+      c.fillStyle = "#000";
+      c.fillRect(0, 0, W, H);
+      c.filter = "blur(34px)";
+      c.fillStyle = "#ffc480";
+      c.fillRect(90, 60, W - 180, H - 160);
+    }));
+
+  const MONTAR = {
+    // a que ele escolheu primeiro: seis nichos, com o tampo livre
+    nichos(g) {
+      const em = caixote(g, 3.6, 0.2, 0.443, [2, 2, 2]);
       return {
-        itens: fileira(CINCO, 0.86, B),
-        olho: { d: 3.5, alto: 0.6, cel: 3.5 },
-      };
-    },
-    // um pedestal por projeto, subindo no mesmo passo da linha de luz
-    pedestais(g) {
-      const itens = {},
-        corpos = [],
-        frisos = [];
-      CINCO.forEach((n, i) => {
-        const x = CENTRO + (i - 2) * 0.93,
-          h = 0.56 + i * 0.09,
-          w = n === "estadio" ? 0.68 : 0.6,
-          d = 0.54;
-        corpos.push(
-          bloco(w, h - 0.05, d, x, 0.05 + (h - 0.05) / 2, d / 2 + 0.03),
-        );
-        frisos.push(bloco(w - 0.06, 0.05, d - 0.06, x, 0.025, d / 2 + 0.03));
-        contato(g, w * 1.15, d * 1.15, x, 0, d / 2 + 0.05, 0.8);
-        sombraNaParede(g, w, h, x - 0.05, h / 2 - 0.03);
-        itens[n] = [x, h, d / 2 + 0.03];
-      });
-      naLuz(g, mergeGeometries(corpos), { color: "#d9d0c1", roughness: 0.85 });
-      naLuz(g, mergeGeometries(frisos), ESCURO);
-      return { itens, olho: { d: 3.65, alto: 0.44, cel: 3.4 } };
-    },
-    // seis nichos com luz própria: cabe mais projeto sem alongar o móvel
-    estante(g) {
-      const W = 3.6,
-        D = 0.52,
-        A = 0.2,
-        B = 1.12,
-        E = 0.034,
-        meio = (A + B) / 2,
-        madeira = [],
-        itens = {},
-        NOMES = ["estadio", "ito", "terminal", "tatica", "torcida", "radar"];
-      for (const y of [A + E / 2, meio, B - E / 2])
-        madeira.push(comVeio(bloco(W, E, D, CENTRO, y, D / 2)));
-      for (let i = 0; i < 4; i++)
-        madeira.push(
-          comVeio(
-            bloco(
-              E,
-              B - A - E,
-              D - 0.004,
-              CENTRO - W / 2 + E / 2 + (i * (W - E)) / 3,
-              meio,
-              D / 2,
-            ),
-            true,
-          ),
-        );
-      const pes = [-1, 1].map((s) =>
-        bloco(0.05, A, D - 0.14, CENTRO + s * (W / 2 - 0.3), A / 2, D / 2),
-      );
-      naLuz(g, mergeGeometries(madeira), MADEIRA);
-      naLuz(g, mergeGeometries(pes), ESCURO);
-      const fundo = tela(512, 200, (c, w, h) => {
-        c.fillStyle = "#4a3a2d";
-        c.fillRect(0, 0, w, h);
-        const luz = c.createLinearGradient(0, 0, 0, h);
-        luz.addColorStop(0, "#ffdca8");
-        luz.addColorStop(0.35, "#d7a467b0");
-        luz.addColorStop(1, "#2a1b1080");
-        c.fillStyle = luz;
-        c.fillRect(0, 0, w, h);
-      });
-      const nw = (W - E) / 3,
-        nh = (B - A) / 2 - E;
-      NOMES.forEach((n, i) => {
-        const x = CENTRO + ((i % 3) - 1) * nw,
-          chao = i < 3 ? meio + E / 2 : A + E,
-          f = new THREE.Mesh(
-            new THREE.PlaneGeometry(nw - E, nh),
-            new THREE.MeshBasicMaterial({ map: fundo, toneMapped: false }),
-          );
-        f.position.set(x, chao + nh / 2, 0.012);
-        const led = new THREE.Mesh(
-          bloco(nw - E - 0.04, 0.007, 0.014, x, chao + nh - 0.004, 0.05),
-          aceso,
-        );
-        g.add(f, led);
-        itens[n] = [x, chao, D / 2 + 0.01];
-      });
-      contato(g, W, D * 1.1, CENTRO, 0, D / 2, 0.7);
-      sombraNaParede(g, W, B - A, CENTRO, meio - 0.05);
-      return {
-        itens,
-        nicho: true,
+        itens: {
+          estadio: em(0, 1),
+          ito: em(1, 1),
+          terminal: em(2, 1),
+          tatica: em(0, 0),
+          torcida: em(1, 0),
+          radar: em(2, 0),
+        },
         olho: { d: 3.5, alto: 0.5, cel: 2.4 },
       };
     },
+    // um andar só, comprida: quatro dentro e quatro em cima
+    baixa(g) {
+      const em = caixote(g, 4.3, 0.16, 0.46, [1, 1, 1, 1]);
+      return {
+        itens: {
+          estadio: em(0, 1),
+          ito: em(1, 1),
+          torcida: em(2, 1),
+          radar: em(3, 1),
+          tatica: em(0, 0),
+          nexus: em(1, 0),
+          terminal: em(2, 0),
+          momento: em(3, 0),
+        },
+        olho: { d: 3.5, alto: 0.5, cel: 3.4 },
+      };
+    },
+    // sobe um andar por coluna, no mesmo passo da linha de luz
+    escada(g) {
+      const em = caixote(g, 3.75, 0.16, 0.41, [1, 2, 3]);
+      return {
+        itens: {
+          radar: em(0, 1),
+          tatica: em(0, 0),
+          torcida: em(1, 2),
+          momento: em(1, 1),
+          ito: em(1, 0),
+          estadio: em(2, 3),
+          nexus: em(2, 2),
+          terminal: em(2, 1),
+        },
+        livros: em(2, 0),
+        olho: { d: 3.65, alto: 0.56, cel: 2.7 },
+      };
+    },
+    // estrutura fina de ferro, sem fundo: a parede aparece atrás
+    metal(g) {
+      const W = 3.9,
+        P = W / 3,
+        ANDAR = [0.24, 0.66, 1.08],
+        ferro = [],
+        x = (i) => CENTRO + (i - 1) * P,
+        F = 0.022;
+      for (let i = 0; i <= 3; i++) {
+        const alto = i === 0 ? ANDAR[1] : ANDAR[2],
+          px = CENTRO - W / 2 + i * P;
+        for (const z of [0.03, D - 0.02])
+          ferro.push(bloco(F, alto, F, px, alto / 2, z));
+        for (const y of ANDAR.filter((a) => a <= alto))
+          ferro.push(bloco(F, F, D - 0.05, px, y - 0.045, D / 2));
+      }
+      ANDAR.forEach((y, k) => {
+        const w = k === 2 ? P * 2 : W,
+          px = k === 2 ? CENTRO + P / 2 : CENTRO;
+        naLuz(
+          g,
+          comVeio(bloco(w + 0.05, 0.034, D, px, y - 0.017, D / 2)),
+          MADEIRA,
+        );
+        for (const z of [0.03, D - 0.02])
+          ferro.push(bloco(w, F, F, px, y - 0.045, z));
+        g.add(
+          new THREE.Mesh(
+            bloco(w - 0.1, 0.007, 0.012, px, y - 0.06, 0.06),
+            aceso,
+          ),
+        );
+        brilho(
+          g,
+          clarao(),
+          w + 0.2,
+          0.52,
+          px,
+          y - 0.19,
+          -0.007,
+          0.5,
+          "#ffffff",
+        );
+      });
+      naLuz(g, mergeGeometries(ferro), FERRO);
+      contato(g, W, D, CENTRO, 0, D / 2, 0.5);
+      const em = (i, k) => [x(i), ANDAR[k], D / 2, k < (i ? 2 : 1)];
+      return {
+        itens: {
+          estadio: em(1, 2),
+          radar: em(2, 2),
+          torcida: em(0, 1),
+          nexus: em(1, 1),
+          terminal: em(2, 1),
+          tatica: em(0, 0),
+          momento: em(1, 0),
+          ito: em(2, 0),
+        },
+        olho: { d: 3.6, alto: 0.5, cel: 2.8 },
+      };
+    },
+    // duas tábuas soltas na parede, desencontradas; o chão fica livre
+    suspensa(g) {
+      const BAIXO = 0.44,
+        CIMA = 0.94,
+        W = 3.6,
+        a = CENTRO - 0.3,
+        b = CENTRO + 0.35;
+      tabua(g, a, BAIXO, W);
+      tabua(g, b, CIMA, W);
+      contato(g, W, 0.5, a, 0, 0.25, 0.35);
+      const em = (x, y, i, coberto) => [x + (i - 1.5) * 0.92, y, 0.22, coberto];
+      return {
+        itens: {
+          estadio: em(b, CIMA, 0),
+          nexus: em(b, CIMA, 1),
+          tatica: em(b, CIMA, 2),
+          ito: em(b, CIMA, 3),
+          momento: em(a, BAIXO, 3, true),
+          torcida: em(a, BAIXO, 2, true),
+          radar: em(a, BAIXO, 1, true),
+          terminal: em(a, BAIXO, 0, true),
+        },
+        olho: { d: 3.6, alto: 0.5, cel: 3.2 },
+      };
+    },
   };
+  // o nicho que sobra na escada leva livros, como a estante do outro lado da sala
+  function livros(g, [x, y, z]) {
+    const cores = [
+        "#3a0f0b",
+        "#0c1522",
+        "#6f6450",
+        "#112216",
+        "#4d3012",
+        "#4b4741",
+      ],
+      pilhas = cores.map(() => []);
+    let px = x - 0.42;
+    for (let i = 0; i < 17; i++) {
+      const w = 0.022 + ((i * 7) % 5) * 0.006,
+        h = 0.2 + ((i * 11) % 6) * 0.018;
+      pilhas[(i * 5) % 6].push(
+        bloco(w - 0.002, h, 0.17, px + w / 2, y + h / 2, z),
+      );
+      px += w;
+    }
+    pilhas.forEach((p, i) =>
+      naLuz(g, mergeGeometries(p), { color: cores[i], roughness: 0.7 }),
+    );
+  }
   function sombraNaParede(g, w, h, x, y) {
     // esticada, a mancha comum viraria um borrão largo: esta tem a borda sempre do mesmo tamanho
     const F = 0.16,
@@ -413,35 +493,6 @@ export function criarCenario({ raiz, casca, veio, latao, tela, borrao, leve }) {
       );
     m.position.set(x, y, -0.008);
     g.add(m);
-  }
-  function luzPorBaixo(g, w, y, d) {
-    g.add(
-      new THREE.Mesh(
-        bloco(w - 0.2, 0.008, 0.016, CENTRO, y - 0.004, 0.1),
-        aceso,
-      ),
-    );
-    const halo = tela(1024, 256, (c, W, H) => {
-      c.fillStyle = "#000";
-      c.fillRect(0, 0, W, H);
-      c.filter = "blur(34px)";
-      c.fillStyle = "#ffc480";
-      c.fillRect(90, 80, W - 180, H - 160);
-    });
-    contato(g, w * 0.98, d, CENTRO, 0, d / 2, 0.5);
-    const chao = brilho(
-      g,
-      halo,
-      w + 0.5,
-      d + 0.9,
-      CENTRO,
-      0.006,
-      d / 2,
-      0.5,
-      "#ffffff",
-    );
-    chao.rotation.x = -Math.PI / 2;
-    brilho(g, halo, w + 0.4, 0.62, CENTRO, y - 0.12, -0.007, 0.5, "#ffffff");
   }
 
   // as maquetes novas ficam soltas na sala, como as que vieram do Blender, para a câmera e o toque as acharem igual
@@ -508,6 +559,7 @@ export function criarCenario({ raiz, casca, veio, latao, tela, borrao, leve }) {
       if (!feitos[nome]) {
         const grupo = new THREE.Group();
         feitos[nome] = { nome, grupo, ...MONTAR[nome](grupo) };
+        if (feitos[nome].livros) livros(grupo, feitos[nome].livros);
         raiz.add(grupo);
       }
       if (atual) atual.grupo.visible = false;
@@ -515,9 +567,8 @@ export function criarCenario({ raiz, casca, veio, latao, tela, borrao, leve }) {
       atual.grupo.visible = true;
       for (const [n, g] of Object.entries(maquetes)) {
         const l = atual.itens[n];
-        // dentro do nicho a luz é a do nicho, e não a do sol na parede
-        if (l)
-          clarear(g, atual.nicho ? -2.2 : l[0], atual.nicho ? 1.2 : l[1] + 0.1);
+        // debaixo de uma tábua a luz é a da estante, e não a do sol na parede
+        if (l) clarear(g, l[3] ? -2.2 : l[0], l[3] ? 1.2 : l[1] + 0.1);
       }
       return atual;
     },

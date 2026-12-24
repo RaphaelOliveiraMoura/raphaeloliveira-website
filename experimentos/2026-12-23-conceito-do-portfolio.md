@@ -3,7 +3,7 @@ titulo: "Conceito novo do portfólio"
 pergunta: "Qual conceito de abertura dá ao portfólio o impacto do Camp Nou 3D sem deixar de parecer profissional?"
 status: rodando
 aguarda: raphael
-proximo_passo: "Raphael escolhe o móvel dos projetos (aparador, bancada, pedestais, estante) na porta 5310, ?movel=<nome>, paradas Projetos e Carreira, e aprova os textos. Depois da escolha: modelar o móvel no Blender e gravar a luz de novo (placa livre), confirmar o uso das marcas antes de publicar e medir num celular de verdade"
+proximo_passo: "Raphael escolhe a estante (nichos, baixa, escada, metal, suspensa) na porta 5310, ?estante=<nome>, paradas Projetos e Carreira, e aprova os textos. Depois da escolha: modelar a estante no Blender e gravar a luz de novo (placa livre), confirmar o uso das marcas antes de publicar e medir num celular de verdade"
 aberto_em: 2026-12-23
 atualizado: 2026-12-24
 sessoes: [94954abf-ef3a-4c72-99b2-a3e391810b80]
@@ -136,3 +136,7 @@ chega naquela imagem: isso é o passo seguinte, com um quadro no Blender e um pr
   Football e Torcida Fut Gibi) e estante de seis nichos (mais Fui Multado). As maquetes novas são código (`pecas.js`). A Betruck
   continua contada no crachá da nata.house. Os outros murais saíram do código. A sombra do aparador antigo é apagada na
   montagem, e a dos móveis novos é aproximada: a definitiva sai do Blender depois da escolha.
+- **2026-12-24, retorno do Raphael:** gostou da estante e pediu outras, aproveitando o espaço em cima dela para projetos.
+- **2026-12-24, rodada 13:** a estante de seis nichos ficou como referência, com quatro novas de oito projetos: baixa (um andar e
+  o tampo), escada (sobe no passo da linha de luz), metal (aberta, de ferro) e suspensa (duas tábuas). Entraram Match Moment e
+  Nexus. Aparador, bancada e pedestais saíram do código. Cada maquete ganhou uma caixa invisível de toque.
