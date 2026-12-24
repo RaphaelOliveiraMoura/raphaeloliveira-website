@@ -22,6 +22,8 @@ const eslintConfig = defineConfig([
     "docs/**",
     "coverage/**",
     "tests/**",
+    // Prévias e protótipos montados: saída gerada, fora do git
+    "assets/conceitos/**",
     // Backend build artifacts
     "backend/dist/**",
     "backend/node_modules/**",
