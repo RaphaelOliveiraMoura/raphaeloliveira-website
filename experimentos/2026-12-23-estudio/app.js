@@ -529,7 +529,14 @@ function ir(rota, empurra = true) {
   document.title =
     (TITULOS[nome] ? `${TITULOS[nome]}, ` : "") + "Raphael de Oliveira Moura";
   aoChegar();
-  if (empurra) history.pushState({}, "", nome === "entrada" ? "#" : `#${nome}`);
+  if (empurra)
+    history.pushState(
+      {},
+      "",
+      nome === "entrada"
+        ? "#"
+        : `#${nome}${i ? `/${slug(cfg.paradas[i].nome)}` : ""}`,
+    );
 }
 addEventListener("popstate", () =>
   ir(location.hash.slice(1) || "entrada", false),
