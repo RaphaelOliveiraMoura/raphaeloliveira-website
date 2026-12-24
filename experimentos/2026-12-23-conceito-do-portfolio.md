@@ -3,7 +3,7 @@ titulo: "Conceito novo do portfólio"
 pergunta: "Qual conceito de abertura dá ao portfólio o impacto do Camp Nou 3D sem deixar de parecer profissional?"
 status: rodando
 aguarda: raphael
-proximo_passo: "Raphael escolhe a versão das perguntas no notebook (Painel, Busca ou Conversa) no botão Variações da porta 5310 e aprova os textos novos. Depois: tirar as outras versões e o botão, confirmar as marcas, medir num celular de verdade, aliviar o peso e publicar"
+proximo_passo: "Raphael olha o Painel refeito na porta 5310 (#trabalho/perguntas) e aprova os textos novos. Depois: confirmar as marcas, medir num celular de verdade, aliviar o peso e publicar"
 aberto_em: 2026-12-23
 atualizado: 2026-12-24
 sessoes: [94954abf-ef3a-4c72-99b2-a3e391810b80]
@@ -162,3 +162,10 @@ chega naquela imagem: isso é o passo seguinte, com um quadro no Blender e um pr
   encaixada na tela do notebook (`notebook.js`, `respostas.js`), com digitação, clique, rolagem e teclado, em três versões: Painel
   (lista ao lado), Busca (filtra ao escrever) e Conversa. No celular, as perguntas ficam embaixo do notebook. Testado em Chrome sem
   tela, com mouse e teclado; falta um aparelho de verdade. Recomendação: Painel. Imagem: `assets/conceitos/perguntas-rodada16.jpg`.
+- **2026-12-24, escolha do Raphael:** Painel. A tela saía do notebook em certas interações; ele mora em Ibirité, não em Belo Horizonte;
+  não gostou da pergunta sobre liderar time; queria IA e tecnologias mais exploradas, e um visual com mais detalhes e ícones.
+- **2026-12-24, rodada 17:** saíram a Busca, a Conversa, a versão antiga e o botão Variações. A tela soltava porque o notebook sobe
+  quando o mouse passa nele e a página usava os cantos de antes; agora os cantos são lidos a cada quadro e ele fica parado nas
+  Perguntas. O Painel virou um pequeno site com nove assuntos. IA tem quatro abas, e Tecnologias mostra 21 itens com o lugar em que
+  cada um foi usado, tudo tirado da carreira no Nexus. Testado em Chrome sem tela, com mouse e teclado. Imagem:
+  `assets/conceitos/painel-rodada17.jpg`.

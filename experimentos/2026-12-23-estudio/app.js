@@ -9,7 +9,6 @@ import { criarCaderno, FOLHA, LIMITE } from "./caderno.js";
 import { criarCarga } from "./carga.js";
 import { EMPRESAS, EXTRAS, LISTA } from "./carreira.js";
 import { criarCurriculo } from "./curriculo.js";
-import { criarEntrevista, PERGUNTAS } from "./entrevista.js";
 import { criarFutebol } from "./futebol.js";
 import { criarVista, iluminar, penumbra, peso } from "./luz.js";
 import { criarMexer } from "./mexer.js";
@@ -17,7 +16,6 @@ import { criarNotebook, telaDeLonge } from "./notebook.js";
 import { criarParede } from "./parede.js";
 import { criarTerminal } from "./terminal.js";
 import { montarTroca, MUNDOS } from "./troca.js";
-import { criarPainel, VAR } from "./variacoes.js";
 
 const $ = (s) => document.querySelector(s),
   $$ = (s) => [...document.querySelectorAll(s)];
@@ -50,7 +48,7 @@ const VISITAS = {
         v: 50,
         nome: "Início",
         px: ["cadeira", "luminaria"],
-        html: `<h1>Por onde a gente começa?</h1><p class="sub">Raphael de Oliveira Moura, engenheiro de software em Belo Horizonte.</p><div class="escolhas">
+        html: `<h1>Por onde a gente começa?</h1><p class="sub">Raphael de Oliveira Moura, engenheiro de software em Ibirité, na Grande BH.</p><div class="escolhas">
         <button data-ir="trabalho" data-dono="pasta"><b>Meu trabalho</b><span>Projetos, carreira e contato</span></button>
         <button data-ir="codigo" data-dono="notebook"><b>Por trás do código</b><span>Como esta sala foi feita</span></button>
         <button data-ir="futebol" data-dono="bola"><b>Futebol</b><span>Camp Nou, Barça e um desafio</span></button></div>`,
@@ -95,7 +93,7 @@ const VISITAS = {
         v: 46,
         r: [0, 0, 0.17],
         cls: "term",
-        html: `<h2 class="so">Perguntas para o Raphael</h2><div class="so" id="lerpg">${PERGUNTAS.map((x, i) => `<button data-perg="${i}">${x.q}</button>`).join("")}<p aria-live="polite" id="resp"></p></div><div class="chips" id="toquenote"></div>`,
+        html: `<h2 class="so">Perguntas para o Raphael</h2><p class="so" aria-live="polite" id="resp"></p><div class="chips" id="toquenote"></div>`,
       },
       {
         p: [-0.35, 0.42, 1.5],
@@ -352,15 +350,11 @@ const term = criarTerminal({
     else if (que === "abrir") window.open(v, "_blank", "noopener");
   },
 });
-// o mesmo notebook, outra conversa: na visita Trabalho ele responde perguntas
-const ent = criarEntrevista({
-  canvas: telaC,
-  textura: telaT,
+// na visita Trabalho o mesmo notebook responde perguntas, com uma página encaixada na tela do modelo
+const note = criarNotebook($("#note"), {
   leve,
-  mandar: (q) => (q === "caderno" ? agir("pasta") : ir(q)),
+  contatos: { correio: CORREIO, linkedin: LI, github: GH },
 });
-// as versões novas são uma página encaixada na tela do modelo
-const note = criarNotebook($("#note"), { leve, calmo, tecla: acenderTecla });
 const cantos = [];
 const curriculo = criarCurriculo($("#cv"), {
   correio: CORREIO,
@@ -463,19 +457,14 @@ new GLTFLoader(ger)
           const d = Math.hypot(uv.getX(i) - u, uv.getY(i) - w);
           if (d < menor) [menor, melhor] = [d, i];
         }
-        cantos.push(
-          new THREE.Vector3()
-            .fromBufferAttribute(pos, melhor)
-            .applyMatrix4(obj.tela.matrixWorld),
-        );
+        cantos.push(new THREE.Vector3().fromBufferAttribute(pos, melhor));
       }
       const pn = ct.clone().addScaledVector(nt, 0.4);
-      pg.perto = {
-        alvo: par.m,
-        hoje: par.p,
-        nova: leve ? par.p : [pn.x, -pn.z, pn.y + 0.012],
-      };
-      enquadrarPerguntas();
+      if (!leve) {
+        // um pouco mais alto, para a tela não encostar no nome e no menu
+        pg.p = [pn.x, -pn.z, pn.y + 0.012];
+        pg.m = [par.m[0], par.m[1], par.m[2] + 0.012];
+      }
       // no celular a estante fica noutro ponto da parede, com a luz gravada para lá
       obj.armario.position.z -= parede.desvio;
       inicial.armario.z -= parede.desvio;
@@ -573,15 +562,6 @@ function trocar(rota) {
   }
   ir(rota);
 }
-function enquadrarPerguntas() {
-  const pg = VISITAS.trabalho.paradas.find((x) => x.nome === "Perguntas");
-  const nova = VAR.perguntas !== "hoje";
-  pg.p = pg.perto[nova ? "nova" : "hoje"];
-  // um pouco mais alto, para a tela não encostar no nome e no menu
-  const [x, y, z] = pg.perto.alvo;
-  pg.m = [x, y, z + (nova && !leve ? 0.012 : 0)];
-}
-
 function passo(d) {
   if (visita === "entrada") return;
   if (zoom) return fecharCaso();
@@ -639,16 +619,10 @@ function aoChegar() {
   luzDe(ORDEM.indexOf(VISITAS[visita].luz));
   inspec.explode = nome === "Peças" ? 1 : 0;
   document.body.dataset.parada = slug(nome);
-  const pergunta = visita === "trabalho",
-    hoje = VAR.perguntas === "hoje";
+  const pergunta = visita === "trabalho";
   term.ligar(!pergunta);
-  ent.ligar(pergunta && hoje);
-  if (pergunta && hoje) ent.voltar();
-  if (pergunta && !hoje) {
-    telaDeLonge(telaC, telaT);
-    if (nome === "Perguntas")
-      note.comecar(VAR.perguntas, $("#toquenote"), $("#resp"));
-  }
+  if (pergunta) telaDeLonge(telaC, telaT);
+  if (nome === "Perguntas") note.comecar($("#toquenote"), $("#resp"));
   futebol?.formar(VISITAS[visita].paradas[idx].forma ?? "longe");
   if (nome === "Match Moment")
     $("#quiz").textContent =
@@ -807,7 +781,6 @@ document.addEventListener("click", (e) => {
     b.focus();
     abrirEtapa(zoom, +d.aba);
   } else if (d.cmd) term.rodar(d.cmd);
-  else if (d.perg) responder(+d.perg);
   else if (d.carta) sugerir(+d.carta);
   else if (b.id === "envia") enviarCarta();
   else if (b.id === "copia") copiar(b);
@@ -835,14 +808,8 @@ addEventListener("keydown", (e) => {
     !e.metaKey
   )
     return $("#linha").focus({ preventScroll: true }); // a letra já cai no notebook
-  if (e.target.matches("#cv *, #variacoes *")) return;
+  if (e.target.matches("#cv *")) return;
   if (note.teclou(e)) return;
-  if (
-    document.body.dataset.parada === "perguntas" &&
-    VAR.perguntas === "hoje" &&
-    PERGUNTAS[+e.key - 1]
-  )
-    return responder(+e.key - 1);
   if (e.target.matches("input,textarea") || e.ctrlKey || e.metaKey || e.altKey)
     return;
   const d = {
@@ -1035,11 +1002,6 @@ $("#papel").oninput = () => {
   clearInterval(maquina);
   anotar();
 };
-function responder(i) {
-  ent.abrir(i);
-  $("#resp").textContent = PERGUNTAS[i].r;
-}
-
 // ---------- âncoras: rótulos em HTML presos a pontos da cena ----------
 const ancs = [];
 const nova = (grupo, pos, html, cls = "", dono) => {
@@ -1268,12 +1230,7 @@ function alvoAtual() {
       },
     };
   }
-  if (ps.nome === "Perguntas" && VAR.perguntas === "hoje") {
-    raio.setFromCamera(ptr, camera);
-    const uv = raio.intersectObject(obj.tela, true)[0]?.uv,
-      faz = ent.alvo(uv);
-    return faz ? { faz } : null;
-  }
+  if (ps.nome === "Perguntas") return null; // o notebook fica parado: quem responde é a página nele
   if (ps.nome === "Terminal")
     return {
       faz: () => $("#linha").focus({ preventScroll: true }),
@@ -1591,9 +1548,14 @@ function quadro(agora) {
   const parada = Math.round(prog),
     assenta =
       parada === idx && Math.abs(prog - parada) < 0.25 && chegando > 0.45;
-  const noNote =
-    ps[idx].nome === "Perguntas" && VAR.perguntas !== "hoje" && carregou;
-  if (noNote) note.encaixar(cantos.map(projetar));
+  const noNote = ps[idx].nome === "Perguntas" && carregou;
+  if (noNote) {
+    // os cantos saem da tela onde ela está agora, mesmo que algo a mova
+    obj.tela.updateWorldMatrix(true, false);
+    note.encaixar(
+      cantos.map((c) => projetar(c.clone().applyMatrix4(obj.tela.matrixWorld))),
+    );
+  }
   note.ligar(noNote && assenta && !zoom);
   secoes().forEach((s, x) =>
     s.classList.toggle("on", x === parada && assenta && !zoom && carregou),
@@ -1653,7 +1615,6 @@ function quadro(agora) {
   inspecionar();
   tocavel();
   caderno.anima(dt);
-  ent.anima(dt);
   teclas.forEach((t) => {
     t.material.opacity *= Math.exp(-dt * 5);
     t.visible = t.material.opacity > 0.02;
@@ -1704,9 +1665,3 @@ montarTroca($("nav"));
 $$("nav button").forEach((b) =>
   b.toggleAttribute("aria-current", b.dataset.ir === visita),
 );
-criarPainel(() => {
-  fecharCaso();
-  enquadrarPerguntas();
-  ir("trabalho/perguntas");
-  aoChegar();
-});

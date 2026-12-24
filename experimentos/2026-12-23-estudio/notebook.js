@@ -1,243 +1,183 @@
-// A tela do notebook na parada Perguntas: uma página de verdade, encaixada na tela do modelo 3D. Dá para digitar, clicar,
-// rolar e usar o teclado. Três versões em avaliação: painel (lista ao lado), busca e conversa.
-import { achar, BASE, limpo } from "./respostas.js";
+// A tela do notebook na parada Perguntas: um pequeno site de verdade, encaixado na tela do modelo 3D.
+// A lista fica à esquerda e cada assunto tem um desenho próprio. Dá para clicar, rolar e andar com as setas do teclado.
+import { LOGOS, TRACOS } from "./icones.js";
+import { ASSUNTOS } from "./respostas.js";
 
-const SETA = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>`,
-  LUPA = `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></svg>`,
-  SOBE = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>`;
-const escapa = (t) => t.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
-// o texto chega palavra por palavra
-const falar = (t) =>
-  t
-    .split(" ")
-    .map((p, i) => `<i style="--n:${i}">${p}</i>`)
-    .join(" ");
+const icone = (n, cor) =>
+  LOGOS[n]
+    ? `<svg class="logo" viewBox="0 0 24 24" aria-hidden="true" ${cor ? `style="color:${cor}"` : ""}><path d="${LOGOS[n]}"/></svg>`
+    : `<svg viewBox="0 0 24 24" aria-hidden="true" ${cor ? `style="color:${cor}"` : ""}>${TRACOS[n]}</svg>`;
+const cartoes = (cs) =>
+  `<ul class="cartoes">${cs.map(([i, t, d], n) => `<li style="--n:${n}">${icone(i)}<b>${t}</b><span>${d}</span></li>`).join("")}</ul>`;
+const abas = (nomes, qual, desenhos) =>
+  `<div class="abas" role="tablist">${nomes.map((n, i) => `<button role="tab" data-aba-note="${n}" aria-selected="${n === qual}">${desenhos ? icone(desenhos[i]) : ""}${n}</button>`).join("")}</div>`;
 
-function visual(x) {
-  if (x.passos)
-    return `<ol class="passos">${x.passos.map(([q, a, b], i) => `<li style="--n:${i}"><time>${q}</time><b>${a}</b><span>${b}</span></li>`).join("")}</ol>`;
-  if (x.grupos)
-    return `<dl class="grupos">${x.grupos.map(([n, ts], i) => `<div style="--n:${i}"><dt>${n}</dt><dd>${ts.map((t) => `<b>${t}</b>`).join("")}</dd></div>`).join("")}</dl>`;
-  if (x.telas)
-    return `<div class="telas">${x.telas.map(([f, n, u], i) => `<a style="--n:${i}" href="${u}" target="_blank" rel="noopener"><img src="telas/${f}.webp" alt=""><b>${n}</b></a>`).join("")}</div>`;
-  if (x.foto) return `<img class="foto" src="${x.foto}" alt="">`;
-  return "";
-}
-const acao = (x) =>
-  x.ir
-    ? `<button class="acao" ${x.ir[1] === "caderno" ? 'data-mexe="pasta"' : `data-ir="${x.ir[1]}"`}>${x.ir[0]} ${SETA}</button>`
-    : "";
-const resposta = (x) =>
-  `<p class="diz">${falar(x.r)}</p>${visual(x)}${acao(x)}`;
-const botao = (i, cls = "") =>
-  `<button data-q="${i}" class="${cls}">${BASE[i].q}</button>`;
+// cada assunto usa um ou mais destes blocos
+const BLOCOS = {
+  cartoes,
+  tec(t, { aba = Object.keys(t)[0], item = 0 }) {
+    const [nome, , , onde] = t[aba][item];
+    return `${abas(Object.keys(t), aba)}<div class="tecs">${t[aba].map(([n, i, cor], k) => `<button style="--n:${k}" data-item="${k}" aria-pressed="${k === item}">${icone(i, cor)}<span>${n}</span></button>`).join("")}</div><p class="onde" aria-live="polite"><b>${nome}</b>${onde}</p>`;
+  },
+  ia(t, { aba = Object.keys(t)[0] }) {
+    const ks = Object.keys(t);
+    return (
+      abas(
+        ks,
+        aba,
+        ks.map((k) => t[k][0]),
+      ) + cartoes(t[aba][1])
+    );
+  },
+  faixa: (fs) =>
+    `<ul class="faixa" aria-label="Ferramentas">${fs.map(([i, n, cor]) => `<li>${icone(i, cor)}${n}</li>`).join("")}</ul>`,
+  telas: (ts) =>
+    `<div class="telas">${ts.map(([f, n, d, u], i) => `<a style="--n:${i}" href="${u}" target="_blank" rel="noopener"><img src="telas/${f}.webp" alt="" decoding="sync"><b>${n}${icone("fora")}</b><span>${d}</span></a>`).join("")}</div>`,
+  linha: (ps) =>
+    `<ol class="linha">${ps.map(([a, t, o], i) => `<li style="--n:${i}"><time>${a}</time><b>${t}</b><span>${o}</span></li>`).join("")}</ol>`,
+  lista: (ps) =>
+    `<ol class="lista">${ps.map(([a, t, o], i) => `<li style="--n:${i}">${icone("formacao")}<b>${t}</b><time>${a}</time><span>${o}</span></li>`).join("")}</ol>`,
+  niveis: (ns) =>
+    `<dl class="niveis">${ns.map(([n, t, v]) => `<div><dt>${n}</dt><dd>${t}<span aria-hidden="true">${[1, 2, 3, 4, 5].map((k) => `<i style="--n:${k}" class="${k <= v ? "sim" : ""}"></i>`).join("")}</span></dd></div>`).join("")}</dl>`,
+  // esquema, sem escala de rua: a serra, a capital e a cidade ao lado
+  mapa: () =>
+    `<svg class="mapa" viewBox="0 0 640 230" role="img" aria-label="Ibirité fica ao lado de Belo Horizonte, a sudoeste"><path class="serra" d="M0 214 70 172l44 20 72-62 60 44 66-34 74 50 60-30 70 36 60-22 64 30v26H0z"/><circle class="metro" cx="352" cy="104" r="96"/><path class="rota" d="M388 82C350 92 300 112 262 138"/><circle class="bh" cx="392" cy="80" r="9"/><text x="412" y="86">Belo Horizonte</text><circle class="pulso" cx="256" cy="142" r="11"/><circle class="ibi" cx="256" cy="142" r="11"/><text class="eu" x="236" y="149" text-anchor="end">Ibirité</text></svg>`,
+  contato: (_, __, { correio, linkedin, github }) =>
+    `<div class="vias"><button class="forte" data-mexe="pasta">${icone("caderno")}<b>Escrever no caderno</b><span>Está aqui na mesa. O recado chega no meu e-mail.</span></button><button data-copia-note>${icone("copiar")}<b>Copiar o e-mail</b><span>${correio}</span></button><a href="${linkedin}" target="_blank" rel="noopener">${icone("pessoa")}<b>LinkedIn</b><span>Carreira e mensagens</span></a><a href="${github}" target="_blank" rel="noopener">${icone("github")}<b>GitHub</b><span>Código dos meus projetos</span></a></div>`,
+  nota: ([i, t]) => `<p class="nota">${icone(i)}${t}</p>`,
+  acoes: (as) =>
+    `<div class="acoes">${as
+      .map(([t, at, i]) =>
+        at.startsWith("href")
+          ? `<a class="acao" ${at} target="_blank" rel="noopener">${t}${icone(i)}</a>`
+          : `<button class="acao" ${at}>${t}${icone(i)}</button>`,
+      )
+      .join("")}</div>`,
+};
 
-// as perguntas que combinam com o que já foi escrito, da melhor para a pior
-function filtrar(texto) {
-  const t = limpo(texto).trim();
-  if (!t) return [0, 1, 2, 3, 4];
-  const ps = t.split(/\s+/).filter((p) => p.length > 1);
-  return BASE.map((x, i) => {
-    const q = limpo(x.q);
-    return [
-      i,
-      (q.includes(t) ? 5 : 0) +
-        (x.tem.test(t) ? 4 : 0) +
-        ps.filter((p) => p.length > 2 && q.includes(p)).length,
-    ];
-  })
-    .filter((x) => x[1])
-    .sort((a, b) => b[1] - a[1])
-    .slice(0, 5)
-    .map((x) => x[0]);
-}
-
-export function criarNotebook(el, { leve, calmo, tecla }) {
-  const W = leve ? 470 : 920,
+export function criarNotebook(el, { leve, contatos }) {
+  const W = leve ? 470 : 960,
     H = Math.round((W * 762) / 1152),
     $ = (s) => el.querySelector(s);
   el.style.width = `${W}px`;
   el.style.height = `${H}px`;
-  let tipo = "",
-    ligado = false,
+  let ligado = false,
     atual = 0,
-    marcada = 0,
-    achadas = [],
-    espera = 0,
+    escolha = {},
     toques = null,
-    ultima = "",
-    aviso = null;
-  const campo = (dica, icone) =>
-    `<form class="campo">${icone === LUPA ? LUPA : ""}<input aria-label="Sua pergunta" placeholder="${dica}" maxlength="120" autocomplete="off" spellcheck="false" enterkeyhint="send"><button aria-label="Perguntar">${icone === LUPA ? SETA : SOBE}</button></form>`;
-  // no celular, as perguntas ficam fora da tela do notebook, em tamanho de dedo
-  const chips = (is) => {
-    if (toques) {
-      toques.innerHTML = is.map((i) => botao(i)).join("");
-      toques.scrollLeft = 0;
-    }
-  };
-  const anunciar = (x) => {
-    if (aviso) aviso.textContent = x.r;
-  };
+    aviso = null,
+    cantos = null;
+  const grupos = [...new Set(ASSUNTOS.map((a) => a.grupo))];
+  el.innerHTML = `<div class="topo"><i></i><i></i><i></i><p>${icone("cadeado")}raphaeloliveira.dev/perguntas</p></div>
+    <nav aria-label="Assuntos"><div class="quem"><b>RO</b><p>Raphael Oliveira<span>Tech Lead</span></p></div>${grupos.map((g) => `<h4>${g}</h4>${ASSUNTOS.map((a, i) => (a.grupo === g ? `<button data-q="${i}">${icone(a.id)}${a.nome}</button>` : "")).join("")}`).join("")}</nav>
+    <div class="resp"></div>
+    <div class="pe"><button data-anda="-1">${icone("volta")}<span></span></button><p><kbd>↑</kbd><kbd>↓</kbd> para navegar</p><button data-anda="1"><span></span>${icone("seta")}</button></div>`;
 
-  function painel(i) {
-    atual = i;
-    el.querySelectorAll("nav [data-q]").forEach((b) => {
-      const eu = +b.dataset.q === i;
-      b.toggleAttribute("aria-current", eu);
-      if (eu) b.scrollIntoView({ block: "nearest" });
-    });
-    toques
-      ?.querySelectorAll("[data-q]")
-      .forEach((b) => b.toggleAttribute("aria-current", +b.dataset.q === i));
+  const vizinho = (d) => (atual + d + ASSUNTOS.length) % ASSUNTOS.length;
+  function pintar() {
+    const a = ASSUNTOS[atual];
     $(".resp").innerHTML =
-      `<h3>${BASE[i].q}</h3>${resposta(BASE[i])}${i === 5 ? "" : `<button class="prox" data-q="${(i + 1) % BASE.length}">Próxima: ${BASE[(i + 1) % BASE.length].q}</button>`}`;
-    $(".resp").scrollTop = 0;
+      `<div class="cabeca"><i>${icone(a.id)}</i><h3>${a.q}</h3></div><p class="diz">${a.r}</p>${Object.keys(
+        BLOCOS,
+      )
+        .filter((k) => a[k])
+        .map((k) => BLOCOS[k](a[k], escolha, contatos))
+        .join("")}`;
   }
-  function listar() {
-    const v = $("input").value;
-    achadas = filtrar(v);
-    marcada = 0;
-    el.dataset.aberta = "";
-    $(".achadas").innerHTML = achadas.length
-      ? achadas.map((i, n) => botao(i, n ? "" : "marcada")).join("")
-      : `<p>Não tenho essa pronta. Tecle Enter para me mandar por escrito.</p>`;
+  function abrir(i, diz = true) {
+    const desce = i > atual;
+    atual = i;
+    escolha = {};
+    pintar();
+    const r = $(".resp");
+    r.scrollTop = 0;
+    // o conteúdo entra pelo lado de onde vem
+    r.classList.remove("sobe", "desce");
+    r.getBoundingClientRect(); // recomeça a animação
+    r.classList.add(desce ? "desce" : "sobe");
+    for (const c of [el, toques])
+      c?.querySelectorAll("[data-q]").forEach((b) =>
+        b.toggleAttribute("aria-current", +b.dataset.q === i),
+      );
+    const [antes, depois] = el.querySelectorAll(".pe span");
+    antes.textContent = ASSUNTOS[vizinho(-1)].nome;
+    depois.textContent = ASSUNTOS[vizinho(1)].nome;
+    if (diz && aviso) aviso.textContent = `${ASSUNTOS[i].q} ${ASSUNTOS[i].r}`;
   }
-  function marcar(d) {
-    marcada = (marcada + d + achadas.length) % achadas.length;
-    el.querySelectorAll(".achadas button").forEach((b, n) =>
-      b.classList.toggle("marcada", n === marcada),
-    );
+  // trocar de aba ou de tecnologia mantém o resto da página parado
+  function escolher(novo, foco) {
+    escolha = novo;
+    const r = $(".resp"),
+      topo = r.scrollTop;
+    r.classList.remove("sobe", "desce");
+    pintar();
+    r.scrollTop = topo;
+    r.querySelector(foco)?.focus({ preventScroll: true });
   }
-  function abrirBusca(x) {
-    el.dataset.aberta = "sim";
-    $("input").value = x.q ?? $("input").value;
-    if (!leve) $("input").select();
-    $(".achadas").innerHTML =
-      `<div class="resp">${resposta(x)}</div><div class="mais">${x.segue.map((i) => botao(i)).join("")}</div>`;
-    chips(x.segue);
-  }
-  function conversar(t, x) {
-    clearTimeout(espera);
-    $(".pensa")?.remove();
-    $(".mais").innerHTML = "";
-    const c = $(".papo");
-    c.insertAdjacentHTML(
-      "beforeend",
-      `<p class="eu">${escapa(t)}</p><div class="ele pensa"><u></u><u></u><u></u></div>`,
-    );
-    const descer = () =>
-      c.scrollTo({ top: c.scrollHeight, behavior: calmo ? "auto" : "smooth" });
-    descer();
-    espera = setTimeout(
-      () => {
-        $(".pensa")?.remove();
-        c.insertAdjacentHTML(
-          "beforeend",
-          `<div class="ele">${resposta(x)}</div>`,
-        );
-        $(".mais").innerHTML = x.segue.map((i) => botao(i)).join("");
-        chips(x.segue);
-        // a resposta comprida começa a ser lida pelo começo
-        const eu = [...c.querySelectorAll(".eu")].at(-1);
-        c.scrollTo({
-          top: eu.offsetTop - 14,
-          behavior: calmo ? "auto" : "smooth",
-        });
-      },
-      calmo ? 0 : 650,
-    );
-  }
-  function perguntar(i, texto) {
-    const x = BASE[i] ?? achar(texto);
-    anunciar(x);
-    if (tipo === "painel") painel(BASE.indexOf(x));
-    else if (tipo === "busca") abrirBusca(x);
-    else conversar(texto ?? x.q, x);
-  }
-
   el.addEventListener("click", (e) => {
-    const b = e.target.closest("[data-q]");
-    if (b) perguntar(+b.dataset.q);
-  });
-  el.addEventListener("submit", (e) => {
-    e.preventDefault();
-    const c = $("input"),
-      t = c.value.trim();
-    if (tipo === "busca") {
-      if (el.dataset.aberta) return listar();
-      return perguntar(achadas[marcada] ?? -1, t);
+    const b = e.target.closest("button");
+    if (!b) return;
+    const d = b.dataset;
+    if (d.q) abrir(+d.q);
+    else if (d.anda) abrir(vizinho(+d.anda));
+    else if (d.abaNote)
+      escolher({ aba: d.abaNote }, `[data-aba-note="${d.abaNote}"]`);
+    else if (d.item)
+      escolher({ ...escolha, item: +d.item }, `[data-item="${d.item}"]`);
+    else if ("copiaNote" in d) {
+      const s = b.querySelector("b");
+      navigator.clipboard?.writeText(contatos.correio).then(
+        () => (s.textContent = "Copiado"),
+        () => (s.textContent = "Copie o endereço abaixo"),
+      ) ?? (s.textContent = "Copie o endereço abaixo");
     }
-    if (!t) return;
-    c.value = "";
-    perguntar(-1, t);
   });
-  el.addEventListener("input", (e) => {
-    if (e.data) tecla(e.data.at(-1));
-    if (tipo === "busca") listar();
-  });
+  abrir(0, false);
 
-  function montar() {
-    clearTimeout(espera);
-    el.dataset.tipo = tipo;
-    el.dataset.aberta = "";
-    if (tipo === "painel") {
-      const temas = [...new Set(BASE.map((x) => x.tema))];
-      el.innerHTML = `<nav class="rola" aria-label="Perguntas">${temas.map((t) => `<h4>${t}</h4>${BASE.map((x, i) => (x.tema === t ? botao(i) : "")).join("")}`).join("")}</nav><div class="resp rola"></div>`;
-      chips(BASE.map((_, i) => i));
-      painel(0);
-    } else if (tipo === "busca") {
-      el.innerHTML = `<h3>O que você quer saber?</h3>${campo("Escreva uma palavra: time, stack, inglês", LUPA)}<div class="achadas rola"></div>`;
-      chips(BASE.map((_, i) => i));
-      listar();
-    } else {
-      el.innerHTML = `<div class="papo rola"><div class="ele"><p class="diz">${falar("Oi, eu sou o Raphael. Deixei algumas respostas prontas aqui. O que você quer saber?")}</p></div></div><div class="mais">${[0, 4, 3].map((i) => botao(i)).join("")}</div>${campo("Escreva a sua pergunta")}`;
-      chips([0, 4, 3, 2, 1, 6]);
-    }
-  }
   return {
-    // cada visita à parada começa do zero
-    comecar(t, caixaDeToques, regiao) {
-      tipo = t;
-      toques = leve ? caixaDeToques : null;
+    // a seção é refeita a cada visita, então os botões do celular também
+    comecar(caixaDeToques, regiao) {
       aviso = regiao;
-      if (toques)
+      toques = leve ? caixaDeToques : null;
+      if (toques) {
+        toques.innerHTML = ASSUNTOS.map(
+          (a, i) => `<button data-q="${i}">${icone(a.id)}${a.nome}</button>`,
+        ).join("");
         toques.onclick = (e) => {
           const b = e.target.closest("[data-q]");
-          if (b) perguntar(+b.dataset.q);
+          if (b) abrir(+b.dataset.q);
         };
-      montar();
+      }
+      abrir(0, false);
     },
     ligar(v) {
       if (v === ligado) return;
       ligado = v;
       el.classList.toggle("on", v);
       el.inert = !v;
-      if (v && !leve) $("input")?.focus({ preventScroll: true });
-      if (!v && el.contains(document.activeElement))
-        document.activeElement.blur();
     },
     // devolve true quando a tecla era para o notebook
     teclou(e) {
       if (!ligado || e.ctrlKey || e.metaKey || e.altKey) return false;
       const d = { ArrowDown: 1, ArrowUp: -1 }[e.key];
-      if (tipo === "painel") {
-        if (!d) return false;
-        painel((atual + d + BASE.length) % BASE.length);
-      } else if (d && tipo === "busca") {
-        if (el.dataset.aberta || !achadas.length) return false;
-        marcar(d);
-      } else {
-        if (e.key.length === 1 && !e.target.matches("input,textarea"))
-          $("input").focus({ preventScroll: true });
-        return e.key.length === 1;
-      }
+      if (!d) return false;
+      abrir(vizinho(d));
       e.preventDefault();
       return true;
     },
     // os quatro cantos da tela do modelo, em pixels: a página é deformada para caber neles
-    encaixar([a, b, c, d]) {
-      const dx1 = b[0] - c[0],
+    encaixar(novos) {
+      // parada de verdade quando nada mudou: redesenhar à toa deixa as fotos em branco
+      if (
+        cantos?.every(
+          (c, i) =>
+            Math.abs(c[0] - novos[i][0]) + Math.abs(c[1] - novos[i][1]) < 0.06,
+        )
+      )
+        return;
+      cantos = novos;
+      const [a, b, c, d] = novos,
+        dx1 = b[0] - c[0],
         dx2 = d[0] - c[0],
         dx3 = a[0] - b[0] + c[0] - d[0],
         dy1 = b[1] - c[1],
@@ -245,27 +185,27 @@ export function criarNotebook(el, { leve, calmo, tecla }) {
         dy3 = a[1] - b[1] + c[1] - d[1],
         det = dx1 * dy2 - dx2 * dy1,
         g = (dx3 * dy2 - dx2 * dy3) / det,
-        h = (dx1 * dy3 - dx3 * dy1) / det;
-      const m = [
-        (b[0] - a[0] + g * b[0]) / W,
-        (b[1] - a[1] + g * b[1]) / W,
-        0,
-        g / W,
-        (d[0] - a[0] + h * d[0]) / H,
-        (d[1] - a[1] + h * d[1]) / H,
-        0,
-        h / H,
-        0,
-        0,
-        1,
-        0,
-        a[0],
-        a[1],
-        0,
-        1,
-      ];
-      const t = `matrix3d(${m.map((x) => +x.toFixed(7)).join()})`;
-      if (t !== ultima) el.style.transform = ultima = t;
+        h = (dx1 * dy3 - dx3 * dy1) / det,
+        m = [
+          [
+            (b[0] - a[0] + g * b[0]) / W,
+            (b[1] - a[1] + g * b[1]) / W,
+            0,
+            g / W,
+          ],
+          [
+            (d[0] - a[0] + h * d[0]) / H,
+            (d[1] - a[1] + h * d[1]) / H,
+            0,
+            h / H,
+          ],
+          [0, 0, 1, 0],
+          [a[0], a[1], 0, 1],
+        ];
+      el.style.transform = `matrix3d(${m
+        .flat()
+        .map((x) => +x.toFixed(7))
+        .join()})`;
     },
   };
 }
@@ -273,15 +213,14 @@ export function criarNotebook(el, { leve, calmo, tecla }) {
 // de longe, a tela mostra só o convite
 export function telaDeLonge(canvas, textura) {
   const g = canvas.getContext("2d"),
-    { width: w, height: h } = canvas,
-    pinta = () => {
-      g.fillStyle = "#f6efe4";
-      g.fillRect(0, 0, w, h);
-      g.textAlign = "center";
-      g.fillStyle = "#2a2018";
-      g.font = "640 104px Archivo, sans-serif";
-      g.fillText("Pode perguntar", w / 2, h / 2 + 36);
-      textura.needsUpdate = true;
-    };
-  pinta();
+    { width: w, height: h } = canvas;
+  g.fillStyle = "#fbf6ed";
+  g.fillRect(0, 0, w, h);
+  g.fillStyle = "#e9ddca";
+  g.fillRect(0, 0, w, 48);
+  g.textAlign = "center";
+  g.fillStyle = "#2a2018";
+  g.font = "640 104px Archivo, sans-serif";
+  g.fillText("Pode perguntar", w / 2, h / 2 + 50);
+  textura.needsUpdate = true;
 }

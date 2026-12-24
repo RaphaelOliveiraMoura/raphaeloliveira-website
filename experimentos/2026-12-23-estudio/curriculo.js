@@ -240,7 +240,7 @@ export function criarCurriculo(el, { correio, linkedin, github, calmo }) {
     const d = dados(),
       bloco = (k, t, c) =>
         c ? `<section data-k="${k}"><h3>${t}</h3>${c}</section>` : "";
-    return `<div data-k="topo"><h1>Raphael de Oliveira Moura</h1><p class="cargo">${d.titulo}</p><p class="fale">Belo Horizonte, MG · <a href="mailto:${correio}">${correio}</a> · <a href="${linkedin}">LinkedIn</a> · <a href="${github}">GitHub</a></p></div>
+    return `<div data-k="topo"><h1>Raphael de Oliveira Moura</h1><p class="cargo">${d.titulo}</p><p class="fale">Ibirité, MG (Grande BH) · <a href="mailto:${correio}">${correio}</a> · <a href="${linkedin}">LinkedIn</a> · <a href="${github}">GitHub</a></p></div>
       <p class="resumo" data-k="resumo">${marca(d.resumo)}</p>
       ${bloco(
         "exp",
