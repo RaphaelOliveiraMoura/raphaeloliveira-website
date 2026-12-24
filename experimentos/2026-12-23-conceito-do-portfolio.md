@@ -3,9 +3,9 @@ titulo: "Conceito novo do portfólio"
 pergunta: "Qual conceito de abertura dá ao portfólio o impacto do Camp Nou 3D sem deixar de parecer profissional?"
 status: rodando
 aguarda: raphael
-proximo_passo: "Raphael anda pelo protótipo do estúdio (http://raphaelserver.tail26c7d4.ts.net:5310) e diz se os textos novos, o caderno, a entrevista no notebook e o Camp Nou em pontos ficaram como queria; faltam dele um resultado publicável da nata.house ou do Boticário e o PDF do currículo; depois, medir num celular de verdade"
+proximo_passo: "Raphael responde a primeira rodada de perguntas da carreira (a lista fica no Nexus, na frente do site); depois, levar ao estúdio o que ele liberar e medir num celular de verdade"
 aberto_em: 2026-12-23
-atualizado: 2026-12-23
+atualizado: 2026-12-24
 sessoes: [94954abf-ef3a-4c72-99b2-a3e391810b80]
 resultado_em: ""
 ---
@@ -98,3 +98,5 @@ chega naquela imagem: isso é o passo seguinte, com um quadro no Blender e um pr
   Conferido por software (a placa estava com outra sessão): navegação, carta, cartas do desafio com mouse e toque, e
   telas de celular. Na placa do servidor, em 1440 × 810, o Camp Nou e a tabela rodam a
   61 quadros por segundo. Celular de verdade segue sem medida.
+- **2026-12-24, retorno do Raphael:** o rumo ficou como ele queria. O próximo é o conteúdo: mapear a carreira. O mapa
+  mora no Nexus (privado), porque este repo é público; aqui só entra o que ele liberar.
