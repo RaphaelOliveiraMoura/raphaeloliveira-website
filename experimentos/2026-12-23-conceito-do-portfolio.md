@@ -169,3 +169,9 @@ chega naquela imagem: isso é o passo seguinte, com um quadro no Blender e um pr
   Perguntas. O Painel virou um pequeno site com nove assuntos. IA tem quatro abas, e Tecnologias mostra 21 itens com o lugar em que
   cada um foi usado, tudo tirado da carreira no Nexus. Testado em Chrome sem tela, com mouse e teclado. Imagem:
   `assets/conceitos/painel-rodada17.jpg`.
+- **2026-12-24, e-mail e prontidão para publicar:** o e-mail do site estava errado desde o site atual; o certo é o do
+  `CORREIO` no `app.js`. Medido na porta 5310: a entrada baixa 24,7 MB no computador e 22,5 MB no celular. O modelo tem 14,7 MB,
+  dos quais 13,1 MB são texturas em PNG e JPEG. Sem JavaScript a página fica vazia, e faltam descrição, canonical, imagem de
+  compartilhamento e dados estruturados. O caderno usa `mailto:`, então depende do programa de e-mail de quem visita. No site no
+  ar, `/en` e `/es` apontam o canonical para a página em português, com título e descrição iguais. Busca em 28 dias: 10
+  impressões e 1 clique.

@@ -23,7 +23,7 @@ const V = (x, y, z) => new THREE.Vector3(x, z, -y); // coordenadas do Blender
 const calmo = matchMedia("(prefers-reduced-motion: reduce)").matches,
   leve = innerWidth < 700,
   base = "./";
-const CORREIO = "raphael.moura0208@gmail.com",
+const CORREIO = "raphaeldeoliveiramoura@gmail.com",
   LI = "https://www.linkedin.com/in/raphaeloliveiramoura/",
   GH = "https://github.com/RaphaelOliveiraMoura";
 
