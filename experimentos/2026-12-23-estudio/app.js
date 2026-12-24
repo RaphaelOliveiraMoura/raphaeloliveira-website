@@ -1,4 +1,5 @@
-// O estúdio e as três visitas. A cena fica fixa atrás; a rolagem da página leva a câmera de parada em parada.
+// O estúdio e as três visitas. A cena fica fixa atrás; cada visita é uma fila de
+// paradas com nome, e a barra de baixo, a roda do mouse, as setas e o toque andam nela sempre uma por vez.
 import * as THREE from "three";
 import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
@@ -26,8 +27,11 @@ const VISITAS = {
         p: [-0.75, -2.15, 1.62],
         m: [0.62, 1.4, 0.98],
         v: 50,
-        html: `<h1>O que te trouxe aqui?</h1><p class="sub">Raphael de Oliveira Moura, engenheiro de software em Belo Horizonte.</p><div class="bts"><button class="bt l" data-ir="recrutador" data-livre>Só quero olhar</button></div>`,
-        cls: "",
+        nome: "Início",
+        html: `<h1>O que te trouxe aqui?</h1><p class="sub">Raphael de Oliveira Moura, engenheiro de software em Belo Horizonte.</p><div class="escolhas">
+        <button data-ir="recrutador" data-dono="pasta"><b>Quero contratar</b><span>Resultados, carreira e contato</span></button>
+        <button data-ir="dev" data-dono="notebook"><b>Sou dev</b><span>Como esta sala foi feita</span></button>
+        <button data-ir="futebol" data-dono="bola"><b>Gosto de futebol</b><span>Um museu com meus projetos</span></button></div>`,
       },
     ],
   },
@@ -38,14 +42,16 @@ const VISITAS = {
         p: [-1.5, -3.6, 1.55],
         m: [0.35, 1.6, 1.15],
         v: 52,
-        html: `<h1>Da primeira conversa ao sistema no ar.</h1><p class="sub">Raphael de Oliveira Moura, engenheiro de software. Programando profissionalmente desde 2019.</p><div class="bts"><button class="bt" data-desce>Ver em um minuto</button><a class="bt l" href="${EM}">Conversar comigo</a></div>`,
+        nome: "Quem sou",
+        html: `<h1>Da primeira conversa ao sistema no ar.</h1><p class="sub">Raphael de Oliveira Moura, engenheiro de software. Programando profissionalmente desde 2019.</p><div class="bts"><a class="bt" href="${EM}">Conversar comigo</a></div>`,
       },
       {
         p: [-1.2, -0.75, 1.5],
         m: [-3.75, -0.75, 0.62],
         v: 46,
         r: [1.1, 0.2],
-        html: `<h2>Três provas</h2><p class="sub">Clique em cada uma para ver o problema, a decisão e o resultado.</p>`,
+        nome: "Provas",
+        html: `<h2>Três provas</h2><p class="sub">Escolha um projeto para ver o problema, a decisão e o resultado.</p>`,
         anc: "provas",
       },
       {
@@ -53,6 +59,7 @@ const VISITAS = {
         m: [-4, -0.75, 1.78],
         v: 50,
         r: [2.9, 0.2],
+        nome: "Carreira",
         html: `<h2>De estagiário a líder técnico</h2><p class="sub">Hoje, desenvolvedor fullstack no Grupo Boticário.</p>`,
         cls: "claro topo",
         anc: "marcos",
@@ -61,6 +68,7 @@ const VISITAS = {
         p: [-0.35, 0.42, 1.5],
         m: [0.12, 1.32, 0.76],
         v: 48,
+        nome: "Contato",
         html: `<h2>Vamos conversar?</h2><p class="sub">Respondo por e-mail ou pelo LinkedIn. <span class="falta">Falta o PDF do currículo</span></p><div class="bts"><a class="bt" href="${EM}">Enviar e-mail</a><a class="bt l" href="${LI}" target="_blank" rel="noopener">LinkedIn</a></div>`,
       },
     ],
@@ -69,11 +77,33 @@ const VISITAS = {
     luz: "noite",
     paradas: [
       {
+        nome: "Código",
         p: [-0.95, -2.35, 1.6],
         m: [0.9, 1.2, 0.95],
         v: 52,
-        html: `<h2>Inspecione tudo</h2><p class="sub">Aponte para um objeto e veja o código que o criou. Mexa nos controles.</p>`,
         cls: "topo",
+        html: `<h2>Cada objeto é código</h2><p class="sub">Escolha qualquer coisa na sala e veja o trecho que a criou.</p>`,
+      },
+      {
+        nome: "Luz",
+        p: [-1.6, -3.1, 1.6],
+        m: [0.3, 1.4, 1.2],
+        v: 52,
+        html: `<h2>Três luzes gravadas</h2><p class="sub">Calculei a luz antes, no Blender. Aqui o navegador só mistura as três.</p><div class="bts" id="luzes"><button class="bt l" data-luz="0">Dia</button><button class="bt l" data-luz="1">Noite</button><button class="bt l" data-luz="2">Jogo</button></div>`,
+      },
+      {
+        nome: "Peças",
+        p: [-1.5, -2.2, 1.6],
+        m: [0.6, 1.4, 1.2],
+        v: 52,
+        html: `<h2>Peça por peça</h2><p class="sub">Arraste para separar a sala e juntar de novo.</p><input type="range" id="exp" min="0" max="1" step="0.01" value="1" aria-label="Separar as peças"><div class="bts"><button class="bt l" id="chuta">Chutar a bola</button></div>`,
+      },
+      {
+        nome: "Malha",
+        p: [-1.4, -2.9, 1.6],
+        m: [0.5, 1.3, 1.1],
+        v: 52,
+        html: `<h2>Só os triângulos</h2><p class="sub">É isto que a placa de vídeo recebe.</p><div class="bts"><button class="bt l" id="mal">Ver a sala pronta</button><a class="bt" href="${GH}" target="_blank" rel="noopener">Meu GitHub</a></div>`,
       },
     ],
   },
@@ -84,13 +114,15 @@ const VISITAS = {
         p: [-0.9, -2.7, 1.6],
         m: [0.3, 3, 1.35],
         v: 50,
-        html: `<h1>Hoje tem museu.</h1><p class="sub">Atravesse a janela. As obras são os meus projetos de futebol.</p><div class="bts"><button class="bt" data-desce>Entrar</button></div>`,
+        nome: "Estádio",
+        html: `<h1>Hoje tem museu.</h1><p class="sub">Atravesse a janela. As obras são os meus projetos de futebol.</p>`,
       },
       {
         museu: 1,
         p: [-0.6, 0.6, 4.1],
         m: [2.5, 7, 1.35],
         v: 50,
+        nome: "Camp Nou",
         html: `<h2>Camp Nou 3D</h2><p class="sub">O modelo que eu construí, em obra como o de verdade.</p><div class="bts"><a class="bt" href="https://campnou.devblaugrana.com" target="_blank" rel="noopener">Entrar no estádio</a></div>`,
       },
       {
@@ -99,6 +131,7 @@ const VISITAS = {
         m: [-5.6, 17, 2.3],
         v: 50,
         r: [0, 0, 3.4],
+        nome: "Placar",
         html: `<h2>Barça API</h2><p class="sub">O placar lê a minha API pública agora mesmo.</p><div class="bts"><a class="bt" href="https://api.fc-barcelona.app" target="_blank" rel="noopener">Ver a API</a></div>`,
         cls: "dir",
       },
@@ -108,6 +141,7 @@ const VISITAS = {
         m: [leve ? 5.1 : 4.0, 26, 1.72],
         v: 50,
         r: [1.6, 0, 4.4],
+        nome: "Desafio",
         html: `<h2>Qual jogo veio antes?</h2><p class="sub" id="quiz">Clique nas finais em ordem, da mais antiga à mais nova.</p><div class="bts"><a class="bt l" href="https://match-moment.com" target="_blank" rel="noopener">Jogar o Match Moment</a></div>`,
       },
       {
@@ -115,6 +149,7 @@ const VISITAS = {
         p: [0, 38, 1.9],
         m: [-1.6, 46, 2.3],
         v: 50,
+        nome: "Saída",
         html: `<h2>Obrigado pela visita.</h2><p class="sub">O jogo continua lá fora.</p><div class="bts"><a class="bt" href="https://campnou.devblaugrana.com" target="_blank" rel="noopener">Ir para o Camp Nou</a><a class="bt l" href="${GH}" target="_blank" rel="noopener">GitHub</a></div>`,
       },
     ],
@@ -145,9 +180,9 @@ const CASOS = {
 };
 const ANCORAS = {
   escolha: [
-    ["pasta", [-0.07, 1.15, 0.8], "Vim contratar", "recrutador"],
-    ["notebook", [0.57, 1.37, 1.0], "Sou dev", "dev"],
-    ["bola", [1.33, 1.13, 0.99], "Vim pelo futebol", "futebol"],
+    ["pasta", "recrutador"],
+    ["notebook", "dev"],
+    ["bola", "futebol"],
   ],
   provas: [
     ["estadio", [-3.7, -1.28, 0.86], "Camp Nou 3D"],
@@ -291,78 +326,202 @@ let visita = "",
   museu = null,
   prog = 0,
   noMuseu = false,
-  inspec = { malha: false, explode: 0, hora: null },
+  moveu = false,
   pulo = null;
+const inspec = { explode: 0 };
 const cam = { p: V(-0.75, -2.6, 1.7), m: V(0.62, 1.4, 0.98), v: 50 },
   ptr = new THREE.Vector2(),
   ptrS = new THREE.Vector2();
 const secoes = () => $$("#rolo section");
+const slug = (x) =>
+  x
+    .normalize("NFD")
+    .replace(/[^\w ]/g, "")
+    .toLowerCase()
+    .replaceAll(" ", "-");
+const TITULOS = { recrutador: "Contratar", dev: "Dev", futebol: "Futebol" };
+let idx = 0,
+  salto = 1;
 
-function ir(nome, empurra = true) {
-  if (!VISITAS[nome]) nome = "entrada";
-  if (nome === visita) {
-    scrollTo({ top: 0, behavior: calmo ? "auto" : "smooth" });
-    return;
+function passo(d) {
+  if (visita === "entrada") return;
+  if (zoom) return fecharCaso();
+  const n = VISITAS[visita].paradas.length;
+  if (idx + d < 0 || idx + d >= n) ir("entrada");
+  else chegar(idx + d);
+}
+function barra() {
+  const ps = VISITAS[visita].paradas,
+    fim = idx === ps.length - 1;
+  $("#barra").hidden = $("nav").hidden = visita === "entrada";
+  $("#passos").innerHTML = ps
+    .map(
+      (x, i) =>
+        `<li><button data-parada="${i}" ${i === idx ? 'aria-current="step"' : ""}>${x.nome}</button></li>`,
+    )
+    .join("");
+  $("#onde").textContent = `${idx + 1} de ${ps.length}: ${ps[idx].nome}`;
+  $("#volta").textContent = idx ? "Voltar" : "Início";
+  $("#segue").innerHTML = fim
+    ? "Outra visita"
+    : `Próximo<span>: ${ps[idx + 1].nome}</span>`;
+}
+function chegar(i) {
+  if (i === idx) return;
+  salto = Math.max(1, Math.abs(i - prog)); // salto longo leva o mesmo tempo que um passo
+  idx = i;
+  aoChegar();
+  history.replaceState(
+    {},
+    "",
+    `#${visita}/${slug(VISITAS[visita].paradas[i].nome)}`,
+  );
+}
+function luzDe(e) {
+  alvoP.set(+(e === 0), +(e === 1), +(e === 2));
+  $$("[data-luz]").forEach((b) =>
+    b.setAttribute("aria-pressed", String(+b.dataset.luz === e)),
+  );
+}
+// cada parada começa sempre do mesmo jeito, não importa de onde a pessoa veio
+function aoChegar() {
+  fecharCaso();
+  barra();
+  const nome = VISITAS[visita].paradas[idx].nome;
+  luzDe(ORDEM.indexOf(VISITAS[visita].luz));
+  inspec.explode = nome === "Peças" ? 1 : 0;
+  if ($("#exp")) $("#exp").value = 1;
+  malha(nome === "Malha");
+  if ($("#mal")) $("#mal").textContent = "Ver a sala pronta";
+  $("#insp").hidden = nome !== "Código";
+  $("#caixa").hidden = true;
+  preso = null;
+  if (nome === "Código") {
+    sob = "bola";
+    dentroCanvas = true;
+    moveu = false;
+    $("#insp").innerHTML = `<h3>Objeto</h3><div class="q"></div>`;
+    mostrar(sob);
   }
+}
+
+function ir(rota, empurra = true) {
+  const [pedida, onde] = rota.split("/"),
+    nome = VISITAS[pedida] ? pedida : "entrada";
+  const cfg = VISITAS[nome],
+    i = Math.max(
+      0,
+      cfg.paradas.findIndex((x) => slug(x.nome) === onde),
+    );
+  if (nome === visita) return chegar(i);
   visita = nome;
   document.body.dataset.visita = nome;
-  const cfg = VISITAS[nome];
   $("#rolo").innerHTML = cfg.paradas
     .map((s) => `<section class="${s.cls ?? ""}">${s.html}</section>`)
     .join("");
-  scrollTo(0, 0);
-  prog = 0;
-  fecharCaso();
-  const e = ORDEM.indexOf(cfg.luz);
-  alvoP.set(+(e === 0), +(e === 1), +(e === 2));
+  idx = prog = i;
   $$("nav button").forEach((b) =>
     b.toggleAttribute("aria-current", b.dataset.ir === nome),
   );
-  $("#insp").hidden = nome !== "dev";
-  $("#caixa").hidden = true;
-  inspec = { malha: false, explode: 0, hora: null };
-  malha(false);
   if (nome === "dev") {
-    montarInspetor();
     pintarTela(
-      [
-        "$ npm run inspecionar",
-        "sala       ok",
-        "luz        3 gravações",
-        "física     bola",
-        "",
-        "aponte para algo_",
-      ],
+      ["$ git log --sala", "bola", "luz", "peças", "malha", "", "$ _"],
       "#9cc7ff",
     );
+    $("#exp").oninput = (e) => {
+      inspec.explode = +e.target.value;
+    };
+    $("#mal").onclick = (e) => {
+      const liga = !sala.overrideMaterial;
+      malha(liga);
+      e.target.textContent = liga ? "Ver a sala pronta" : "Ver os triângulos";
+    };
+    $("#chuta").onclick = () => {
+      pulo = { t: 0 };
+    };
   }
   if (nome === "futebol" && !museu) museu = criarMuseu({ leve, base });
+  document.title =
+    (TITULOS[nome] ? `${TITULOS[nome]}, ` : "") + "Raphael de Oliveira Moura";
+  aoChegar();
   if (empurra) history.pushState({}, "", nome === "entrada" ? "#" : `#${nome}`);
 }
 addEventListener("popstate", () =>
   ir(location.hash.slice(1) || "entrada", false),
 );
+// um gesto anda uma parada só: a roda (e a inércia do trackpad) espera silenciar antes de valer de novo
+let ultimaRoda = 0,
+  ultimoPasso = 0,
+  toque = null;
+addEventListener(
+  "wheel",
+  (e) => {
+    if (e.target.closest?.("aside") || Math.abs(e.deltaY) < 4) return;
+    const t = performance.now(),
+      quieto = t - ultimaRoda > 140;
+    ultimaRoda = t;
+    if (t - ultimoPasso < (quieto ? 500 : 1300)) return;
+    const d = Math.sign(e.deltaY);
+    if (d < 0 && !idx) return; // rolar para cima na primeira parada não expulsa ninguém da visita
+    if (d > 0 && idx === VISITAS[visita].paradas.length - 1) return;
+    ultimoPasso = t;
+    passo(d);
+  },
+  { passive: true },
+);
+addEventListener("touchstart", (e) => {
+  toque = e.target.closest("aside,input,footer") ? null : e.touches[0];
+});
+addEventListener("touchend", (e) => {
+  if (!toque) return;
+  const f = e.changedTouches[0],
+    x = toque.clientX - f.clientX,
+    y = toque.clientY - f.clientY,
+    d = Math.abs(x) > Math.abs(y) ? x : y;
+  toque = null;
+  if (Math.abs(d) < 45) return;
+  if (d < 0 ? idx > 0 : idx < VISITAS[visita].paradas.length - 1)
+    passo(Math.sign(d));
+});
 document.addEventListener("click", (e) => {
-  const b = e.target.closest("[data-ir],[data-desce],[data-caso],#nome,.x");
+  const b = e.target.closest("button,#nome");
   if (!b) return;
+  const d = b.dataset;
   if (b.id === "nome") {
     e.preventDefault();
     ir("entrada");
-  } else if (b.dataset.ir) ir(b.dataset.ir);
-  else if (b.dataset.caso) abrirCaso(b.dataset.caso);
+  } else if (d.ir) ir(d.ir);
+  else if (d.parada) chegar(+d.parada);
+  else if (d.luz) luzDe(+d.luz);
+  else if (d.caso) abrirCaso(d.caso);
+  else if (b.id === "volta") passo(-1);
+  else if (b.id === "segue") passo(1);
   else if (b.matches(".x")) fecharCaso();
-  else scrollBy({ top: innerHeight, behavior: calmo ? "auto" : "smooth" });
 });
 addEventListener("keydown", (e) => {
-  if (e.key === "Escape") fecharCaso();
+  if (e.key === "Escape") return fecharCaso();
+  if (e.target.matches("input") || e.ctrlKey || e.metaKey || e.altKey) return;
+  const d = {
+    ArrowRight: 1,
+    ArrowDown: 1,
+    PageDown: 1,
+    ArrowLeft: -1,
+    ArrowUp: -1,
+    PageUp: -1,
+  }[e.key];
+  if (!d || visita === "entrada") return;
+  e.preventDefault();
+  passo(d);
 });
 
 let zoom = null;
 function abrirCaso(k) {
   const [t, a, b, c, l] = CASOS[k];
+  const ks = Object.keys(CASOS),
+    prox = ks[(ks.indexOf(k) + 1) % ks.length];
   zoom = k;
   $("#caso").innerHTML =
-    `<button class="x" aria-label="Fechar">×</button><h3>${t}</h3><dl><dt>Problema</dt><dd>${a}</dd><dt>Decisão</dt><dd>${b}</dd><dt>Resultado</dt><dd>${c}</dd></dl>${l ? `<a class="bt" href="${l}" target="_blank" rel="noopener">Ver no ar</a>` : ""}`;
+    `<button class="x" aria-label="Fechar">×</button><h3>${t}</h3><dl><dt>Problema</dt><dd>${a}</dd><dt>Decisão</dt><dd>${b}</dd><dt>Resultado</dt><dd>${c}</dd></dl><div class="bts">${l ? `<a class="bt" href="${l}" target="_blank" rel="noopener">Ver no ar</a>` : ""}<button class="bt l" data-caso="${prox}">Ver ${CASOS[prox][0]}</button></div>`;
   $("#caso").hidden = false;
 }
 function fecharCaso() {
@@ -386,9 +545,6 @@ const nova = (grupo, pos, html, cls = "", dono) => {
     n: ancs.filter((x) => x.grupo === grupo).length,
   });
 };
-ANCORAS.escolha.forEach(([o, p, t, v]) =>
-  nova("escolha", p, `<button data-ir="${v}">${t}</button>`, "", o),
-);
 ANCORAS.provas.forEach(([o, p, t]) =>
   nova("provas", p, `<button data-caso="${o}">${t}</button>`, "", o),
 );
@@ -430,24 +586,6 @@ function malha(liga) {
   const v = sala.getObjectByName("vista");
   if (v) v.visible = !liga;
 }
-function montarInspetor() {
-  $("#insp").innerHTML =
-    `<h3>Elementos</h3><div class="q"><p>Aponte para qualquer objeto da sala. Clique para prender.</p></div><div class="ctl">
-  <label>hora do dia <input type="range" id="hora" min="0" max="2" step="0.01" value="1" aria-label="Hora do dia"></label>
-  <label>explodir <input type="range" id="exp" min="0" max="1" step="0.01" value="0" aria-label="Explodir a sala"></label>
-  <label>malha <input type="checkbox" id="mal"></label><button id="chuta">bola.chutar()</button></div>`;
-  $("#hora").oninput = (e) => {
-    const h = +e.target.value;
-    alvoP.set(Math.max(0, 1 - h), 1 - Math.abs(h - 1), Math.max(0, h - 1));
-  };
-  $("#exp").oninput = (e) => {
-    inspec.explode = +e.target.value;
-  };
-  $("#mal").onchange = (e) => malha(e.target.checked);
-  $("#chuta").onclick = () => {
-    pulo = { t: 0 };
-  };
-}
 function mostrar(n) {
   const o = obj[n];
   if (!o) return;
@@ -458,9 +596,10 @@ function mostrar(n) {
   $("#insp pre").textContent = (window.FONTES ?? {})[n] ?? "";
 }
 function inspecionar() {
-  if (visita !== "dev") return;
+  if (visita !== "dev" || idx) return;
   const cx = $("#caixa");
-  if (!preso) {
+  if (!preso && moveu) {
+    moveu = false;
     raio.setFromCamera(ptr, camera);
     const h = raio.intersectObjects(Object.values(obj), true)[0],
       n = h
@@ -507,17 +646,50 @@ function inspecionar() {
   s.textContent = `${n}  ${Math.round(x1 - x0)} × ${Math.round(y1 - y0)}`;
   s.style.cssText = y0 < 110 ? "bottom:auto;top:110px;left:8px" : "";
 }
-let dentroCanvas = false;
+let dentroCanvas = false,
+  olhar = false;
+// o que dá para clicar na cena mostra a mãozinha e, na entrada, acende a opção correspondente
+function tocavel() {
+  if (!olhar) return;
+  olhar = false;
+  let ok = false;
+  if (dentroCanvas && visita !== "dev") {
+    raio.setFromCamera(ptr, camera);
+    if (noMuseu) ok = raio.intersectObjects(museu.placas, false).length > 0;
+    else if (
+      visita === "entrada" ||
+      VISITAS[visita].paradas[idx].anc === "provas"
+    ) {
+      let n = raio.intersectObjects(Object.values(obj), true)[0]?.object
+        .userData.dono;
+      if (n === "tela") n = "notebook";
+      ok =
+        visita === "entrada"
+          ? ANCORAS.escolha.some((x) => x[0] === n)
+          : !!CASOS[n];
+      if (visita === "entrada") apontado = ok ? n : null;
+    }
+  }
+  document.body.style.cursor = ok ? "pointer" : "";
+  $$("[data-dono]").forEach((b) =>
+    b.classList.toggle("aceso", b.dataset.dono === apontado),
+  );
+}
 addEventListener("pointermove", (e) => {
   ptr.set((e.clientX / innerWidth) * 2 - 1, 1 - (e.clientY / innerHeight) * 2);
-  dentroCanvas = !e.target.closest?.("#insp,header");
+  dentroCanvas = !e.target.closest?.("aside,header,footer,button,a");
+  moveu = true;
+  olhar = true;
+  const c = e.target.closest?.("[data-dono]");
+  if (visita === "entrada") apontado = c ? c.dataset.dono : null;
 });
 document.addEventListener("click", (e) => {
-  if (e.target.closest("button,a,aside,header")) return;
+  if (e.target.closest("button,a,aside,header,footer,input")) return;
+  if (zoom) return fecharCaso();
   ptr.set((e.clientX / innerWidth) * 2 - 1, 1 - (e.clientY / innerHeight) * 2);
   raio.setFromCamera(ptr, camera);
-  if (visita === "dev") {
-    dentroCanvas = true;
+  if (visita === "dev" && !idx) {
+    dentroCanvas = moveu = true;
     const era = preso;
     preso = null;
     inspecionar();
@@ -530,16 +702,13 @@ document.addEventListener("click", (e) => {
       if (m) $("#quiz").textContent = m;
     }
   }
-  if (
-    visita === "entrada" ||
-    (visita === "recrutador" && Math.round(prog) === 1)
-  ) {
+  if (visita === "entrada" || (visita === "recrutador" && idx === 1)) {
     const h = raio.intersectObjects(Object.values(obj), true)[0],
       n = h?.object.userData.dono;
     const a = ANCORAS.escolha.find(
       (x) => x[0] === (n === "tela" ? "notebook" : n),
     );
-    if (visita === "entrada" && a) ir(a[3]);
+    if (visita === "entrada" && a) ir(a[1]);
     else if (visita === "recrutador" && CASOS[n]) abrirCaso(n);
   }
 });
@@ -567,10 +736,10 @@ function quadro(agora) {
   T += dt;
   const ps = VISITAS[visita].paradas,
     n = ps.length;
-  const alvo = Math.max(0, Math.min(n - 1, scrollY / innerHeight));
-  prog = calmo
-    ? Math.round(alvo)
-    : prog + (alvo - prog) * (1 - Math.exp(-dt * 6));
+  const falta = idx - prog,
+    anda = dt * 0.95 * salto;
+  prog =
+    calmo || Math.abs(falta) <= anda ? idx : prog + Math.sign(falta) * anda;
   const i = Math.min(n - 1, Math.floor(prog)),
     j = Math.min(n - 1, i + 1),
     f = prog - i;
@@ -616,10 +785,10 @@ function quadro(agora) {
     C1.copy(V(c[0], c[1] + (leve ? 0 : 0.22), leve ? 0.5 : 0.8));
     v = 40;
   }
-  if (visita === "entrada" && leve) C1.y -= 0.12;
+  if (visita === "entrada" && leve) C1.y -= 0.42;
   v += emPe() * (a.museu || dm ? 14 : 24);
   ptrS.lerp(ptr, 1 - Math.exp(-dt * 3));
-  const sol = passagem ? 14 : 3.2,
+  const sol = passagem ? 14 : 5,
     e = calmo ? 1 : 1 - Math.exp(-dt * sol);
   if (dm !== noMuseu) {
     cam.p.copy(A);
@@ -654,7 +823,7 @@ function quadro(agora) {
       z = inicial[nome];
     let y = 0;
     if (apontado === nome || (apontado === "notebook" && nome === "tela"))
-      y = 0.03;
+      y = visita === "entrada" ? 0.09 : 0.03;
     const ex = inspec.explode;
     let dx = 0,
       dz = 0;
@@ -707,11 +876,11 @@ function quadro(agora) {
       prog < 2.6
     ); // de pé, ela tapa a parede
   const parada = Math.round(prog),
-    assenta = Math.abs(prog - parada) < 0.3;
+    assenta = parada === idx && Math.abs(prog - parada) < 0.25;
   secoes().forEach((s, x) =>
     s.classList.toggle("on", x === parada && assenta && !zoom && carregou),
   );
-  const g = visita === "entrada" ? "escolha" : ps[parada].anc;
+  const g = ps[parada].anc;
   ancs.forEach((x) => {
     const lig = carregou && x.grupo === g && assenta && !zoom && !noMuseu;
     x.d.classList.toggle("on", lig);
@@ -724,6 +893,7 @@ function quadro(agora) {
     x.d.classList.toggle("alto", leve && grupoAlto(x));
   });
   inspecionar();
+  tocavel();
   if (noMuseu && museu) {
     museu.anima(T);
     r.toneMappingExposure = 1.25;
@@ -740,6 +910,7 @@ mPeso.copy(alvoP);
 ger.onLoad = () => {
   if (carregou) return;
   carregou = true;
+  aoChegar(); // os objetos só existem agora
   r.compile(sala, camera);
   $("#carga").classList.add("foi");
   requestAnimationFrame((t) => {

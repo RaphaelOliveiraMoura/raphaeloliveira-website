@@ -3,7 +3,7 @@ titulo: "Conceito novo do portfólio"
 pergunta: "Qual conceito de abertura dá ao portfólio o impacto do Camp Nou 3D sem deixar de parecer profissional?"
 status: rodando
 aguarda: raphael
-proximo_passo: "Raphael anda pelo protótipo do estúdio (http://raphaelserver.tail26c7d4.ts.net:5310) e diz se é este o caminho e qual ideia quer na visita do dev; faltam dele um resultado publicável da nata.house ou do Boticário e o PDF do currículo"
+proximo_passo: "Raphael anda pelo protótipo do estúdio (http://raphaelserver.tail26c7d4.ts.net:5310) com a navegação refeita, e diz se ficou claro andar por ele e qual ideia quer na visita do dev; faltam dele um resultado publicável da nata.house ou do Boticário e o PDF do currículo"
 aberto_em: 2026-12-23
 atualizado: 2026-12-23
 sessoes: [94954abf-ef3a-4c72-99b2-a3e391810b80]
@@ -70,3 +70,9 @@ chega naquela imagem: isso é o passo seguinte, com um quadro no Blender e um pr
 - **2026-12-23, outras ideias para a visita do dev:** entrar na tela do notebook (um sistema jogável); máquina do
   tempo (arrastar pelos commits e ver a sala nascer do arame até hoje); caça a bugs escondidos na sala; vista
   explodida de cada projeto, mostrando a arquitetura.
+- **2026-12-23, retorno do Raphael:** a navegação do protótipo está confusa e pouco intuitiva.
+- **2026-12-23, rodada 4:** navegação única nas três visitas. Cada visita é uma fila de paradas com nome, numa barra
+  fixa embaixo (Voltar, paradas, Próximo). Roda do mouse, setas e dedo andam uma parada por gesto, e a câmera nunca
+  para no meio. A entrada virou três opções com descrição; o painel único do dev virou quatro passos (Código, Luz,
+  Peças, Malha); cada parada tem link próprio. O encaixe nativo de rolagem (scroll-snap) não serviu: um giro curto
+  da roda voltava para a mesma parada. Conferido por clique, roda, setas, toque simulado e voltar do navegador.
