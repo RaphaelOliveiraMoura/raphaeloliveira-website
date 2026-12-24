@@ -267,6 +267,19 @@ export function criarMuseu({ leve, base }) {
     g.textAlign = "center";
     g.font = "700 40px Archivo";
     g.fillText(d.topo, w / 2, 74);
+    if (d.tabela) {
+      d.tabela.forEach((l, i) => {
+        const y = 158 + i * 68;
+        g.fillStyle = l.team === "Barcelona" ? "#fff1d2" : "#ffb648";
+        g.font = "700 50px Archivo";
+        g.textAlign = "left";
+        g.fillText(`${l.position}  ${l.team}`, 90, y);
+        g.textAlign = "right";
+        g.fillText(String(l.points), w - 90, y);
+      });
+      grade(g, w, h);
+      return;
+    }
     g.font = "700 74px Archivo";
     g.fillText(d.a, w / 2, 190);
     g.font = "600 40px Archivo";
@@ -276,10 +289,10 @@ export function criarMuseu({ leve, base }) {
     g.fillStyle = "#fff1d2";
     g.font = "600 38px Archivo";
     g.fillText(d.rodape, w / 2, 440);
-    g.fillStyle = "#0a0805";
-    for (let x = 0; x < w; x += 5) g.fillRect(x, 0, 1.3, h);
-    for (let y = 0; y < h; y += 5) g.fillRect(0, y, w, 1.3);
+    grade(g, w, h);
   });
+  const faces = [];
+  let face = 0;
   led.userData.pinta({
     topo: "PRÓXIMO JOGO",
     a: "Barcelona",
@@ -302,14 +315,19 @@ export function criarMuseu({ leve, base }) {
         minute: "2-digit",
         timeZone: "America/Sao_Paulo",
       });
-      led.userData.pinta({
+      faces[1] = {
+        topo: "LA LIGA, PONTOS",
+        tabela: [...t.data].sort((x, y) => x.position - y.position).slice(0, 5),
+      };
+      faces[0] = {
         topo: `PRÓXIMO JOGO, ${quando}`,
         a: j.homeTeam,
         b: j.awayTeam,
         rodape: l
           ? `${l.position}º na La Liga, ${l.points} pontos em ${l.played} jogos`
           : j.competition,
-      });
+      };
+      led.userData.pinta(faces[0]);
     })
     .catch(() =>
       led.userData.pinta({
@@ -369,12 +387,12 @@ export function criarMuseu({ leve, base }) {
       g.strokeRect(14, 14, w - 28, h - 28);
       g.fillStyle = "#fff";
       g.textAlign = "center";
-      g.font = "400 76px 'Instrument Serif'";
+      g.font = "650 62px Archivo";
       const m = j.a.match(/^(.*? \d) x (\d) (.*)$/);
       g.fillText(m[1], w / 2, 330);
-      g.font = "400 50px 'Instrument Serif'";
+      g.font = "650 41px Archivo";
       g.fillText("x", w / 2, 396);
-      g.font = "400 76px 'Instrument Serif'";
+      g.font = "650 62px Archivo";
       g.fillText(`${m[2]} ${m[3]}`, w / 2, 470);
       g.font = "500 36px Archivo";
       g.fillStyle = "#d9cdb8";
@@ -385,7 +403,7 @@ export function criarMuseu({ leve, base }) {
     });
     t.userData.pinta("novo");
     document.fonts
-      ?.load("76px 'Instrument Serif'")
+      ?.load("650 62px Archivo")
       .then(() => t.userData.pinta("novo"));
     const m = new THREE.Mesh(
       new THREE.BoxGeometry(1.5, 2.02, 0.05),
@@ -432,18 +450,59 @@ export function criarMuseu({ leve, base }) {
     setTimeout(() => m.userData.t.userData.pinta("novo"), 700);
     return "Esse veio depois. Tente outro.";
   }
+  // lanterna: a luz acompanha o olhar do visitante
+  const lanterna = new THREE.SpotLight("#fff0d6", 90, 0, 0.3, 1, 2);
+  cena.add(lanterna, lanterna.target);
+  let giro = 0,
+    impulso = 0;
+  const bolha = new THREE.Sphere(OBRA.estadio, 1.75);
   return {
+    girar(d) {
+      giro += d;
+      impulso = d * 20;
+    },
+    alvo(raio) {
+      const h = raio.intersectObjects([tl, ...placas], false)[0]?.object;
+      if (h === tl)
+        return faces.length
+          ? { que: "placar", dica: face ? "Ver próximo jogo" : "Ver tabela" }
+          : null;
+      if (h)
+        return h.userData.ok
+          ? null
+          : { que: "placa", placa: h, dica: "Veio antes" };
+      return raio.ray.intersectsSphere(bolha)
+        ? { que: "estadio", dica: "Arraste para girar" }
+        : null;
+    },
+    virar() {
+      face = 1 - face;
+      led.userData.pinta(faces[face]);
+    },
+    iluminar(raio) {
+      lanterna.position.copy(raio.ray.origin);
+      lanterna.target.position
+        .copy(raio.ray.origin)
+        .addScaledVector(raio.ray.direction, 8);
+    },
     cena,
     placas,
     escolher,
     pronto,
-    anima(t) {
-      estadio.rotation.y = 0.5 + t * 0.09;
+    anima(t, dt) {
+      giro += impulso * dt;
+      impulso *= Math.exp(-dt * 2.5);
+      estadio.rotation.y = 0.5 + t * 0.09 + giro;
       placas.forEach((p, i) => {
         p.position.y = p.userData.x0 + Math.sin(t * 0.8 + i) * 0.025;
       });
     },
   };
+}
+function grade(g, w, h) {
+  g.fillStyle = "#0a0805";
+  for (let x = 0; x < w; x += 5) g.fillRect(x, 0, 1.3, h);
+  for (let y = 0; y < h; y += 5) g.fillRect(0, y, w, 1.3);
 }
 function quadroCampo() {
   return (() => {

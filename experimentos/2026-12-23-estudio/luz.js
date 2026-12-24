@@ -2,6 +2,8 @@
 import * as THREE from "three";
 
 export const peso = { value: new THREE.Vector3(0, 1, 0) };
+// só a luz da sala obedece à luminária; a cidade na janela segue acesa
+export const lampada = { value: 1 };
 export const ALCANCE = 6; // a gravação foi guardada dividida por isto (montar.mjs)
 const CAIXA_MIN = "vec3(-4.0, 0.0, -3.0)",
   CAIXA_MAX = "vec3(4.0, 3.3, 4.6)",
@@ -11,6 +13,7 @@ export function iluminar(m, mapas) {
   m.lightMap = mapas[0];
   m.onBeforeCompile = (s) => {
     s.uniforms.uPeso = peso;
+    s.uniforms.uLampada = lampada;
     s.uniforms.luzB = { value: mapas[1] };
     s.uniforms.luzC = { value: mapas[2] };
     s.vertexShader = s.vertexShader
@@ -22,7 +25,7 @@ export function iluminar(m, mapas) {
     s.fragmentShader = s.fragmentShader
       .replace(
         "#include <common>",
-        "#include <common>\nvarying vec3 vMundo; uniform vec3 uPeso; uniform sampler2D luzB, luzC;",
+        "#include <common>\nvarying vec3 vMundo; uniform vec3 uPeso; uniform float uLampada; uniform sampler2D luzB, luzC;",
       )
       // o reflexo sai da foto de 360 graus, corrigida pela caixa da sala para a janela cair no lugar
       .replace(
@@ -37,7 +40,7 @@ export function iluminar(m, mapas) {
       .replace(
         "#include <lights_fragment_maps>",
         `
-        vec3 luzSala = uPeso.x * texture2D(lightMap, vLightMapUv).rgb + uPeso.y * texture2D(luzB, vLightMapUv).rgb + uPeso.z * texture2D(luzC, vLightMapUv).rgb;
+        vec3 luzSala = uPeso.x * texture2D(lightMap, vLightMapUv).rgb + uPeso.y * mix(vec3(.05, .075, .13), vec3(1.), uLampada) * texture2D(luzB, vLightMapUv).rgb + uPeso.z * texture2D(luzC, vLightMapUv).rgb;
         luzSala *= ${ALCANCE.toFixed(1)};
         irradiance += luzSala * PI;
         #if defined( USE_ENVMAP ) && defined( RE_IndirectSpecular )

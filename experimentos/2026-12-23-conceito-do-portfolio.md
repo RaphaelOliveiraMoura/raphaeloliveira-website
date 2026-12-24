@@ -3,7 +3,7 @@ titulo: "Conceito novo do portfólio"
 pergunta: "Qual conceito de abertura dá ao portfólio o impacto do Camp Nou 3D sem deixar de parecer profissional?"
 status: rodando
 aguarda: raphael
-proximo_passo: "Raphael anda pelo protótipo do estúdio (http://raphaelserver.tail26c7d4.ts.net:5310) com a navegação refeita, e diz se ficou claro andar por ele e qual ideia quer na visita do dev; faltam dele um resultado publicável da nata.house ou do Boticário e o PDF do currículo"
+proximo_passo: "Raphael anda pelo protótipo do estúdio (http://raphaelserver.tail26c7d4.ts.net:5310) já com os objetos interativos e a interface nova, e diz o que ainda falta de imersão e qual ideia quer na visita do dev; faltam dele um resultado publicável da nata.house ou do Boticário e o PDF do currículo"
 aberto_em: 2026-12-23
 atualizado: 2026-12-23
 sessoes: [94954abf-ef3a-4c72-99b2-a3e391810b80]
@@ -76,3 +76,12 @@ chega naquela imagem: isso é o passo seguinte, com um quadro no Blender e um pr
   para no meio. A entrada virou três opções com descrição; o painel único do dev virou quatro passos (Código, Luz,
   Peças, Malha); cada parada tem link próprio. O encaixe nativo de rolagem (scroll-snap) não serviu: um giro curto
   da roda voltava para a mesma parada. Conferido por clique, roda, setas, toque simulado e voltar do navegador.
+- **2026-12-23, retorno do Raphael:** ainda falta imersão e interação com os elementos, e a interface parece de site
+  antigo; quer algo mais bonito e moderno.
+- **2026-12-23, rodada 5:** a sala responde ao toque (`mexer.js`): bola com física e contagem de embaixadinhas, cadeira
+  que gira, luminária que apaga, planta, poeira no ar, flashes na arquibancada, e arrastar para olhar em volta ou
+  girar as maquetes e o Camp Nou. O notebook virou um terminal de verdade (`terminal.js`), que manda na sala. Na
+  entrada, passar por uma opção já mostra a sala daquela visita. A barra virou um fio de latão, igual ao da carreira
+  na parede, com um pino que corre com a câmera. Tipografia: Archivo larga no lugar da serifada.
+  Física simulada 400 vezes sem a bola sair da sala. Com a placa ocupada por outra sessão, a maior parte da
+  conferência foi por software; quadros por segundo em celular de verdade seguem sem medida.

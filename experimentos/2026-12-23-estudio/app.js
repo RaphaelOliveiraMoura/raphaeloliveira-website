@@ -6,7 +6,9 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { HDRLoader } from "three/addons/loaders/HDRLoader.js";
 
 import { criarVista, iluminar, peso } from "./luz.js";
+import { criarMexer } from "./mexer.js";
 import { criarMuseu } from "./museu.js";
+import { criarTerminal } from "./terminal.js";
 
 const $ = (s) => document.querySelector(s),
   $$ = (s) => [...document.querySelectorAll(s)];
@@ -28,6 +30,7 @@ const VISITAS = {
         m: [0.62, 1.4, 0.98],
         v: 50,
         nome: "Início",
+        px: ["cadeira", "luminaria"],
         html: `<h1>O que te trouxe aqui?</h1><p class="sub">Raphael de Oliveira Moura, engenheiro de software em Belo Horizonte.</p><div class="escolhas">
         <button data-ir="recrutador" data-dono="pasta"><b>Quero contratar</b><span>Resultados, carreira e contato</span></button>
         <button data-ir="dev" data-dono="notebook"><b>Sou dev</b><span>Como esta sala foi feita</span></button>
@@ -43,6 +46,7 @@ const VISITAS = {
         m: [0.35, 1.6, 1.15],
         v: 52,
         nome: "Quem sou",
+        px: ["bola", "cadeira", "planta"],
         html: `<h1>Da primeira conversa ao sistema no ar.</h1><p class="sub">Raphael de Oliveira Moura, engenheiro de software. Programando profissionalmente desde 2019.</p><div class="bts"><a class="bt" href="${EM}">Conversar comigo</a></div>`,
       },
       {
@@ -69,6 +73,7 @@ const VISITAS = {
         m: [0.12, 1.32, 0.76],
         v: 48,
         nome: "Contato",
+        px: ["notebook", "pasta"],
         html: `<h2>Vamos conversar?</h2><p class="sub">Respondo por e-mail ou pelo LinkedIn. <span class="falta">Falta o PDF do currículo</span></p><div class="bts"><a class="bt" href="${EM}">Enviar e-mail</a><a class="bt l" href="${LI}" target="_blank" rel="noopener">LinkedIn</a></div>`,
       },
     ],
@@ -85,18 +90,29 @@ const VISITAS = {
         html: `<h2>Cada objeto é código</h2><p class="sub">Escolha qualquer coisa na sala e veja o trecho que a criou.</p>`,
       },
       {
+        nome: "Terminal",
+        p: [0.57, 1.0, 0.95],
+        m: [0.57, 1.43, 0.88],
+        v: 46,
+        r: [0, 0, 0.17],
+        cls: "term",
+        html: `<h2 class="so">Terminal</h2><form id="cmd"><input id="linha" placeholder="Digite um comando" aria-label="Comando do terminal" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go"></form><div class="chips"><button data-cmd="ajuda">ajuda</button><button data-cmd="projetos">projetos</button><button data-cmd="luz jogo">luz jogo</button><button data-cmd="bola">bola</button><button data-cmd="contratar">contratar</button></div>`,
+      },
+      {
         nome: "Luz",
+        px: ["luminaria"],
         p: [-1.6, -3.1, 1.6],
         m: [0.3, 1.4, 1.2],
         v: 52,
-        html: `<h2>Três luzes gravadas</h2><p class="sub">Calculei a luz antes, no Blender. Aqui o navegador só mistura as três.</p><div class="bts" id="luzes"><button class="bt l" data-luz="0">Dia</button><button class="bt l" data-luz="1">Noite</button><button class="bt l" data-luz="2">Jogo</button></div>`,
+        html: `<h2>Três luzes gravadas</h2><p class="sub">Calculei a luz antes, no Blender. Aqui o navegador só mistura as três. A luminária também funciona.</p><div class="hora"><input type="range" id="hora" min="0" max="2" step="0.01" value="1" aria-label="Hora do dia"><div><button data-luz="0">Dia</button><button data-luz="1">Noite</button><button data-luz="2">Jogo</button></div></div>`,
       },
       {
         nome: "Peças",
+        px: ["bola", "cadeira"],
         p: [-1.5, -2.2, 1.6],
         m: [0.6, 1.4, 1.2],
         v: 52,
-        html: `<h2>Peça por peça</h2><p class="sub">Arraste para separar a sala e juntar de novo.</p><input type="range" id="exp" min="0" max="1" step="0.01" value="1" aria-label="Separar as peças"><div class="bts"><button class="bt l" id="chuta">Chutar a bola</button></div>`,
+        html: `<h2>Peça por peça</h2><p class="sub">Arraste para separar a sala e juntar de novo.</p><input type="range" id="exp" min="0" max="1" step="0.01" value="1" aria-label="Separar as peças">`,
       },
       {
         nome: "Malha",
@@ -115,6 +131,7 @@ const VISITAS = {
         m: [0.3, 3, 1.35],
         v: 50,
         nome: "Estádio",
+        px: ["bola", "cadeira"],
         html: `<h1>Hoje tem museu.</h1><p class="sub">Atravesse a janela. As obras são os meus projetos de futebol.</p>`,
       },
       {
@@ -123,7 +140,7 @@ const VISITAS = {
         m: [2.5, 7, 1.35],
         v: 50,
         nome: "Camp Nou",
-        html: `<h2>Camp Nou 3D</h2><p class="sub">O modelo que eu construí, em obra como o de verdade.</p><div class="bts"><a class="bt" href="https://campnou.devblaugrana.com" target="_blank" rel="noopener">Entrar no estádio</a></div>`,
+        html: `<h2>Camp Nou 3D</h2><p class="sub">O modelo que eu construí, em obra como o de verdade. Arraste para girar.</p><div class="bts"><a class="bt" href="https://campnou.devblaugrana.com" target="_blank" rel="noopener">Entrar no estádio</a></div>`,
       },
       {
         museu: 1,
@@ -132,7 +149,7 @@ const VISITAS = {
         v: 50,
         r: [0, 0, 3.4],
         nome: "Placar",
-        html: `<h2>Barça API</h2><p class="sub">O placar lê a minha API pública agora mesmo.</p><div class="bts"><a class="bt" href="https://api.fc-barcelona.app" target="_blank" rel="noopener">Ver a API</a></div>`,
+        html: `<h2>Barça API</h2><p class="sub">O placar lê a minha API pública agora mesmo. Clique nele para ver a tabela.</p><div class="bts"><a class="bt" href="https://api.fc-barcelona.app" target="_blank" rel="noopener">Ver a API</a></div>`,
         cls: "dir",
       },
       {
@@ -156,27 +173,32 @@ const VISITAS = {
   },
 };
 const CASOS = {
-  estadio: [
-    "Camp Nou 3D",
-    "O estádio rodava a 5 quadros por segundo num celular de entrada.",
-    "Medi o tempo por partes, aliviei a geometria e deixei a página escolher a qualidade em cada aparelho.",
-    "De 28 a 53 quadros por segundo no mesmo celular.",
-    "https://campnou.devblaugrana.com",
-  ],
-  terminal: [
-    "Terminal Ibirité",
-    "Reunir os horários de ônibus do terminal da minha cidade num lugar só.",
-    "Um site em Next.js que eu mantenho sozinho, da grade de horários à operação.",
-    "No ar, com público e receita própria.",
-    "https://www.terminal-ibirite.com",
-  ],
-  peoes: [
-    "nata.house",
-    "Projetos de clientes diferentes, do primeiro contato à entrega.",
-    "Fui de dev a líder técnico, cuidando da arquitetura e do time.",
-    '<span class="falta">Falta o seu número aqui</span>',
-    null,
-  ],
+  estadio: {
+    nome: "Camp Nou 3D",
+    numero: "28 a 53",
+    legenda: "quadros por segundo num celular de entrada. Antes, eram 5.",
+    problema: "O estádio inteiro no navegador travava em celular simples.",
+    decisao:
+      "Medi o tempo por partes, aliviei a geometria e deixei a página escolher a qualidade em cada aparelho.",
+    link: "https://campnou.devblaugrana.com",
+  },
+  terminal: {
+    nome: "Terminal Ibirité",
+    numero: "No ar",
+    legenda: "com público e receita própria.",
+    problema:
+      "Reunir os horários de ônibus do terminal da minha cidade num lugar só.",
+    decisao:
+      "Um site em Next.js que eu mantenho sozinho, da grade de horários à operação.",
+    link: "https://www.terminal-ibirite.com",
+  },
+  peoes: {
+    nome: "nata.house",
+    numero: "De dev a líder",
+    legenda: '<span class="falta">Falta um número seu aqui</span>',
+    problema: "Projetos de clientes diferentes, do primeiro contato à entrega.",
+    decisao: "Assumi a liderança técnica, cuidando da arquitetura e do time.",
+  },
 };
 const ANCORAS = {
   escolha: [
@@ -245,31 +267,27 @@ ORDEM.forEach((e) =>
 );
 
 const telaC = document.createElement("canvas");
-telaC.width = 768;
-telaC.height = 508;
+telaC.width = 1152;
+telaC.height = 762;
 const telaT = new THREE.CanvasTexture(telaC);
 telaT.colorSpace = THREE.SRGBColorSpace;
 telaT.anisotropy = 8;
-function pintarTela(linhas, cor = "#9be7b0") {
-  const g = telaC.getContext("2d");
-  g.fillStyle = "#0d1117";
-  g.fillRect(0, 0, 768, 508);
-  g.font = "500 27px 'Geist Mono', monospace";
-  linhas.forEach((l, i) => {
-    g.fillStyle = i ? "#d7dde5" : cor;
-    g.fillText(l, 34, 62 + i * 42);
-  });
-  telaT.needsUpdate = true;
-}
-pintarTela([
-  "$ whoami",
-  "raphael",
-  "",
-  "$ ls visitas",
-  "recrutador  dev  futebol",
-  "",
-  "$ _",
-]);
+const term = criarTerminal({
+  canvas: telaC,
+  textura: telaT,
+  mandar(que, v) {
+    if (que === "luz") luzDe(v);
+    else if (que === "bola") mexer.chutar(camera);
+    else if (que === "cadeira") mexer.girar();
+    else if (que === "lampada") return mexer.acender();
+    else if (que === "contratar") ir("recrutador/contato");
+    else if (que === "abrir") window.open(v, "_blank", "noopener");
+  },
+});
+let mexer = null;
+// giram em torno do próprio centro, e não da origem do Blender
+const PIVO = ["bola", "cadeira", "planta", "estadio", "terminal", "peoes"],
+  centro = {};
 
 new GLTFLoader(ger)
   .setDRACOLoader(new DRACOLoader(ger).setDecoderPath(base + "draco/"))
@@ -316,7 +334,32 @@ new GLTFLoader(ger)
       });
       o.userData.tri = Math.round(tri);
       o.userData.mats = mats.size;
+      const cx = new THREE.Box3().setFromObject(o),
+        c = cx.getCenter(new THREE.Vector3());
+      centro[o.name] = c.clone();
+      if (PIVO.includes(o.name)) {
+        const g = new THREE.Group();
+        g.position.copy(c);
+        if (o.name !== "bola") g.position.y = cx.min.y;
+        sala.add(g);
+        g.updateMatrixWorld();
+        g.attach(o);
+        g.userData = o.userData;
+        obj[o.name] = g;
+        inicial[o.name] = g.position.clone();
+      }
     }
+    // a parada do terminal olha a tela de frente, onde quer que o Blender a tenha posto
+    const nt = new THREE.Vector3(),
+      na = obj.tela.geometry.attributes.normal;
+    nt.fromBufferAttribute(na, 0).transformDirection(obj.tela.matrixWorld);
+    const ct = centro.tela.clone(),
+      pt = ct.clone().addScaledVector(nt, 0.42),
+      par = VISITAS.dev.paradas[1];
+    ct.y -= 0.025;
+    par.m = [ct.x, -ct.z, ct.y];
+    par.p = [pt.x, -pt.z, pt.y];
+    mexer = criarMexer({ sala, obj, inicial, leve });
   });
 
 // ---------- visitas ----------
@@ -327,9 +370,10 @@ let visita = "",
   prog = 0,
   noMuseu = false,
   moveu = false,
-  pulo = null;
+  tVisita = 0;
 const inspec = { explode: 0 };
-const cam = { p: V(-0.75, -2.6, 1.7), m: V(0.62, 1.4, 0.98), v: 50 },
+const olhar3 = { x: 0, y: 0, sx: 0, sy: 0 };
+const cam = { p: V(0.1, 0.75, 1.25), m: V(0.3, 4, 1.45), v: 40 },
   ptr = new THREE.Vector2(),
   ptrS = new THREE.Vector2();
 const secoes = () => $$("#rolo section");
@@ -357,15 +401,24 @@ function barra() {
   $("#passos").innerHTML = ps
     .map(
       (x, i) =>
-        `<li><button data-parada="${i}" ${i === idx ? 'aria-current="step"' : ""}>${x.nome}</button></li>`,
+        `<li style="--p:${ps.length > 1 ? i / (ps.length - 1) : 0}"><button data-parada="${i}" ${i === idx ? 'aria-current="step"' : ""}><i></i><span>${x.nome}</span></button></li>`,
     )
     .join("");
-  $("#onde").textContent = `${idx + 1} de ${ps.length}: ${ps[idx].nome}`;
-  $("#volta").textContent = idx ? "Voltar" : "Início";
-  $("#segue").innerHTML = fim
-    ? "Outra visita"
-    : `Próximo<span>: ${ps[idx + 1].nome}</span>`;
+  $("#onde").textContent = ps[idx].nome;
+  $("#volta").setAttribute("aria-label", idx ? "Voltar" : "Início");
+  $("#segue").setAttribute(
+    "aria-label",
+    fim ? "Outra visita" : `Próximo: ${ps[idx + 1].nome}`,
+  );
+  $("#segue span").textContent = fim ? "Outra visita" : ps[idx + 1].nome;
 }
+function marcarVisita() {
+  const at = $("nav [aria-current]");
+  if (at)
+    $("nav").style.cssText = `--x:${at.offsetLeft}px;--w:${at.offsetWidth}px`;
+}
+document.fonts?.ready.then(marcarVisita);
+addEventListener("resize", marcarVisita);
 function chegar(i) {
   if (i === idx) return;
   salto = Math.max(1, Math.abs(i - prog)); // salto longo leva o mesmo tempo que um passo
@@ -379,6 +432,7 @@ function chegar(i) {
 }
 function luzDe(e) {
   alvoP.set(+(e === 0), +(e === 1), +(e === 2));
+  if ($("#hora")) $("#hora").value = e;
   $$("[data-luz]").forEach((b) =>
     b.setAttribute("aria-pressed", String(+b.dataset.luz === e)),
   );
@@ -387,9 +441,20 @@ function luzDe(e) {
 function aoChegar() {
   fecharCaso();
   barra();
+  marcarVisita();
+  montarPontos();
+  olhar3.x = olhar3.y = 0;
+  mexer?.guardar();
+  mexer?.acender(true);
   const nome = VISITAS[visita].paradas[idx].nome;
   luzDe(ORDEM.indexOf(VISITAS[visita].luz));
   inspec.explode = nome === "Peças" ? 1 : 0;
+  document.body.dataset.parada = slug(nome);
+  term.ativar(nome === "Terminal");
+  if (nome === "Terminal" && matchMedia("(pointer:fine)").matches)
+    setTimeout(() => $("#linha")?.focus({ preventScroll: true }), 900);
+  else if (document.activeElement?.id === "linha")
+    document.activeElement.blur();
   if ($("#exp")) $("#exp").value = 1;
   malha(nome === "Malha");
   if ($("#mal")) $("#mal").textContent = "Ver a sala pronta";
@@ -405,6 +470,14 @@ function aoChegar() {
   }
 }
 
+// o título sobe palavra por palavra
+const quebrar = (h) =>
+  h.replace(/<(h[12])>(.*?)<\/\1>/, (_, t, x) => {
+    const p = x
+      .split(" ")
+      .map((w, i) => `<span class="pal"><i style="--n:${i}">${w}</i></span>`);
+    return `<${t}>${p.join(" ")}</${t}>`;
+  });
 function ir(rota, empurra = true) {
   const [pedida, onde] = rota.split("/"),
     nome = VISITAS[pedida] ? pedida : "entrada";
@@ -415,19 +488,34 @@ function ir(rota, empurra = true) {
     );
   if (nome === visita) return chegar(i);
   visita = nome;
+  tVisita = T;
   document.body.dataset.visita = nome;
   $("#rolo").innerHTML = cfg.paradas
-    .map((s) => `<section class="${s.cls ?? ""}">${s.html}</section>`)
+    .map((s) => `<section class="${s.cls ?? ""}">${quebrar(s.html)}</section>`)
     .join("");
   idx = prog = i;
   $$("nav button").forEach((b) =>
     b.toggleAttribute("aria-current", b.dataset.ir === nome),
   );
   if (nome === "dev") {
-    pintarTela(
-      ["$ git log --sala", "bola", "luz", "peças", "malha", "", "$ _"],
-      "#9cc7ff",
-    );
+    $("#hora").oninput = (e) => {
+      const h = +e.target.value;
+      alvoP.set(Math.max(0, 1 - h), 1 - Math.abs(h - 1), Math.max(0, h - 1));
+    };
+    const linha = $("#linha");
+    linha.oninput = () => term.digitar(linha.value);
+    linha.onkeydown = (e) => {
+      const d = { ArrowUp: -1, ArrowDown: 1 }[e.key];
+      if (!d) return;
+      e.preventDefault();
+      linha.value = term.historico(d);
+      term.digitar(linha.value);
+    };
+    $("#cmd").onsubmit = (e) => {
+      e.preventDefault();
+      term.rodar(linha.value);
+      linha.value = "";
+    };
     $("#exp").oninput = (e) => {
       inspec.explode = +e.target.value;
     };
@@ -435,9 +523,6 @@ function ir(rota, empurra = true) {
       const liga = !sala.overrideMaterial;
       malha(liga);
       e.target.textContent = liga ? "Ver a sala pronta" : "Ver os triângulos";
-    };
-    $("#chuta").onclick = () => {
-      pulo = { t: 0 };
     };
   }
   if (nome === "futebol" && !museu) museu = criarMuseu({ leve, base });
@@ -470,14 +555,14 @@ addEventListener(
   { passive: true },
 );
 addEventListener("touchstart", (e) => {
-  toque = e.target.closest("aside,input,footer") ? null : e.touches[0];
+  toque = e.target.closest("aside,input,footer,.chips") ? null : e.touches[0];
 });
 addEventListener("touchend", (e) => {
   if (!toque) return;
   const f = e.changedTouches[0],
     x = toque.clientX - f.clientX,
     y = toque.clientY - f.clientY,
-    d = Math.abs(x) > Math.abs(y) ? x : y;
+    d = Math.abs(x) > Math.abs(y) ? 0 : y;
   toque = null;
   if (Math.abs(d) < 45) return;
   if (d < 0 ? idx > 0 : idx < VISITAS[visita].paradas.length - 1)
@@ -494,6 +579,8 @@ document.addEventListener("click", (e) => {
   else if (d.parada) chegar(+d.parada);
   else if (d.luz) luzDe(+d.luz);
   else if (d.caso) abrirCaso(d.caso);
+  else if (d.cmd) term.rodar(d.cmd);
+  else if (d.mexe) agir(d.mexe);
   else if (b.id === "volta") passo(-1);
   else if (b.id === "segue") passo(1);
   else if (b.matches(".x")) fecharCaso();
@@ -515,13 +602,14 @@ addEventListener("keydown", (e) => {
 });
 
 let zoom = null;
+const SETA = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>`;
 function abrirCaso(k) {
-  const [t, a, b, c, l] = CASOS[k];
-  const ks = Object.keys(CASOS),
+  const c = CASOS[k],
+    ks = Object.keys(CASOS),
     prox = ks[(ks.indexOf(k) + 1) % ks.length];
   zoom = k;
   $("#caso").innerHTML =
-    `<button class="x" aria-label="Fechar">×</button><h3>${t}</h3><dl><dt>Problema</dt><dd>${a}</dd><dt>Decisão</dt><dd>${b}</dd><dt>Resultado</dt><dd>${c}</dd></dl><div class="bts">${l ? `<a class="bt" href="${l}" target="_blank" rel="noopener">Ver no ar</a>` : ""}<button class="bt l" data-caso="${prox}">Ver ${CASOS[prox][0]}</button></div>`;
+    `<button class="x" aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h3>${c.nome}</h3><p class="num">${c.numero}</p><p class="leg">${c.legenda}</p><dl><dt>Problema</dt><dd>${c.problema}</dd><dt>Decisão</dt><dd>${c.decisao}</dd></dl><div class="bts">${c.link ? `<a class="bt" href="${c.link}" target="_blank" rel="noopener">Ver no ar</a>` : ""}<button class="bt l" data-caso="${prox}">${CASOS[prox].nome} ${SETA}</button></div>`;
   $("#caso").hidden = false;
 }
 function fecharCaso() {
@@ -552,6 +640,41 @@ ANCORAS.marcos.forEach(([p, a, t]) =>
   nova("marcos", p, `<b>${a}</b>${t}`, "marco"),
 );
 let apontado = null;
+
+// ---------- o que dá para mexer ----------
+const MEXE = {
+  bola: ["Chutar", () => mexer.chutar(camera)],
+  cadeira: ["Girar", () => mexer.girar()],
+  planta: ["Balançar", () => mexer.ventar()],
+  luminaria: [
+    () => (mexer.acesa() ? "Apagar" : "Acender"),
+    () => mexer.acender(),
+    () => alvoP.y > 0.5,
+  ],
+  notebook: ["Abrir o terminal", () => ir("dev/terminal")],
+  pasta: ["Escrever para mim", () => (location.href = EM)],
+};
+const pode = (n) => MEXE[n] && (MEXE[n][2]?.() ?? true);
+const rotulo = (n) =>
+  typeof MEXE[n][0] === "function" ? MEXE[n][0]() : MEXE[n][0];
+function agir(n) {
+  if (pode(n)) MEXE[n][1]();
+  $$("[data-mexe]").forEach((b) => {
+    b.querySelector("span").textContent = rotulo(b.dataset.mexe);
+  });
+}
+let pontosVivos = [];
+function montarPontos() {
+  if (!mexer) return;
+  const px = VISITAS[visita].paradas[idx].px ?? [];
+  $("#pontos").innerHTML = px
+    .map(
+      (n) =>
+        `<button class="ponto" data-mexe="${n}"><i></i><span>${rotulo(n)}</span></button>`,
+    )
+    .join("");
+  pontosVivos = $$("#pontos .ponto");
+}
 ancs.forEach((a) => {
   if (a.dono) {
     a.d.addEventListener("pointerenter", () => {
@@ -585,6 +708,9 @@ function malha(liga) {
   sala.background = liga ? azul : null;
   const v = sala.getObjectByName("vista");
   if (v) v.visible = !liga;
+  sala.children.forEach((x) => {
+    if (x.isPoints) x.visible = !liga;
+  });
 }
 function mostrar(n) {
   const o = obj[n];
@@ -648,36 +774,114 @@ function inspecionar() {
 }
 let dentroCanvas = false,
   olhar = false;
-// o que dá para clicar na cena mostra a mãozinha e, na entrada, acende a opção correspondente
-function tocavel() {
-  if (!olhar) return;
-  olhar = false;
-  let ok = false;
-  if (dentroCanvas && visita !== "dev") {
+function donoSob() {
+  raio.setFromCamera(ptr, camera);
+  const n = raio.intersectObjects(Object.values(obj), true)[0]?.object.userData
+    .dono;
+  return n === "tela" ? "notebook" : n;
+}
+const pertoDaBola = () => {
+  if (!mexer?.bola.solta) return false;
+  const [x, y] = projetar(obj.bola.position);
+  return (
+    Math.hypot(
+      ((ptr.x + 1) / 2) * innerWidth - x,
+      ((1 - ptr.y) / 2) * innerHeight - y,
+    ) < 80
+  );
+};
+// o que existe debaixo do ponteiro, com o nome da ação e o que ela faz
+function alvoAtual() {
+  if (!mexer || !dentroCanvas || zoom) return null;
+  const ps = VISITAS[visita].paradas[idx];
+  if (noMuseu) {
     raio.setFromCamera(ptr, camera);
-    if (noMuseu) ok = raio.intersectObjects(museu.placas, false).length > 0;
-    else if (
-      visita === "entrada" ||
-      VISITAS[visita].paradas[idx].anc === "provas"
-    ) {
-      let n = raio.intersectObjects(Object.values(obj), true)[0]?.object
-        .userData.dono;
-      if (n === "tela") n = "notebook";
-      ok =
-        visita === "entrada"
-          ? ANCORAS.escolha.some((x) => x[0] === n)
-          : !!CASOS[n];
-      if (visita === "entrada") apontado = ok ? n : null;
-    }
+    const a = museu.alvo(raio);
+    if (!a) return null;
+    return {
+      dica: a.dica,
+      faz() {
+        if (a.que === "placar") museu.virar();
+        if (a.que !== "placa" || ps.nome !== "Desafio") return;
+        const m = museu.escolher(a.placa);
+        if (m) $("#quiz").textContent = m;
+      },
+    };
   }
-  document.body.style.cursor = ok ? "pointer" : "";
+  if (["Código", "Malha", "Terminal"].includes(ps.nome)) return null;
+  if (pertoDaBola())
+    return { dica: "Mais um toque", faz: () => mexer.chutar(camera) };
+  const n = donoSob(),
+    e = visita === "entrada" && ANCORAS.escolha.find((x) => x[0] === n);
+  if (e)
+    return {
+      n,
+      dica: $(`[data-dono=${n}] b`).textContent,
+      faz: () => ir(e[1]),
+    };
+  if (ps.anc === "provas" && CASOS[n])
+    return { n, dica: "Ver de perto", faz: () => abrirCaso(n) };
+  return pode(n) ? { n, dica: rotulo(n), faz: () => agir(n) } : null;
+}
+function tocavel() {
+  if (!olhar && !mexer.bola.solta) return;
+  olhar = false;
+  const a = arrasto?.andou ? null : alvoAtual();
+  if (visita === "entrada" && dentroCanvas)
+    apontado = ANCORAS.escolha.some((x) => x[0] === a?.n) ? a.n : null;
+  else if (dentroCanvas) apontado = a?.n ?? null;
+  document.body.style.cursor = arrasto?.andou ? "grabbing" : a ? "pointer" : "";
+  const d = $("#dica");
+  d.classList.toggle("on", !!a && fino);
+  if (a) d.textContent = a.dica;
+  d.style.transform = `translate(${((ptr.x + 1) / 2) * innerWidth + 18}px,${((1 - ptr.y) / 2) * innerHeight + 20}px)`;
   $$("[data-dono]").forEach((b) =>
     b.classList.toggle("aceso", b.dataset.dono === apontado),
   );
 }
+const fino = matchMedia("(hover:hover)").matches;
+
+// arrastar olha em volta; de perto, gira a maquete ou o estádio
+let arrasto = null;
+addEventListener("pointerdown", (e) => {
+  if (e.target.closest?.("button,a,input,aside,header,footer")) return;
+  arrasto = {
+    x: e.clientX,
+    y: e.clientY,
+    px: e.clientX,
+    py: e.clientY,
+    andou: false,
+  };
+});
+addEventListener("pointermove", (e) => {
+  if (!arrasto) return;
+  const dx = e.clientX - arrasto.px,
+    dy = e.clientY - arrasto.py;
+  if (Math.hypot(e.clientX - arrasto.x, e.clientY - arrasto.y) > 7)
+    arrasto.andou = true;
+  if (!arrasto.andou) return;
+  arrasto.px = e.clientX;
+  arrasto.py = e.clientY;
+  if (zoom) obj[zoom].rotation.y += dx * 0.01;
+  else if (noMuseu && VISITAS[visita].paradas[idx].nome === "Camp Nou")
+    museu.girar(dx * 0.006);
+  else {
+    const k = 1.7 / innerWidth;
+    olhar3.x = Math.max(-0.75, Math.min(0.75, olhar3.x + dx * k));
+    if (e.pointerType === "mouse")
+      olhar3.y = Math.max(-0.3, Math.min(0.3, olhar3.y + dy * k));
+  }
+});
+let acabouArrasto = 0;
+for (const ev of ["pointerup", "pointercancel"])
+  addEventListener(ev, () => {
+    if (arrasto?.andou) acabouArrasto = performance.now();
+    arrasto = null;
+    olhar = true;
+  });
 addEventListener("pointermove", (e) => {
   ptr.set((e.clientX / innerWidth) * 2 - 1, 1 - (e.clientY / innerHeight) * 2);
-  dentroCanvas = !e.target.closest?.("aside,header,footer,button,a");
+  dentroCanvas = !e.target.closest?.("aside,header,footer,button,a,input");
   moveu = true;
   olhar = true;
   const c = e.target.closest?.("[data-dono]");
@@ -685,32 +889,18 @@ addEventListener("pointermove", (e) => {
 });
 document.addEventListener("click", (e) => {
   if (e.target.closest("button,a,aside,header,footer,input")) return;
+  if (performance.now() - acabouArrasto < 60) return;
   if (zoom) return fecharCaso();
   ptr.set((e.clientX / innerWidth) * 2 - 1, 1 - (e.clientY / innerHeight) * 2);
   raio.setFromCamera(ptr, camera);
+  dentroCanvas = true;
   if (visita === "dev" && !idx) {
-    dentroCanvas = moveu = true;
+    moveu = true;
     const era = preso;
     preso = null;
     inspecionar();
     preso = sob && sob !== era ? sob : null;
-  }
-  if (noMuseu && museu) {
-    const h = raio.intersectObjects(museu.placas, false)[0];
-    if (h) {
-      const m = museu.escolher(h.object);
-      if (m) $("#quiz").textContent = m;
-    }
-  }
-  if (visita === "entrada" || (visita === "recrutador" && idx === 1)) {
-    const h = raio.intersectObjects(Object.values(obj), true)[0],
-      n = h?.object.userData.dono;
-    const a = ANCORAS.escolha.find(
-      (x) => x[0] === (n === "tela" ? "notebook" : n),
-    );
-    if (visita === "entrada" && a) ir(a[1]);
-    else if (visita === "recrutador" && CASOS[n]) abrirCaso(n);
-  }
+  } else alvoAtual()?.faz();
 });
 
 // ---------- laço ----------
@@ -721,6 +911,8 @@ function tamanho() {
 }
 addEventListener("resize", tamanho);
 tamanho();
+const CIMA = new THREE.Vector3(0, 1, 0),
+  giroY = new THREE.Quaternion();
 const sv = (x) => x * x * (3 - 2 * x),
   A = new THREE.Vector3(),
   B = new THREE.Vector3(),
@@ -734,6 +926,7 @@ function quadro(agora) {
   const dt = Math.min(0.05, (agora - antes) / 1000);
   antes = agora;
   T += dt;
+  window.TEMPO = T; // os testes esperam pelo relógio da cena
   const ps = VISITAS[visita].paradas,
     n = ps.length;
   const falta = idx - prog,
@@ -786,9 +979,27 @@ function quadro(agora) {
     v = 40;
   }
   if (visita === "entrada" && leve) C1.y -= 0.42;
+  if (visita === "entrada") {
+    // passar por uma opção já mostra a sala daquela visita
+    const e = ANCORAS.escolha.find((x) => x[0] === apontado);
+    luzDe(ORDEM.indexOf(e ? VISITAS[e[1]].luz : "noite"));
+    if (e) {
+      C1.lerp(centro[e[0]], 0.3);
+      A.lerp(centro[e[0]], 0.14);
+      v -= 3;
+    }
+  }
+  v += Math.sin(Math.PI * k) * (passagem ? 0 : 5); // abre a lente no meio do caminho
   v += emPe() * (a.museu || dm ? 14 : 24);
   ptrS.lerp(ptr, 1 - Math.exp(-dt * 3));
-  const sol = passagem ? 14 : 5,
+  const chegando = T - tVisita;
+  const sol = passagem
+      ? 14
+      : tVisita === 0 && chegando < 4
+        ? 1.3
+        : chegando < 2.2 || visita === "entrada"
+          ? 2.4
+          : 5,
     e = calmo ? 1 : 1 - Math.exp(-dt * sol);
   if (dm !== noMuseu) {
     cam.p.copy(A);
@@ -803,6 +1014,11 @@ function quadro(agora) {
   camera.position.y += ptrS.y * 0.05;
   camera.fov = cam.v;
   camera.lookAt(cam.m);
+  const eo = 1 - Math.exp(-dt * 8);
+  olhar3.sx += (olhar3.x - olhar3.sx) * eo;
+  olhar3.sy += (olhar3.y - olhar3.sy) * eo;
+  camera.rotateX(olhar3.sy);
+  camera.quaternion.premultiply(giroY.setFromAxisAngle(CIMA, olhar3.sx));
   camera.updateProjectionMatrix();
   camera.updateMatrixWorld();
   $("#preto").style.opacity = Math.max(0, escuro);
@@ -823,7 +1039,7 @@ function quadro(agora) {
       z = inicial[nome];
     let y = 0;
     if (apontado === nome || (apontado === "notebook" && nome === "tela"))
-      y = visita === "entrada" ? 0.09 : 0.03;
+      y = nome === "pasta" ? 0.012 : 0.03;
     const ex = inspec.explode;
     let dx = 0,
       dz = 0;
@@ -840,32 +1056,10 @@ function quadro(agora) {
         y += nome === "tapete" ? ex * 0.12 : ex * (0.2 + c.y * 0.6);
       }
     }
-    if (nome === "bola" && pulo) {
-      pulo.t += dt;
-      const s = pulo.t;
-      if (s > 3.4) pulo = null;
-      else {
-        let h = 0,
-          t0 = s,
-          v0 = 4.2;
-        for (let c = 0; c < 6; c++) {
-          const d = (2 * v0) / 9.8;
-          if (t0 < d) {
-            h = v0 * t0 - 4.9 * t0 * t0;
-            break;
-          }
-          t0 -= d;
-          v0 *= 0.68;
-        }
-        y += h;
-      }
-    }
+    if (nome === "bola" && mexer.bola.solta) continue;
     o.position.x += (z.x + dx - o.position.x) * (1 - Math.exp(-dt * 9));
     o.position.z += (z.z + dz - o.position.z) * (1 - Math.exp(-dt * 9));
-    o.position.y =
-      nome === "bola" && pulo
-        ? z.y + y
-        : o.position.y + (z.y + y - o.position.y) * (1 - Math.exp(-dt * 9));
+    o.position.y += (z.y + y - o.position.y) * (1 - Math.exp(-dt * 9));
   }
 
   if (obj.cadeira)
@@ -876,7 +1070,8 @@ function quadro(agora) {
       prog < 2.6
     ); // de pé, ela tapa a parede
   const parada = Math.round(prog),
-    assenta = parada === idx && Math.abs(prog - parada) < 0.25;
+    assenta =
+      parada === idx && Math.abs(prog - parada) < 0.25 && chegando > 0.45;
   secoes().forEach((s, x) =>
     s.classList.toggle("on", x === parada && assenta && !zoom && carregou),
   );
@@ -892,10 +1087,37 @@ function quadro(agora) {
         : `translate(${px}px,${py}px) translate(-50%,calc(-100% - ${leve && grupoAlto(x) ? 82 : 30}px))`;
     x.d.classList.toggle("alto", leve && grupoAlto(x));
   });
+  pontosVivos.forEach((b) => {
+    const n = b.dataset.mexe,
+      lig =
+        assenta &&
+        !zoom &&
+        !noMuseu &&
+        pode(n) &&
+        !(n === "bola" && mexer.bola.solta);
+    b.classList.toggle("on", lig);
+    if (!lig) return;
+    C2.copy(centro[n]).add(obj[n].position).sub(inicial[n]);
+    const [px, py] = projetar(C2);
+    b.style.transform = `translate(${px}px,${py}px)`;
+  });
+  const tq = $("#toques"),
+    nt = mexer.bola.toques;
+  tq.classList.toggle("on", nt > 1);
+  if (nt > 1) {
+    const [px, py] = projetar(obj.bola.position);
+    tq.textContent = nt;
+    tq.style.transform = `translate(${px}px,${py - 60}px)`;
+  }
+  $("#barra").style.setProperty("--g", n > 1 ? prog / (n - 1) : 0);
+  mexer.anima(dt);
+  term.anima(dt);
   inspecionar();
   tocavel();
   if (noMuseu && museu) {
-    museu.anima(T);
+    raio.setFromCamera(ptrS, camera);
+    museu.iluminar(raio);
+    museu.anima(T, dt);
     r.toneMappingExposure = 1.25;
     r.render(museu.cena, camera);
   } else {
@@ -910,6 +1132,7 @@ mPeso.copy(alvoP);
 ger.onLoad = () => {
   if (carregou) return;
   carregou = true;
+  if (visita !== "entrada") cam.p.copy(V(...VISITAS[visita].paradas[idx].p));
   aoChegar(); // os objetos só existem agora
   r.compile(sala, camera);
   $("#carga").classList.add("foi");
