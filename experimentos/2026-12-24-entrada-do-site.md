@@ -3,7 +3,7 @@ titulo: "Entrada do site"
 pergunta: "O site precisa de uma tela de escolha na abertura, ou deve começar direto no trabalho?"
 status: rodando
 aguarda: raphael
-proximo_passo: "O Raphael olha as seis entradas em http://raphaelserver.tail26c7d4.ts.net:5310/?entrada=1 (até 6) e escolhe uma ou uma mistura."
+proximo_passo: "O Raphael compara os seis conjuntos de botões em http://raphaelserver.tail26c7d4.ts.net:5310/?ui=2 (1 a 6) e escolhe um ou uma mistura."
 aberto_em: 2026-12-24
 atualizado: 2026-12-24
 sessoes: [94954abf-ef3a-4c72-99b2-a3e391810b80]
@@ -33,3 +33,7 @@ esconde o menu do topo.
 
 - **2026-12-24:** as seis estão na branch local `entradas` (cópia de trabalho em `~/.cache/raphaeloliveira-entradas`), servidas na
   porta 5310 até a escolha. Conferidas por foto a 1280 e 390 px e com cliques, em desenho por software. Recomendada: a 3.
+- **2026-12-24, escolha do Raphael:** Direto no trabalho (2). Pediu variações de botões e melhorias na interface.
+- **2026-12-24, rodada 2:** seis conjuntos na mesma prévia, com `?ui=1` a `6`: hoje, enxuto, vidro, latão, lista e cartões. Nos cinco
+  novos, Projetos vem primeiro, o texto da abertura ganhou contraste e, no celular, os botões cabem em uma linha e os da Carreira
+  não cobrem mais os nomes das empresas (defeito que está no site publicado). Recomendado: o 2, enxuto.
