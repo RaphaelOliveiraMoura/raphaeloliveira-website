@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 
-import { calculateYearsOfExperience } from "@/lib/utils/years-of-experience";
+import { calculateYearsOfProgramming } from "@/lib/utils/years-of-experience";
 
 import "./globals.css";
 
@@ -17,7 +17,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "Raphael Oliveira — Software Engineer",
-  description: `Portfolio de Raphael de Oliveira Moura — Desenvolvedor fullstack com +${calculateYearsOfExperience()} anos de experiência em React, Node.js e TypeScript.`,
+  description: `Portfolio de Raphael de Oliveira Moura — Desenvolvedor fullstack que programa há mais de ${calculateYearsOfProgramming()} anos, com React, Node.js e TypeScript.`,
 };
 
 export default function RootLayout({
