@@ -45,7 +45,7 @@ export function criarTerminal({ canvas, textura, mandar, leve }) {
     ],
     quem: () => [
       "Raphael de Oliveira Moura",
-      "Engenheiro de software em Ibirité, na Grande BH.",
+      "Engenheiro de software em Ibirité, Minas Gerais.",
       "Programa há mais de 10 anos.",
       "Hoje, Tech Lead no Grupo Boticário.",
     ],

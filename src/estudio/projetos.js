@@ -17,7 +17,7 @@ export const CASOS = {
   },
   terminal: {
     slug: "terminal-ibirite",
-    frase: "Horários de ônibus do terminal de Ibirité, na Grande BH.",
+    frase: "Horários de ônibus do terminal de Ibirité, em Minas Gerais.",
     feito: ["Next.js", "React", "TypeScript", "PostgreSQL"],
     categoria: "TravelApplication",
     img: "ibirite",
