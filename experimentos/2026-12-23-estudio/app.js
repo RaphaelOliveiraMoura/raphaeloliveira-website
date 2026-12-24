@@ -8,17 +8,15 @@ import { HDRLoader } from "three/addons/loaders/HDRLoader.js";
 import { criarCaderno, FOLHA, LIMITE } from "./caderno.js";
 import { criarCarga } from "./carga.js";
 import { EMPRESAS, EXTRAS, LISTA } from "./carreira.js";
-import { criarCartas } from "./cartas.js";
-import { criarConversa } from "./conversa.js";
 import { criarCurriculo } from "./curriculo.js";
 import { criarEntrevista, PERGUNTAS } from "./entrevista.js";
 import { criarFutebol } from "./futebol.js";
-import { criarVista, iluminar, janela, penumbra, peso } from "./luz.js";
+import { criarVista, iluminar, penumbra, peso } from "./luz.js";
 import { criarMexer } from "./mexer.js";
+import { criarNotebook, telaDeLonge } from "./notebook.js";
 import { criarParede } from "./parede.js";
-import { lista, LUGAR, resposta, telaNomes } from "./salaresponde.js";
 import { criarTerminal } from "./terminal.js";
-import { criarFaixas, montarTroca, MUNDOS } from "./troca.js";
+import { montarTroca, MUNDOS } from "./troca.js";
 import { criarPainel, VAR } from "./variacoes.js";
 
 const $ = (s) => document.querySelector(s),
@@ -97,7 +95,7 @@ const VISITAS = {
         v: 46,
         r: [0, 0, 0.17],
         cls: "term",
-        html: `<h2 class="so">Perguntas para o Raphael</h2><div class="so" id="lerpg">${PERGUNTAS.map((x, i) => `<button data-perg="${i}">${x.q}</button>`).join("")}<p aria-live="polite" id="resp"></p></div><form id="fala"><input id="pergunta" class="fantasma" aria-label="Sua pergunta" maxlength="120" autocomplete="off" enterkeyhint="send"></form><div class="convite"><h2>Pergunte, e a sala responde</h2><div class="lista">${lista()}</div></div>`,
+        html: `<h2 class="so">Perguntas para o Raphael</h2><div class="so" id="lerpg">${PERGUNTAS.map((x, i) => `<button data-perg="${i}">${x.q}</button>`).join("")}<p aria-live="polite" id="resp"></p></div><div class="chips" id="toquenote"></div>`,
       },
       {
         p: [-0.35, 0.42, 1.5],
@@ -326,17 +324,7 @@ const suf = leve ? "-m" : "",
   );
 const vistas = ORDEM.map((e) => tex(`vista-${e}.webp`));
 sala.add(criarVista(vistas));
-janela.faixas.value = +leve;
-carga = criarCarga({
-  tipo: VAR.carga,
-  el: $("#carga"),
-  r,
-  leve,
-  calmo,
-  base,
-  noite: vistas[1],
-  direto: location.hash.length > 1,
-});
+carga = criarCarga({ el: $("#carga"), r, calmo, noite: vistas[1] });
 ORDEM.forEach((e) =>
   new HDRLoader(ger).load(base + `reflexo-${e}.hdr`, (t) => {
     t.mapping = THREE.EquirectangularReflectionMapping;
@@ -371,18 +359,9 @@ const ent = criarEntrevista({
   leve,
   mandar: (q) => (q === "caderno" ? agir("pasta") : ir(q)),
 });
-const conversa = criarConversa({
-  canvas: telaC,
-  textura: telaT,
-  leve,
-  mandar: (q) => (q === "caderno" ? agir("pasta") : ir(q)),
-  focar: () => $("#pergunta").focus({ preventScroll: true }),
-});
-const cartas = criarCartas({ sala, leve });
-const faixas = criarFaixas($("#faixas"), {
-  leve,
-  projetar: (x, y) => projetar(C2.set(x, y, -3.04)),
-});
+// as versões novas são uma página encaixada na tela do modelo
+const note = criarNotebook($("#note"), { leve, calmo, tecla: acenderTecla });
+const cantos = [];
 const curriculo = criarCurriculo($("#cv"), {
   correio: CORREIO,
   linkedin: LI,
@@ -470,7 +449,32 @@ new GLTFLoader(ger)
       const pg = VISITAS.trabalho.paradas.find((x) => x.nome === "Perguntas");
       pg.m = par.m;
       pg.p = par.p;
-      pg.perto = { p: par.p, m: par.m, v: pg.v, r: pg.r };
+      // os quatro cantos da tela, na ordem em que a página se encaixa: de cima à esquerda, no sentido do relógio
+      const { position: pos, uv } = obj.tela.geometry.attributes;
+      for (const [u, w] of [
+        [0, 0],
+        [1, 0],
+        [1, 1],
+        [0, 1],
+      ]) {
+        let melhor = 0,
+          menor = 9;
+        for (let i = 0; i < uv.count; i++) {
+          const d = Math.hypot(uv.getX(i) - u, uv.getY(i) - w);
+          if (d < menor) [menor, melhor] = [d, i];
+        }
+        cantos.push(
+          new THREE.Vector3()
+            .fromBufferAttribute(pos, melhor)
+            .applyMatrix4(obj.tela.matrixWorld),
+        );
+      }
+      const pn = ct.clone().addScaledVector(nt, 0.4);
+      pg.perto = {
+        alvo: par.m,
+        hoje: par.p,
+        nova: leve ? par.p : [pn.x, -pn.z, pn.y + 0.012],
+      };
       enquadrarPerguntas();
       // no celular a estante fica noutro ponto da parede, com a luz gravada para lá
       obj.armario.position.z -= parede.desvio;
@@ -552,20 +556,13 @@ let idx = 0,
 
 const RODADA = Object.keys(MUNDOS),
   seguinte = () => RODADA[(RODADA.indexOf(visita) + 1) % RODADA.length];
-function abrirJanela() {
-  fecharCaso();
-  zoom = "janela";
-  olhar3.x = olhar3.y = 0;
-  document.body.dataset.zoom = zoom;
-  faixas.abrir(visita);
-}
 // nos objetos, a câmera mergulha na peça antes de a visita trocar
 let mergulho = null;
 const PECA = { trabalho: "pasta", codigo: "notebook", futebol: "bola" };
 function trocar(rota) {
   if (rota === visita) return fecharCaso();
   const troca = VISITAS[rota] && visita !== "entrada" && !calmo;
-  if (troca && VAR.troca === "objetos") {
+  if (troca) {
     if (mergulho) return;
     fecharCaso();
     mergulho = PECA[rota];
@@ -574,39 +571,29 @@ function trocar(rota) {
       ir(rota);
     }, 750);
   }
-  if (troca && VAR.troca === "interruptor") penumbra.value = 0.02; // apaga, e a luz nova acende
   ir(rota);
 }
-const naSala = () => visita === "trabalho" && VAR.perguntas === "sala";
-// cada versão das perguntas olha a mesa de um jeito
 function enquadrarPerguntas() {
   const pg = VISITAS.trabalho.paradas.find((x) => x.nome === "Perguntas");
-  Object.assign(
-    pg,
-    {
-      cartas: leve
-        ? { p: [0.6, 0.35, 1.5], m: [0.6, 0.98, 0.7], v: 34, r: [0, 0, 0] }
-        : { p: [0.6, 0.12, 1.42], m: [0.6, 0.95, 0.78], v: 44, r: [0, 0, 0] },
-      sala: { p: [-1.5, -3.1, 1.6], m: [-1.3, 1.2, 1.15], v: 54, r: [0, 0] },
-    }[VAR.perguntas] ?? pg.perto,
-  );
+  const nova = VAR.perguntas !== "hoje";
+  pg.p = pg.perto[nova ? "nova" : "hoje"];
+  // um pouco mais alto, para a tela não encostar no nome e no menu
+  const [x, y, z] = pg.perto.alvo;
+  pg.m = [x, y, z + (nova && !leve ? 0.012 : 0)];
 }
 
 function passo(d) {
   if (visita === "entrada") return;
   if (zoom) return fecharCaso();
   const n = VISITAS[visita].paradas.length;
-  if (idx + d >= n && VAR.troca === "janela") abrirJanela();
-  else if (idx + d >= n && VAR.troca !== "hoje") trocar(seguinte());
-  else if (idx + d < 0 || idx + d >= n) ir("entrada");
+  if (idx + d >= n) trocar(seguinte());
+  else if (idx + d < 0) ir("entrada");
   else chegar(idx + d);
 }
 function barra() {
   const ps = VISITAS[visita].paradas,
     fim = idx === ps.length - 1,
-    outra =
-      { janela: "Trocar de visita", hoje: "Outra visita" }[VAR.troca] ??
-      `Ir para ${MUNDOS[seguinte()][0]}`;
+    outra = `Ir para ${MUNDOS[seguinte()]}`;
   $("#barra").hidden = $("nav").hidden = visita === "entrada";
   $("#passos").innerHTML = ps
     .map(
@@ -622,13 +609,6 @@ function barra() {
   );
   $("#segue span").textContent = fim ? outra : ps[idx + 1].nome;
 }
-function marcarVisita() {
-  const at = $("nav [aria-current]");
-  if (at)
-    $("nav").style.cssText = `--x:${at.offsetLeft}px;--w:${at.offsetWidth}px`;
-}
-document.fonts?.ready.then(marcarVisita);
-addEventListener("resize", marcarVisita);
 function chegar(i) {
   if (i === idx) return;
   salto = Math.max(1, Math.abs(i - prog)); // salto longo leva o mesmo tempo que um passo
@@ -651,7 +631,6 @@ function luzDe(e) {
 function aoChegar() {
   fecharCaso();
   barra();
-  marcarVisita();
   montarPontos();
   olhar3.x = olhar3.y = 0;
   mexer?.guardar();
@@ -661,28 +640,15 @@ function aoChegar() {
   inspec.explode = nome === "Peças" ? 1 : 0;
   document.body.dataset.parada = slug(nome);
   const pergunta = visita === "trabalho",
-    fala = pergunta && VAR.perguntas === "conversa",
-    naMesa = pergunta && nome === "Perguntas" && VAR.perguntas === "cartas";
-  document.body.dataset.perguntas = VAR.perguntas;
-  if (!pergunta || fala) ent.ligar(false);
-  if (!fala) conversa.ligar(false);
+    hoje = VAR.perguntas === "hoje";
   term.ligar(!pergunta);
-  if (fala) {
-    conversa.ligar(true);
-    conversa.voltar();
-  } else if (pergunta) {
-    ent.ligar(true);
-    ent.voltar();
+  ent.ligar(pergunta && hoje);
+  if (pergunta && hoje) ent.voltar();
+  if (pergunta && !hoje) {
+    telaDeLonge(telaC, telaT);
+    if (nome === "Perguntas")
+      note.comecar(VAR.perguntas, $("#toquenote"), $("#resp"));
   }
-  if (naMesa) {
-    ent.ligar(false);
-    telaNomes(telaC, telaT, ["Escolha", "uma carta."], 1);
-  }
-  cartas.ligar(naMesa);
-  if (fala && nome === "Perguntas" && fino)
-    setTimeout(() => $("#pergunta")?.focus({ preventScroll: true }), 900);
-  else if (document.activeElement?.id === "pergunta")
-    document.activeElement.blur();
   futebol?.formar(VISITAS[visita].paradas[idx].forma ?? "longe");
   if (nome === "Match Moment")
     $("#quiz").textContent =
@@ -766,15 +732,6 @@ function ir(rota, empurra = true) {
       e.target.textContent = liga ? "Ver a sala pronta" : "Ver os triângulos";
     };
   }
-  if (nome === "trabalho") {
-    const campo = $("#pergunta");
-    campo.oninput = () => conversa.digitar(campo.value);
-    $("#fala").onsubmit = (e) => {
-      e.preventDefault();
-      $("#resp").textContent = conversa.perguntar(campo.value) ?? "";
-      campo.value = "";
-    };
-  }
   if (nome === "futebol" && !futebol)
     futebol = criarFutebol({ sala, leve, base, aoTerTabela: mostrarLiga });
   document.title =
@@ -799,7 +756,13 @@ let ultimaRoda = 0,
 addEventListener(
   "wheel",
   (e) => {
-    if (e.target.closest?.("aside") || Math.abs(e.deltaY) < 4) return;
+    const lado = e.target.closest?.("aside"),
+      rola = e.target.closest?.(".rola");
+    if (
+      lado?.id === "note" ? rola?.scrollHeight > rola?.clientHeight + 2 : lado
+    )
+      return;
+    if (Math.abs(e.deltaY) < 4) return;
     const t = performance.now(),
       quieto = t - ultimaRoda > 140;
     ultimaRoda = t;
@@ -835,8 +798,6 @@ document.addEventListener("click", (e) => {
     e.preventDefault();
     ir("entrada");
   } else if (d.ir) trocar(d.ir);
-  else if (b.id === "abrejanela")
-    (zoom === "janela" ? fecharCaso : abrirJanela)();
   else if ("cv" in d) abrirCurriculo();
   else if (d.parada) chegar(+d.parada);
   else if (d.luz) luzDe(+d.luz);
@@ -875,19 +836,10 @@ addEventListener("keydown", (e) => {
   )
     return $("#linha").focus({ preventScroll: true }); // a letra já cai no notebook
   if (e.target.matches("#cv *, #variacoes *")) return;
+  if (note.teclou(e)) return;
   if (
     document.body.dataset.parada === "perguntas" &&
-    VAR.perguntas === "conversa"
-  ) {
-    if (
-      e.target.id !== "pergunta" &&
-      e.key.length === 1 &&
-      !e.ctrlKey &&
-      !e.metaKey
-    )
-      $("#pergunta").focus({ preventScroll: true });
-  } else if (
-    document.body.dataset.parada === "perguntas" &&
+    VAR.perguntas === "hoje" &&
     PERGUNTAS[+e.key - 1]
   )
     return responder(+e.key - 1);
@@ -1001,16 +953,14 @@ function fecharCaso() {
   zoom = null;
   $("#caso").hidden = true;
   parede.fechar();
-  faixas.fechar();
   curriculo.fechar();
-  cartas.voltar();
   delete document.body.dataset.zoom;
 }
 function abrirCurriculo() {
   fecharCaso();
   zoom = "curriculo";
   document.body.dataset.zoom = zoom;
-  curriculo.abrir(VAR.curriculo);
+  curriculo.abrir();
 }
 
 // ---------- o caderno: escrever, dobrar e mandar ----------
@@ -1086,30 +1036,8 @@ $("#papel").oninput = () => {
   anotar();
 };
 function responder(i) {
-  if (naSala()) return mostrarNaSala(i);
-  if (VAR.perguntas === "conversa") conversa.abrir(i);
-  else if (VAR.perguntas === "cartas") cartas.abrir(i);
-  else ent.abrir(i);
+  ent.abrir(i);
   $("#resp").textContent = PERGUNTAS[i].r;
-}
-
-function mostrarNaSala(i) {
-  const [tipo, qual] = LUGAR[i].split(":");
-  if (tipo === "caderno") return agir("pasta");
-  parede.fechar();
-  zoom = qual ?? "notebook";
-  olhar3.x = olhar3.y = 0;
-  if (tipo === "cracha") {
-    cargoAberto = 0;
-    parede.abrir(qual, 0);
-  }
-  if (tipo === "tela") {
-    ent.ligar(false);
-    telaNomes(telaC, telaT);
-  }
-  $("#caso").innerHTML = resposta(i, FECHAR);
-  $("#caso").hidden = false;
-  $("#caso").scrollTop = 0;
 }
 
 // ---------- âncoras: rótulos em HTML presos a pontos da cena ----------
@@ -1340,20 +1268,10 @@ function alvoAtual() {
       },
     };
   }
-  if (ps.nome === "Perguntas" && VAR.perguntas === "cartas") {
-    raio.setFromCamera(ptr, camera);
-    const i = cartas.alvo(raio);
-    return i < 0
-      ? { faz: () => cartas.voltar() }
-      : {
-          dica: "",
-          faz: () => (cartas.aberta() === i ? cartas.voltar() : responder(i)),
-        };
-  }
-  if (ps.nome === "Perguntas" && !naSala()) {
+  if (ps.nome === "Perguntas" && VAR.perguntas === "hoje") {
     raio.setFromCamera(ptr, camera);
     const uv = raio.intersectObject(obj.tela, true)[0]?.uv,
-      faz = (VAR.perguntas === "conversa" ? conversa : ent).alvo(uv);
+      faz = ent.alvo(uv);
     return faz ? { faz } : null;
   }
   if (ps.nome === "Terminal")
@@ -1464,7 +1382,7 @@ document.addEventListener("click", (e) => {
   if (zoom === "pasta")
     return caderno.voando() || $("#papel").focus({ preventScroll: true });
   if (zoom === "curriculo") return;
-  if (EMPRESAS[zoom] && $("#caso .abas")) {
+  if (EMPRESAS[zoom]) {
     // tocar na peça aberta troca de cargo; tocar em outra vai até ela
     ptr.set(
       (e.clientX / innerWidth) * 2 - 1,
@@ -1566,24 +1484,6 @@ function quadro(agora) {
     A.copy(V(-2.45, y + (leve ? 0 : 0.18), z + sobe));
     C1.copy(V(-3.7, y + (leve ? 0 : 0.22), z + (leve ? -0.18 : 0.12)));
     v = 40;
-  } else if (zoom === "janela") {
-    A.set(0, 1.72, leve ? 1.7 : 1.35);
-    C1.set(0, leve ? 1.55 : 1.62, -3);
-    v = leve ? 42 : 54;
-  } else if (zoom === "notebook") {
-    const { p, m } = VISITAS.trabalho.paradas.find(
-      (x) => x.nome === "Perguntas",
-    ).perto;
-    A.copy(V(...p));
-    C1.copy(V(...m));
-    // o painel fica à direita no computador e embaixo no celular
-    C2.copy(A)
-      .sub(C1)
-      .multiplyScalar(leve ? 0.9 : 0.55);
-    A.add(C2);
-    if (leve) C1.y -= 0.16;
-    else C1.x += 0.17;
-    v = 46;
   } else if (zoom === "curriculo") {
     // o olhar baixa para o caderno enquanto a folha sobe dele
     A.copy(FOLHA).add(C2.set(0.1, 0.62, 0.5));
@@ -1609,21 +1509,6 @@ function quadro(agora) {
     A.sub(C1).setLength(0.42).add(C1);
     v = 40;
   }
-  if (zoom === "janela")
-    luzDe(faixas.sob() < 0 ? ORDEM.indexOf(VISITAS[visita].luz) : faixas.sob());
-  janela.abre.value +=
-    (+(zoom === "janela") - janela.abre.value) *
-    (calmo ? 1 : 1 - Math.exp(-dt * 4));
-  ["x", "y", "z"].forEach((c, i) => {
-    const b = janela.brilho.value,
-      q =
-        zoom !== "janela" || faixas.sob() < 0
-          ? 1
-          : faixas.sob() === i
-            ? 1.15
-            : 0.35;
-    b[c] += (q - b[c]) * (calmo ? 1 : 1 - Math.exp(-dt * 6));
-  });
   v += Math.sin(Math.PI * k) * 5; // abre a lente no meio do caminho
   v += emPe() * 24;
   ptrS.lerp(ptr, 1 - Math.exp(-dt * 3));
@@ -1640,8 +1525,10 @@ function quadro(agora) {
   cam.m.lerp(C1, e);
   cam.v += (v - cam.v) * e;
   camera.position.copy(cam.p);
-  camera.position.x += ptrS.x * 0.1;
-  camera.position.y += ptrS.y * 0.05;
+  // lendo o notebook, a tela quase não balança com o mouse
+  const lendo = ps[idx].nome === "Perguntas" ? 0.2 : 1;
+  camera.position.x += ptrS.x * 0.1 * lendo;
+  camera.position.y += ptrS.y * 0.05 * lendo;
   camera.fov = cam.v;
   camera.lookAt(cam.m);
   const eo = 1 - Math.exp(-dt * 8);
@@ -1704,6 +1591,10 @@ function quadro(agora) {
   const parada = Math.round(prog),
     assenta =
       parada === idx && Math.abs(prog - parada) < 0.25 && chegando > 0.45;
+  const noNote =
+    ps[idx].nome === "Perguntas" && VAR.perguntas !== "hoje" && carregou;
+  if (noNote) note.encaixar(cantos.map(projetar));
+  note.ligar(noNote && assenta && !zoom);
   secoes().forEach((s, x) =>
     s.classList.toggle("on", x === parada && assenta && !zoom && carregou),
   );
@@ -1759,13 +1650,10 @@ function quadro(agora) {
     visita === "trabalho" && ps[parada].anc === "marcos",
   );
   term.anima(dt);
-  conversa.anima(dt);
-  cartas.anima(dt, camera, calmo);
-  if (zoom === "janela") faixas.arrumar();
   inspecionar();
   tocavel();
   caderno.anima(dt);
-  if (!(naSala() && zoom)) ent.anima(dt);
+  ent.anima(dt);
   teclas.forEach((t) => {
     t.material.opacity *= Math.exp(-dt * 5);
     t.visible = t.material.opacity > 0.02;
@@ -1779,7 +1667,6 @@ function quadro(agora) {
   );
   r.toneMappingExposure = 1.15 + mPeso.x * 0.2;
   r.render(sala, camera);
-  carga.anima(dt, camera);
   requestAnimationFrame(quadro);
 }
 let carregou = false;
@@ -1796,57 +1683,30 @@ ger.onLoad = () => {
   pronto = true;
   aoChegar(); // os objetos só existem agora
   r.compile(sala, camera);
-  // chamada quando a sala pode aparecer e, no crachá, de novo com a visita escolhida
-  carga.pronta((escolha) => {
-    if (!carregou) {
-      carregou = true;
-      if (carga.olho) {
-        cam.p.copy(carga.olho.p);
-        cam.m.copy(carga.olho.m);
-        cam.v = carga.olho.v + (VAR.carga === "tracos" ? emPe() * 24 : 0);
-      }
-      if (visita !== "entrada")
-        cam.p.copy(V(...VISITAS[visita].paradas[idx].p));
-      requestAnimationFrame((t) => {
-        antes = t;
-        quadro(t);
-      });
-      window.PRONTO = true;
-    }
-    if (escolha) ir(escolha);
+  carga.pronta(() => {
+    carregou = true;
+    cam.p.copy(carga.olho.p);
+    cam.m.copy(carga.olho.m);
+    cam.v = carga.olho.v;
+    if (visita !== "entrada") cam.p.copy(V(...VISITAS[visita].paradas[idx].p));
+    requestAnimationFrame((t) => {
+      antes = t;
+      quadro(t);
+    });
+    window.PRONTO = true;
   });
 };
 ger.onError = (u) => {
   console.error("não carregou", u);
   carga.falhou();
 };
-montarTroca($("nav"), VAR.troca);
-const marcarNav = () =>
-  $$("nav button").forEach((b) =>
-    b.toggleAttribute("aria-current", b.dataset.ir === visita),
-  );
-marcarNav();
-criarPainel((tema) => {
-  if (tema === "carga") {
-    history.replaceState({}, "", location.pathname + location.search);
-    return location.reload();
-  }
+montarTroca($("nav"));
+$$("nav button").forEach((b) =>
+  b.toggleAttribute("aria-current", b.dataset.ir === visita),
+);
+criarPainel(() => {
   fecharCaso();
-  if (tema === "troca") {
-    montarTroca($("nav"), VAR.troca);
-    if (visita === "entrada") ir("trabalho");
-    marcarNav();
-    barra();
-    marcarVisita();
-    if (VAR.troca === "janela") abrirJanela();
-  }
-  if (tema === "perguntas") {
-    enquadrarPerguntas();
-    ir("trabalho/perguntas");
-    aoChegar();
-  }
-  if (tema === "curriculo") {
-    if (visita !== "trabalho") ir("trabalho/contato");
-    abrirCurriculo();
-  }
+  enquadrarPerguntas();
+  ir("trabalho/perguntas");
+  aoChegar();
 });

@@ -1,30 +1,13 @@
-// Provisório: o painel em que o Raphael troca de versão e compara. A escolha mora no endereço (?carga=cidade&troca=janela...).
+// Provisório: o painel em que o Raphael troca de versão e compara. A escolha mora no endereço (?perguntas=busca).
 export const TEMAS = {
-  carga: {
-    nome: "Carregamento",
-    op: { cidade: "Cidade", tracos: "Traços", cracha: "Crachá", hoje: "Hoje" },
-  },
-  troca: {
-    nome: "Troca de visita",
-    op: {
-      janela: "Janela",
-      interruptor: "Interruptor",
-      objetos: "Objetos",
-      hoje: "Hoje",
-    },
-  },
   perguntas: {
-    nome: "Perguntas",
+    nome: "Perguntas no notebook",
     op: {
-      sala: "A sala responde",
+      painel: "Painel",
+      busca: "Busca",
       conversa: "Conversa",
-      cartas: "Cartas",
       hoje: "Hoje",
     },
-  },
-  curriculo: {
-    nome: "Currículo",
-    op: { foco: "Por foco", vaga: "Por vaga", anos: "Por ano" },
   },
 };
 const url = new URLSearchParams(location.search);

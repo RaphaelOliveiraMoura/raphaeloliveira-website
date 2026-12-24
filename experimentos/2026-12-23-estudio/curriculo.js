@@ -1,4 +1,4 @@
-// O currículo que se rearranja: por foco, pela vaga que a pessoa cola, ou ano a ano. A folha é uma só, e o PDF sai dela pela
+// O currículo que se rearranja: por foco ou pela vaga que a pessoa cola. A folha é uma só, e o PDF sai dela pela
 // impressão do navegador, com texto de verdade, que os sistemas de recrutamento conseguem ler. Os fatos são os de carreira.js.
 import { EMPRESAS } from "./carreira.js";
 
@@ -38,12 +38,6 @@ const TAGS = {
   Chatbots: "ia full",
   "Machine learning": "ia",
 };
-const INICIO = {
-    kukac: [2019, 2019],
-    nata: [2022, 2020],
-    boticario: [2026, 2024],
-  },
-  FIM = { kukac: [2020, 2019], nata: [2024, 2022], boticario: [9999, 2026] };
 const vistos = new Set();
 const CARGOS = Object.entries(EMPRESAS)
   .toReversed()
@@ -53,8 +47,6 @@ const CARGOS = Object.entries(EMPRESAS)
       cargo: c.nome === "Full stack" ? "Desenvolvedor full stack" : c.nome,
       onde: e.nome,
       quando: c.quando,
-      de: INICIO[k][i],
-      ate: FIM[k][i],
       tec: i ? null : e.tec,
       itens: c.itens
         .filter(([t]) => TAGS[t] && !vistos.has(k + t) && vistos.add(k + t))
@@ -67,26 +59,22 @@ const PROJETOS = [
     d: "Estádio em 3D no navegador, de 28 a 53 quadros por segundo num celular de entrada.",
     u: "campnou.devblaugrana.com",
     tag: "full",
-    de: 2026,
   },
   {
     n: "Nexus",
     d: "Painel, linha de comando e servidor MCP que os meus agentes de IA usam em todos os projetos.",
     tag: "ia lideranca",
-    de: 2026,
   },
   {
     n: "Match Moment",
     d: "Jogo de história do futebol. Foi o projeto aplicado da minha pós, com conceito A.",
     u: "match-moment.com",
     tag: "full lideranca",
-    de: 2025,
   },
   {
     n: "Terminal Ibirité",
     d: "Horários de ônibus, com público e receita própria. No ar desde 2021.",
     tag: "full lideranca ia",
-    de: 2021,
   },
 ];
 const TECS = {
@@ -107,19 +95,16 @@ const ESTUDO = [
     id: "pos",
     n: "Pós-graduação em Arquitetura de Software e Soluções",
     o: "XP Educação, 2025",
-    de: 2025,
   },
   {
     id: "grad",
     n: "Graduação em Sistemas de Informação",
     o: "Una, 2019 a 2022",
-    de: 2019,
   },
   {
     id: "tec",
     n: "Técnico em Informática",
     o: "CEFET-MG, 2016 a 2018",
-    de: 2016,
   },
 ];
 // o que uma vaga costuma pedir: nome, como aparece no texto dela e se está no currículo
@@ -191,20 +176,15 @@ const limpo = (t) =>
     .replace(/[\u0300-\u036f]/g, "");
 const escapa = (t) => t.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
 const X = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>`;
-const ANO0 = 2016,
-  ANO1 = 2026;
 
 export function criarCurriculo(el, { correio, linkedin, github, calmo }) {
-  let modo = "foco",
-    foco = "geral",
-    ano = ANO1,
+  let foco = "geral",
     vaga = "",
     pedidos = [],
-    anda = 0,
     aberto = false;
   const marca = (t) => {
     let s = escapa(t);
-    if (modo !== "vaga") return s;
+    if (foco !== "vaga") return s;
     for (const [n, , tem] of pedidos)
       if (tem)
         s = s.replace(
@@ -218,9 +198,9 @@ export function criarCurriculo(el, { correio, linkedin, github, calmo }) {
   };
   // quanto cada trecho interessa agora: é o que decide a ordem e o que some
   function peso(x) {
-    if (modo === "foco")
+    if (foco !== "vaga")
       return foco === "geral" ? 1 : x.tag.includes(foco) ? 2 : 0;
-    if (modo === "vaga" && pedidos.length)
+    if (pedidos.length)
       return pedidos.filter(
         ([n, , tem]) =>
           tem && (PROVA[n]?.includes(x.t) || `${x.d}`.includes(n)),
@@ -228,11 +208,8 @@ export function criarCurriculo(el, { correio, linkedin, github, calmo }) {
     return 1;
   }
   function dados() {
-    const porAno = modo === "anos",
-      naEpoca = (x) => !porAno || x.de <= ano;
-    let titulo = FOCOS[modo === "foco" ? foco : "geral"][1],
-      resumo = FOCOS[modo === "foco" ? foco : "geral"][2];
-    const cargos = CARGOS.filter(naEpoca).map((c) => {
+    const [, titulo, resumo] = FOCOS[foco] ?? FOCOS.geral;
+    const cargos = CARGOS.map((c) => {
       const vale = c.itens
           .map((x) => ({ ...x, p: peso(x) }))
           .sort((a, b) => b.p - a.p),
@@ -242,43 +219,21 @@ export function criarCurriculo(el, { correio, linkedin, github, calmo }) {
       return {
         ...c,
         itens: fica,
-        quando: porAno && c.ate > ano ? `Desde ${c.de}` : c.quando,
       };
     });
-    if (porAno && ano < ANO1) {
-      titulo = cargos[0]?.cargo ?? "Estudante de Informática";
-      resumo =
-        ano === 2016
-          ? "Entrei no técnico do CEFET-MG e comecei a programar."
-          : cargos[0]
-            ? `Em ${ano}, eu trabalhava como ${cargos[0].cargo.toLowerCase().replace("tech lead", "Tech Lead")} na ${cargos[0].onde}.`.replace(
-                "na Grupo",
-                "no Grupo",
-              )
-            : `Em ${ano}, eu estudava Informática no CEFET-MG.`;
-    }
-    const tudo = cargos.map((c) => c.tec ?? "").join(" ");
-    const tecs = Object.entries(TECS)
-      .map(([n, ts]) => [
-        n,
-        porAno && ano < ANO1 ? ts.filter((t) => tudo.includes(t)) : ts,
-      ])
-      .filter(([, ts]) => ts.length);
-    if (modo === "foco" && foco === "ia")
-      tecs.sort((a, b) => (b[0] === "IA") - (a[0] === "IA"));
-    const projetos = PROJETOS.filter(naEpoca)
-      .map((p) => ({
-        ...p,
-        p: modo === "foco" && foco !== "geral" ? +p.tag.includes(foco) : 1,
-      }))
-      .filter((p) => p.p);
+    const tecs = Object.entries(TECS);
+    if (foco === "ia") tecs.sort((a, b) => (b[0] === "IA") - (a[0] === "IA"));
+    const projetos = PROJETOS.map((p) => ({
+      ...p,
+      p: FOCOS[foco] && foco !== "geral" ? +p.tag.includes(foco) : 1,
+    })).filter((p) => p.p);
     return {
       titulo,
       resumo,
       cargos,
       tecs,
       projetos,
-      estudo: ESTUDO.filter(naEpoca),
+      estudo: ESTUDO,
     };
   }
   function folha() {
@@ -300,7 +255,7 @@ export function criarCurriculo(el, { correio, linkedin, github, calmo }) {
       ${bloco("proj", "Projetos próprios", d.projetos.map((p) => `<p data-k="p-${p.n}"><b>${p.n}.</b> ${marca(p.d)}${p.u ? ` <a href="https://${p.u}">${p.u}</a>` : ""}</p>`).join(""))}
       ${bloco("tecs", "Tecnologias", d.tecs.map(([n, t]) => `<p data-k="t-${n}"><b>${n}:</b> ${marca(t.join(", "))}</p>`).join(""))}
       ${bloco("est", "Formação", d.estudo.map((e) => `<p data-k="${e.id}"><b>${e.n}.</b> ${e.o}</p>`).join(""))}
-      ${modo === "anos" && ano < ANO1 ? "" : bloco("idi", "Idiomas", `<p>Português e ${modo === "vaga" && pedidos.some((x) => x[0].startsWith("Inglês")) ? "<mark>inglês</mark>" : "inglês"} intermediário.</p>`)}`;
+      ${bloco("idi", "Idiomas", `<p>Português e ${foco === "vaga" && pedidos.some((x) => x[0].startsWith("Inglês")) ? "<mark>inglês</mark>" : "inglês"} intermediário.</p>`)}`;
   }
   function pintarFolha() {
     const f = el.querySelector(".folha"),
@@ -339,18 +294,16 @@ export function criarCurriculo(el, { correio, linkedin, github, calmo }) {
     }
   }
   const controles = () =>
-    ({
-      foco: `<h2>Qual lado do meu trabalho interessa mais?</h2><p>A folha se reorganiza e mostra primeiro o que tem a ver.</p><div class="focos" role="group" aria-label="Foco do currículo">${Object.entries(
-        FOCOS,
+    `<h2>Qual lado do meu trabalho interessa mais?</h2><p>A folha se reorganiza e mostra primeiro o que tem a ver.</p><div class="focos" role="group" aria-label="Foco do currículo">${Object.entries(
+      FOCOS,
+    )
+      .map(
+        ([k, [n]]) =>
+          `<button data-foco="${k}" aria-pressed="${k === foco}">${n}</button>`,
       )
-        .map(
-          ([k, [n]]) =>
-            `<button data-foco="${k}" aria-pressed="${k === foco}">${n}</button>`,
-        )
-        .join("")}</div>`,
-      vaga: `<h2>Tem uma vaga em mente?</h2><p>Cole a descrição. A comparação acontece no seu navegador e nada é enviado.</p><textarea id="vaga" rows="6" aria-label="Descrição da vaga" placeholder="Cole aqui a descrição da vaga">${escapa(vaga)}</textarea><button class="bt l" data-exemplo>Usar um exemplo</button><div class="achados" aria-live="polite"></div>`,
-      anos: `<h2>Um currículo para cada ano</h2><p>Arraste e veja como ele cresceu desde 2016.</p><output class="ano">${ano}</output><input type="range" id="ano" min="${ANO0}" max="${ANO1}" value="${ano}" aria-label="Ano"><div class="pontas"><span>${ANO0}</span><span>${ANO1}</span></div>`,
-    })[modo];
+      .join(
+        "",
+      )}<button data-foco="vaga" aria-pressed="${foco === "vaga"}">Comparar com uma vaga</button></div><div class="vaga" ${foco === "vaga" ? "" : "hidden"}><p>Cole a descrição. A comparação acontece no seu navegador e nada é enviado.</p><textarea id="vaga" rows="5" aria-label="Descrição da vaga" placeholder="Cole aqui a descrição da vaga">${escapa(vaga)}</textarea><button class="bt l" data-exemplo>Usar um exemplo</button><div class="achados" aria-live="polite"></div></div>`;
   function achados() {
     const a = el.querySelector(".achados");
     if (!a) return;
@@ -369,13 +322,6 @@ export function criarCurriculo(el, { correio, linkedin, github, calmo }) {
     achados();
     pintarFolha();
   }
-  const mudarAno = (a) => {
-    if (a === ano) return;
-    ano = a;
-    el.querySelector(".ano").textContent = a;
-    el.querySelector("#ano").value = a;
-    pintarFolha();
-  };
   function montar() {
     el.innerHTML = `<div class="lado"><button class="x" aria-label="Fechar o currículo">${X}</button>${controles()}<button class="bt" id="baixacv">Baixar em PDF</button></div><div class="rolo"><article class="folha" aria-label="Currículo">${folha()}</article></div>`;
     achados();
@@ -388,6 +334,9 @@ export function criarCurriculo(el, { correio, linkedin, github, calmo }) {
       el.querySelectorAll("[data-foco]").forEach((x) =>
         x.setAttribute("aria-pressed", String(x === b)),
       );
+      el.querySelector(".vaga").hidden = foco !== "vaga";
+      if (foco === "vaga")
+        el.querySelector("#vaga").focus({ preventScroll: true });
       pintarFolha();
       el.querySelector(".rolo").scrollTo({
         top: 0,
@@ -406,27 +355,15 @@ export function criarCurriculo(el, { correio, linkedin, github, calmo }) {
     }
   });
   el.addEventListener("input", (e) => {
-    clearInterval(anda);
     if (e.target.id === "vaga") comparar(e.target.value);
-    if (e.target.id === "ano") mudarAno(+e.target.value);
   });
   return {
-    abrir(m) {
-      modo = m;
-      clearInterval(anda);
-      ano = m === "anos" && !calmo ? ANO0 : ANO1;
+    abrir() {
       montar();
       el.hidden = false;
       aberto = true;
-      // no modo por ano, o currículo se escreve sozinho uma vez
-      if (m === "anos" && !calmo)
-        anda = setInterval(() => {
-          if (ano >= ANO1) return clearInterval(anda);
-          mudarAno(ano + 1);
-        }, 620);
     },
     fechar() {
-      clearInterval(anda);
       if (aberto) el.hidden = true;
       aberto = false;
     },

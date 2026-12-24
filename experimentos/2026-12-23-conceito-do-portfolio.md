@@ -3,7 +3,7 @@ titulo: "Conceito novo do portfólio"
 pergunta: "Qual conceito de abertura dá ao portfólio o impacto do Camp Nou 3D sem deixar de parecer profissional?"
 status: rodando
 aguarda: raphael
-proximo_passo: "Raphael escolhe uma versão de cada parte (carregamento, troca de visita, perguntas, currículo) no botão Variações da porta 5310 e aprova os textos novos. Depois: tirar as outras versões do código, confirmar as marcas, medir num celular de verdade, aliviar o peso e publicar"
+proximo_passo: "Raphael escolhe a versão das perguntas no notebook (Painel, Busca ou Conversa) no botão Variações da porta 5310 e aprova os textos novos. Depois: tirar as outras versões e o botão, confirmar as marcas, medir num celular de verdade, aliviar o peso e publicar"
 aberto_em: 2026-12-23
 atualizado: 2026-12-24
 sessoes: [94954abf-ef3a-4c72-99b2-a3e391810b80]
@@ -155,3 +155,10 @@ chega naquela imagem: isso é o passo seguinte, com um quadro no Blender e um pr
   por ano, com PDF pela impressão do navegador (uma página em cada foco). O progresso agora conta os bytes da sala.
   Testado em Chrome sem tela a 1280×720 e 390×844, com quadros controlados: a fluidez das animações falta ver num aparelho.
   Recomendação: cidade, janela, a sala responde e por foco. Imagem: `assets/conceitos/variacoes-rodada15.jpg`.
+- **2026-12-24, escolha do Raphael:** carregamento Cidade e troca por Objetos. Do currículo gostou, mas viu pouca diferença entre foco
+  e vaga. Das perguntas, quer variações da versão no computador, com uma experiência e uma interação melhores.
+- **2026-12-24, rodada 16:** saíram do código os outros carregamentos, as outras trocas, a sala responde, as cartas e o currículo por
+  ano. O currículo ficou um só: quatro focos e "Comparar com uma vaga" no mesmo painel. As perguntas ganharam uma página de verdade
+  encaixada na tela do notebook (`notebook.js`, `respostas.js`), com digitação, clique, rolagem e teclado, em três versões: Painel
+  (lista ao lado), Busca (filtra ao escrever) e Conversa. No celular, as perguntas ficam embaixo do notebook. Testado em Chrome sem
+  tela, com mouse e teclado; falta um aparelho de verdade. Recomendação: Painel. Imagem: `assets/conceitos/perguntas-rodada16.jpg`.

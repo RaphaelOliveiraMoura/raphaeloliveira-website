@@ -1,5 +1,5 @@
 // Monta o protótipo em assets/conceitos/estudio/web. Da raiz: node experimentos/2026-12-23-estudio/montar.mjs
-// Antes: baixar-pecas.py, scripts/vistas-janela.sh, estudio.py -- --gravar, limpar-luz.py, pontos.py e planta.py. O Camp Nou vem do repo campnou-3d ao lado.
+// Antes: baixar-pecas.py, scripts/vistas-janela.sh, estudio.py -- --gravar, limpar-luz.py, pontos.py e objetos.py. O Camp Nou vem do repo campnou-3d ao lado.
 import {
   copyFileSync,
   existsSync,
@@ -66,7 +66,6 @@ await Promise.all(
 for (const [a, b] of [
   [M + "estudio.glb", "estudio.glb"],
   [M + "pontos.bin", "pontos.bin"],
-  [M + "planta.bin", "planta.bin"],
   ...[
     "campnou",
     "api",
