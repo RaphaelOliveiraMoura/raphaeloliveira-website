@@ -3,7 +3,7 @@ titulo: "Conceito novo do portfólio"
 pergunta: "Qual conceito de abertura dá ao portfólio o impacto do Camp Nou 3D sem deixar de parecer profissional?"
 status: rodando
 aguarda: raphael
-proximo_passo: "Raphael lê os textos da visita Trabalho (porta 5310, parada Carreira) e aprova ou corrige; só então o commit deles vai para o GitHub. Depois, medir num celular de verdade e aliviar o peso da página"
+proximo_passo: "Raphael escolhe a variação da carreira por empresa (porta 5310, ?carreira=a, b ou c, parada Carreira) e aprova os textos; só então os commits vão para o GitHub. Depois, medir num celular de verdade e aliviar o peso da página"
 aberto_em: 2026-12-23
 atualizado: 2026-12-24
 sessoes: [94954abf-ef3a-4c72-99b2-a3e391810b80]
@@ -105,3 +105,8 @@ chega naquela imagem: isso é o passo seguinte, com um quadro no Blender e um pr
   ponto do fio abre a mais próxima. Os textos moram em `carreira.js`; a abertura, as perguntas do notebook e o terminal
   acompanham. Conferido por software em 1280 × 720 e 390 × 844: cliques, setas, Esc e arrasto. Celular de verdade segue
   sem medida.
+- **2026-12-24, retorno do Raphael:** quer a carreira agrupada por empresa. Quem clicava no último marco via só o cargo novo
+  e perdia as entregas do Boticário, que estavam no marco de full stack.
+- **2026-12-24, rodada 8:** três variações no próprio protótipo, trocadas por um seletor. A: chaves juntam os marcos da mesma
+  empresa, e o painel traz os cargos e todas as entregas (rola bastante). B: só as empresas na parede e uma aba por cargo.
+  C: parede da A, e as entregas viram cartões abertos todos de uma vez. Recomendada: C.
