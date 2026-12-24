@@ -50,7 +50,7 @@ const LINKS = {
   barcelonaApp: "https://fc-barcelona.app",
   linkedin: "https://www.linkedin.com/in/raphaeloliveiramoura/",
   github: "https://github.com/RaphaelOliveiraMoura",
-  email: "mailto:raphael.moura0208@gmail.com",
+  email: "mailto:raphaeldeoliveiramoura@gmail.com",
 } as const;
 
 const PROJECT_IMAGES = {

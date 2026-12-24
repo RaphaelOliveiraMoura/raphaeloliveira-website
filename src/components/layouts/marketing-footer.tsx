@@ -34,7 +34,7 @@ const SOCIAL_LINKS = [
     key: "linkedin" as const,
   },
   {
-    href: "mailto:raphael.moura0208@gmail.com",
+    href: "mailto:raphaeldeoliveiramoura@gmail.com",
     icon: Mail,
     key: "email" as const,
   },

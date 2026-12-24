@@ -8,7 +8,7 @@ export const metadata = generateSeoMetadata({
   path: "/privacidade",
 });
 
-const CONTACT_EMAIL = "raphael.moura0208@gmail.com";
+const CONTACT_EMAIL = "raphaeldeoliveiramoura@gmail.com";
 const UPDATED_AT = "17 de novembro de 2026";
 
 export default function PrivacyPage() {
