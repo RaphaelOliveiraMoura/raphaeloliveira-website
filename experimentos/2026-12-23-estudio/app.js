@@ -5,9 +5,11 @@ import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { HDRLoader } from "three/addons/loaders/HDRLoader.js";
 
-import { criarVista, iluminar, peso } from "./luz.js";
+import { criarCaderno, FOLHA, LIMITE } from "./caderno.js";
+import { criarEntrevista, PERGUNTAS } from "./entrevista.js";
+import { criarFutebol } from "./futebol.js";
+import { criarVista, iluminar, penumbra, peso } from "./luz.js";
 import { criarMexer } from "./mexer.js";
-import { criarMuseu } from "./museu.js";
 import { criarTerminal } from "./terminal.js";
 
 const $ = (s) => document.querySelector(s),
@@ -16,9 +18,19 @@ const V = (x, y, z) => new THREE.Vector3(x, z, -y); // coordenadas do Blender
 const calmo = matchMedia("(prefers-reduced-motion: reduce)").matches,
   leve = innerWidth < 700,
   base = "./";
-const EM = "mailto:raphael.moura0208@gmail.com",
+const CORREIO = "raphael.moura0208@gmail.com",
   LI = "https://www.linkedin.com/in/raphaeloliveiramoura/",
   GH = "https://github.com/RaphaelOliveiraMoura";
+
+// cartão que leva ao projeto de verdade, com a tela real dele
+const telaReal = (img, href, titulo) =>
+  `<a class="tela" href="${href}" target="_blank" rel="noopener"><img src="telas/${img}.webp" alt="" width="640" height="400"><span><b>${titulo}</b>${href.replace(/https:\/\/(www\.)?/, "")}</span></a>`;
+
+// em pé, o palco do futebol fica no meio e mais longe, acima do texto
+const palco = (p, m, r) =>
+  leve
+    ? { p: [0.7, -3.95, p[2] > 2 ? 2.7 : 1.75], m: [0.7, -0.5, 0.5], v: 46 }
+    : { p, m, r, v: 46 };
 
 // ---------- conteúdo ----------
 const VISITAS = {
@@ -31,14 +43,14 @@ const VISITAS = {
         v: 50,
         nome: "Início",
         px: ["cadeira", "luminaria"],
-        html: `<h1>O que te trouxe aqui?</h1><p class="sub">Raphael de Oliveira Moura, engenheiro de software em Belo Horizonte.</p><div class="escolhas">
-        <button data-ir="recrutador" data-dono="pasta"><b>Quero contratar</b><span>Resultados, carreira e contato</span></button>
-        <button data-ir="dev" data-dono="notebook"><b>Sou dev</b><span>Como esta sala foi feita</span></button>
-        <button data-ir="futebol" data-dono="bola"><b>Gosto de futebol</b><span>Um museu com meus projetos</span></button></div>`,
+        html: `<h1>Por onde a gente começa?</h1><p class="sub">Raphael de Oliveira Moura, engenheiro de software em Belo Horizonte.</p><div class="escolhas">
+        <button data-ir="trabalho" data-dono="pasta"><b>Meu trabalho</b><span>Projetos, carreira e contato</span></button>
+        <button data-ir="codigo" data-dono="notebook"><b>Por trás do código</b><span>Como esta sala foi feita</span></button>
+        <button data-ir="futebol" data-dono="bola"><b>Futebol</b><span>Camp Nou, Barça e um desafio</span></button></div>`,
       },
     ],
   },
-  recrutador: {
+  trabalho: {
     luz: "dia",
     paradas: [
       {
@@ -47,16 +59,16 @@ const VISITAS = {
         v: 52,
         nome: "Quem sou",
         px: ["bola", "cadeira", "planta"],
-        html: `<h1>Da primeira conversa ao sistema no ar.</h1><p class="sub">Raphael de Oliveira Moura, engenheiro de software. Programando profissionalmente desde 2019.</p><div class="bts"><a class="bt" href="${EM}">Conversar comigo</a></div>`,
+        html: `<h1>Da primeira conversa ao sistema no ar.</h1><p class="sub">Raphael de Oliveira Moura, engenheiro de software em Belo Horizonte. Vivo disso desde 2019.</p><div class="bts"><button class="bt" data-parada="1">Ver projetos</button><button class="bt l" data-mexe="pasta">Escrever para mim</button></div>`,
       },
       {
         p: [-1.2, -0.75, 1.5],
         m: [-3.75, -0.75, 0.62],
         v: 46,
         r: [1.1, 0.2],
-        nome: "Provas",
-        html: `<h2>Três provas</h2><p class="sub">Escolha um projeto para ver o problema, a decisão e o resultado.</p>`,
-        anc: "provas",
+        nome: "Projetos",
+        html: `<h2>Três projetos por dentro</h2><p class="sub">Escolha um e veja o problema que ele tinha e o que eu decidi.</p>`,
+        anc: "projetos",
       },
       {
         p: [0.35, -0.75, 1.72],
@@ -69,20 +81,29 @@ const VISITAS = {
         anc: "marcos",
       },
       {
+        nome: "Perguntas",
+        p: [0.57, 1.0, 0.95],
+        m: [0.57, 1.43, 0.88],
+        v: 46,
+        r: [0, 0, 0.17],
+        cls: "term",
+        html: `<h2 class="so">Perguntas para o Raphael</h2><div class="so" id="lerpg">${PERGUNTAS.map((x, i) => `<button data-perg="${i}">${x.q}</button>`).join("")}<p aria-live="polite" id="resp"></p></div>`,
+      },
+      {
         p: [-0.35, 0.42, 1.5],
         m: [0.12, 1.32, 0.76],
         v: 48,
         nome: "Contato",
         px: ["notebook", "pasta"],
-        html: `<h2>Vamos conversar?</h2><p class="sub">Respondo por e-mail ou pelo LinkedIn. <span class="falta">Falta o PDF do currículo</span></p><div class="bts"><a class="bt" href="${EM}">Enviar e-mail</a><a class="bt l" href="${LI}" target="_blank" rel="noopener">LinkedIn</a></div>`,
+        html: `<h2>Vamos conversar?</h2><p class="sub">Deixe um recado no caderno. Ele chega no meu e-mail. <span class="falta">Falta o PDF do currículo</span></p><div class="bts"><button class="bt" data-mexe="pasta">Abrir o caderno</button><a class="bt l" href="${LI}" target="_blank" rel="noopener">LinkedIn</a></div>`,
       },
     ],
   },
-  dev: {
+  codigo: {
     luz: "noite",
     paradas: [
       {
-        nome: "Código",
+        nome: "Objetos",
         p: [-0.95, -2.35, 1.6],
         m: [0.9, 1.2, 0.95],
         v: 52,
@@ -96,7 +117,7 @@ const VISITAS = {
         v: 46,
         r: [0, 0, 0.17],
         cls: "term",
-        html: `<h2 class="so">Terminal</h2><form id="cmd"><input id="linha" placeholder="Digite um comando" aria-label="Comando do terminal" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go"></form><div class="chips"><button data-cmd="ajuda">ajuda</button><button data-cmd="projetos">projetos</button><button data-cmd="luz jogo">luz jogo</button><button data-cmd="bola">bola</button><button data-cmd="contratar">contratar</button></div>`,
+        html: `<h2 class="so">Terminal</h2><form id="cmd"><input id="linha" class="fantasma" aria-label="Comando do terminal" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go"></form><div class="chips"><button data-cmd="ajuda">ajuda</button><button data-cmd="projetos">projetos</button><button data-cmd="luz jogo">luz jogo</button><button data-cmd="bola">bola</button><button data-cmd="contato">contato</button></div>`,
       },
       {
         nome: "Luz",
@@ -132,48 +153,33 @@ const VISITAS = {
         v: 50,
         nome: "Estádio",
         px: ["bola", "cadeira"],
-        html: `<h1>Hoje tem museu.</h1><p class="sub">Atravesse a janela. As obras são os meus projetos de futebol.</p>`,
+        html: `<h1>Hoje tem jogo.</h1><p class="sub">E três projetos meus que nasceram por causa dele.</p>`,
       },
       {
-        museu: 1,
-        p: [-0.6, 0.6, 4.1],
-        m: [2.5, 7, 1.35],
-        v: 50,
+        forma: "estadio",
+        ...palco([-0.35, -2.75, 2.05], [0.1, -0.5, 1.0], [0.95, 0.32, 1.1]),
         nome: "Camp Nou",
-        html: `<h2>Camp Nou 3D</h2><p class="sub">O modelo que eu construí, em obra como o de verdade. Arraste para girar.</p><div class="bts"><a class="bt" href="https://campnou.devblaugrana.com" target="_blank" rel="noopener">Entrar no estádio</a></div>`,
+        html: `<h2>Camp Nou 3D</h2><p class="sub">Cada ponto saiu do modelo que eu construí. Arraste para girar.</p>${telaReal("campnou", "https://campnou.devblaugrana.com", "Entrar no estádio")}`,
       },
       {
-        museu: 1,
-        p: [-1.2, 9.5, 2],
-        m: [-5.6, 17, 2.3],
-        v: 50,
-        r: [0, 0, 3.4],
-        nome: "Placar",
-        html: `<h2>Barça API</h2><p class="sub">O placar lê a minha API pública agora mesmo. Clique nele para ver a tabela.</p><div class="bts"><a class="bt" href="https://api.fc-barcelona.app" target="_blank" rel="noopener">Ver a API</a></div>`,
-        cls: "dir",
+        forma: "tabela",
+        ...palco([-0.1, -2.75, 1.7], [-0.02, -0.5, 1.12], [0.75, 0.32, 1.0]),
+        nome: "Barça API",
+        anc: "liga",
+        html: `<h2>Barça API</h2><p class="sub" id="liga">Cada ficha é um ponto na La Liga, lido agora da minha API.</p>${telaReal("api", "https://api.fc-barcelona.app", "Usar a API")}`,
       },
       {
-        museu: 1,
-        p: [3.2, 20.6, 1.75],
-        m: [leve ? 5.1 : 4.0, 26, 1.72],
-        v: 50,
-        r: [1.6, 0, 4.4],
-        nome: "Desafio",
-        html: `<h2>Qual jogo veio antes?</h2><p class="sub" id="quiz">Clique nas finais em ordem, da mais antiga à mais nova.</p><div class="bts"><a class="bt l" href="https://match-moment.com" target="_blank" rel="noopener">Jogar o Match Moment</a></div>`,
-      },
-      {
-        museu: 1,
-        p: [0, 38, 1.9],
-        m: [-1.6, 46, 2.3],
-        v: 50,
-        nome: "Saída",
-        html: `<h2>Obrigado pela visita.</h2><p class="sub">O jogo continua lá fora.</p><div class="bts"><a class="bt" href="https://campnou.devblaugrana.com" target="_blank" rel="noopener">Ir para o Camp Nou</a><a class="bt l" href="${GH}" target="_blank" rel="noopener">GitHub</a></div>`,
+        forma: "ano",
+        ...palco([0, -2.75, 1.5], [0.05, -0.5, 1.4], [0.7, 0.32, 1.0]),
+        nome: "Match Moment",
+        html: `<h2>Qual final veio antes?</h2><p class="sub" id="quiz">Toque nas cartas em ordem, da mais antiga à mais nova.</p>${telaReal("momento", "https://match-moment.com", "Jogar o Match Moment")}`,
       },
     ],
   },
 };
 const CASOS = {
   estadio: {
+    img: "campnou",
     nome: "Camp Nou 3D",
     numero: "28 a 53",
     legenda: "quadros por segundo num celular de entrada. Antes, eram 5.",
@@ -183,6 +189,7 @@ const CASOS = {
     link: "https://campnou.devblaugrana.com",
   },
   terminal: {
+    img: "ibirite",
     nome: "Terminal Ibirité",
     numero: "No ar",
     legenda: "com público e receita própria.",
@@ -202,11 +209,11 @@ const CASOS = {
 };
 const ANCORAS = {
   escolha: [
-    ["pasta", "recrutador"],
-    ["notebook", "dev"],
+    ["pasta", "trabalho"],
+    ["notebook", "codigo"],
     ["bola", "futebol"],
   ],
-  provas: [
+  projetos: [
     ["estadio", [-3.7, -1.28, 0.86], "Camp Nou 3D"],
     ["terminal", [-3.7, -0.55, 0.88], "Terminal Ibirité"],
     ["peoes", [-3.7, 0.12, 0.9], "nata.house"],
@@ -273,6 +280,7 @@ const telaT = new THREE.CanvasTexture(telaC);
 telaT.colorSpace = THREE.SRGBColorSpace;
 telaT.anisotropy = 8;
 const term = criarTerminal({
+  leve,
   canvas: telaC,
   textura: telaT,
   mandar(que, v) {
@@ -280,11 +288,19 @@ const term = criarTerminal({
     else if (que === "bola") mexer.chutar(camera);
     else if (que === "cadeira") mexer.girar();
     else if (que === "lampada") return mexer.acender();
-    else if (que === "contratar") ir("recrutador/contato");
+    else if (que === "contato") agir("pasta");
     else if (que === "abrir") window.open(v, "_blank", "noopener");
   },
 });
-let mexer = null;
+// o mesmo notebook, outra conversa: na visita Trabalho ele responde perguntas
+const ent = criarEntrevista({
+  canvas: telaC,
+  textura: telaT,
+  leve,
+  mandar: (q) => (q === "caderno" ? agir("pasta") : ir(q)),
+});
+let mexer = null,
+  caderno = null;
 // giram em torno do próprio centro, e não da origem do Blender
 const PIVO = ["bola", "cadeira", "planta", "estadio", "terminal", "peoes"],
   centro = {};
@@ -355,20 +371,57 @@ new GLTFLoader(ger)
     nt.fromBufferAttribute(na, 0).transformDirection(obj.tela.matrixWorld);
     const ct = centro.tela.clone(),
       pt = ct.clone().addScaledVector(nt, 0.42),
-      par = VISITAS.dev.paradas[1];
+      par = VISITAS.codigo.paradas[1];
     ct.y -= 0.025;
     par.m = [ct.x, -ct.z, ct.y];
     par.p = [pt.x, -pt.z, pt.y];
+    const pg = VISITAS.trabalho.paradas.find((x) => x.nome === "Perguntas");
+    pg.m = par.m;
+    pg.p = par.p;
+    caderno = criarCaderno({ sala, obj });
+    for (const t of teclas) sala.add(t);
     mexer = criarMexer({ sala, obj, inicial, leve });
   });
+
+// a tecla acende no notebook quando a pessoa digita: é o que mostra que o teclado dela já está ligado nele
+const teclas = [
+  "1234567890-= ",
+  "qwertyuiop[]",
+  "asdfghjkl;'",
+  "zxcvbnm,./",
+].flatMap((l, lin) =>
+  [...l].map((ch, col) => {
+    const m = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.02, 0.02).rotateX(-Math.PI / 2),
+      new THREE.MeshBasicMaterial({
+        color: "#8fbcff",
+        transparent: true,
+        opacity: 0,
+        depthWrite: false,
+        toneMapped: false,
+      }),
+    );
+    m.position.set(0.426 + col * 0.024, 0.7805, -1.382 + lin * 0.024);
+    m.visible = false;
+    m.name = ch;
+    return m;
+  }),
+);
+function acenderTecla(ch) {
+  const c = ch
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
+  const t = teclas.find((x) => x.name === c);
+  if (t) t.material.opacity = 0.95;
+}
 
 // ---------- visitas ----------
 const alvoP = new THREE.Vector3(0, 1, 0),
   mPeso = peso.value;
 let visita = "",
-  museu = null,
+  futebol = null,
   prog = 0,
-  noMuseu = false,
   moveu = false,
   tVisita = 0;
 const inspec = { explode: 0 };
@@ -383,7 +436,12 @@ const slug = (x) =>
     .replace(/[^\w ]/g, "")
     .toLowerCase()
     .replaceAll(" ", "-");
-const TITULOS = { recrutador: "Contratar", dev: "Dev", futebol: "Futebol" };
+const TITULOS = {
+  trabalho: "Meu trabalho",
+  codigo: "Por trás do código",
+  futebol: "Futebol",
+};
+const ANTIGOS = { recrutador: "trabalho", dev: "codigo" }; // links já enviados
 let idx = 0,
   salto = 1;
 
@@ -450,6 +508,17 @@ function aoChegar() {
   luzDe(ORDEM.indexOf(VISITAS[visita].luz));
   inspec.explode = nome === "Peças" ? 1 : 0;
   document.body.dataset.parada = slug(nome);
+  const pergunta = visita === "trabalho";
+  if (!pergunta) ent.ligar(false);
+  term.ligar(!pergunta);
+  if (pergunta) {
+    ent.ligar(true);
+    ent.voltar();
+  }
+  futebol?.formar(VISITAS[visita].paradas[idx].forma ?? "longe");
+  if (nome === "Match Moment")
+    $("#quiz").textContent =
+      "Toque nas cartas em ordem, da mais antiga à mais nova.";
   term.ativar(nome === "Terminal");
   if (nome === "Terminal" && matchMedia("(pointer:fine)").matches)
     setTimeout(() => $("#linha")?.focus({ preventScroll: true }), 900);
@@ -458,10 +527,10 @@ function aoChegar() {
   if ($("#exp")) $("#exp").value = 1;
   malha(nome === "Malha");
   if ($("#mal")) $("#mal").textContent = "Ver a sala pronta";
-  $("#insp").hidden = nome !== "Código";
+  $("#insp").hidden = nome !== "Objetos";
   $("#caixa").hidden = true;
   preso = null;
-  if (nome === "Código") {
+  if (nome === "Objetos") {
     sob = "bola";
     dentroCanvas = true;
     moveu = false;
@@ -479,7 +548,8 @@ const quebrar = (h) =>
     return `<${t}>${p.join(" ")}</${t}>`;
   });
 function ir(rota, empurra = true) {
-  const [pedida, onde] = rota.split("/"),
+  const [bruta, onde] = rota.split("/"),
+    pedida = ANTIGOS[bruta] ?? bruta,
     nome = VISITAS[pedida] ? pedida : "entrada";
   const cfg = VISITAS[nome],
     i = Math.max(
@@ -497,13 +567,16 @@ function ir(rota, empurra = true) {
   $$("nav button").forEach((b) =>
     b.toggleAttribute("aria-current", b.dataset.ir === nome),
   );
-  if (nome === "dev") {
+  if (nome === "codigo") {
     $("#hora").oninput = (e) => {
       const h = +e.target.value;
       alvoP.set(Math.max(0, 1 - h), 1 - Math.abs(h - 1), Math.max(0, h - 1));
     };
     const linha = $("#linha");
-    linha.oninput = () => term.digitar(linha.value);
+    linha.oninput = (e) => {
+      if (e.data) acenderTecla(e.data.at(-1));
+      term.digitar(linha.value);
+    };
     linha.onkeydown = (e) => {
       const d = { ArrowUp: -1, ArrowDown: 1 }[e.key];
       if (!d) return;
@@ -525,7 +598,8 @@ function ir(rota, empurra = true) {
       e.target.textContent = liga ? "Ver a sala pronta" : "Ver os triângulos";
     };
   }
-  if (nome === "futebol" && !museu) museu = criarMuseu({ leve, base });
+  if (nome === "futebol" && !futebol)
+    futebol = criarFutebol({ sala, leve, base, aoTerTabela: mostrarLiga });
   document.title =
     (TITULOS[nome] ? `${TITULOS[nome]}, ` : "") + "Raphael de Oliveira Moura";
   aoChegar();
@@ -562,7 +636,8 @@ addEventListener(
   { passive: true },
 );
 addEventListener("touchstart", (e) => {
-  toque = e.target.closest("aside,input,footer,.chips") ? null : e.touches[0];
+  toque =
+    zoom || e.target.closest("aside,input,footer,.chips") ? null : e.touches[0];
 });
 addEventListener("touchend", (e) => {
   if (!toque) return;
@@ -587,6 +662,10 @@ document.addEventListener("click", (e) => {
   else if (d.luz) luzDe(+d.luz);
   else if (d.caso) abrirCaso(d.caso);
   else if (d.cmd) term.rodar(d.cmd);
+  else if (d.perg) responder(+d.perg);
+  else if (d.carta) sugerir(+d.carta);
+  else if (b.id === "envia") enviarCarta();
+  else if (b.id === "copia") copiar(b);
   else if (d.mexe) agir(d.mexe);
   else if (b.id === "volta") passo(-1);
   else if (b.id === "segue") passo(1);
@@ -594,7 +673,18 @@ document.addEventListener("click", (e) => {
 });
 addEventListener("keydown", (e) => {
   if (e.key === "Escape") return fecharCaso();
-  if (e.target.matches("input") || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (
+    document.body.dataset.parada === "terminal" &&
+    e.target.id !== "linha" &&
+    e.key.length === 1 &&
+    !e.ctrlKey &&
+    !e.metaKey
+  )
+    return $("#linha").focus({ preventScroll: true }); // a letra já cai no notebook
+  if (document.body.dataset.parada === "perguntas" && PERGUNTAS[+e.key - 1])
+    return responder(+e.key - 1);
+  if (e.target.matches("input,textarea") || e.ctrlKey || e.metaKey || e.altKey)
+    return;
   const d = {
     ArrowRight: 1,
     ArrowDown: 1,
@@ -603,7 +693,7 @@ addEventListener("keydown", (e) => {
     ArrowUp: -1,
     PageUp: -1,
   }[e.key];
-  if (!d || visita === "entrada") return;
+  if (!d || visita === "entrada" || zoom) return;
   e.preventDefault();
   passo(d);
 });
@@ -616,12 +706,94 @@ function abrirCaso(k) {
     prox = ks[(ks.indexOf(k) + 1) % ks.length];
   zoom = k;
   $("#caso").innerHTML =
-    `<button class="x" aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h3>${c.nome}</h3><p class="num">${c.numero}</p><p class="leg">${c.legenda}</p><dl><dt>Problema</dt><dd>${c.problema}</dd><dt>Decisão</dt><dd>${c.decisao}</dd></dl><div class="bts">${c.link ? `<a class="bt" href="${c.link}" target="_blank" rel="noopener">Ver no ar</a>` : ""}<button class="bt l" data-caso="${prox}">${CASOS[prox].nome} ${SETA}</button></div>`;
+    `${c.img ? `<img src="telas/${c.img}.webp" alt="Tela do ${c.nome}" width="640" height="400">` : ""}<button class="x" aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h3>${c.nome}</h3><p class="num">${c.numero}</p><p class="leg">${c.legenda}</p><dl><dt>Problema</dt><dd>${c.problema}</dd><dt>Decisão</dt><dd>${c.decisao}</dd></dl><div class="bts">${c.link ? `<a class="bt" href="${c.link}" target="_blank" rel="noopener">Ver no ar</a>` : ""}<button class="bt l" data-caso="${prox}">${CASOS[prox].nome} ${SETA}</button></div>`;
   $("#caso").hidden = false;
 }
 function fecharCaso() {
+  if (zoom === "pasta") {
+    caderno.fechar();
+    $("#papel").blur();
+    $("#carta").hidden = true;
+  }
   zoom = null;
   $("#caso").hidden = true;
+}
+
+// ---------- o caderno: escrever, dobrar e mandar ----------
+const CARTAS = [
+  ["Tenho uma vaga", "Tenho uma vaga que pode combinar com você. ", "Uma vaga"],
+  [
+    "Tenho um projeto",
+    "Tenho um projeto e queria conversar sobre ele. ",
+    "Um projeto",
+  ],
+  ["Só um oi", "Passei pelo seu site e quis dar um oi. ", "Um oi"],
+];
+let assunto = "Vim pelo seu site",
+  maquina = 0;
+function abrirCarta() {
+  if (!caderno) return;
+  apontado = null;
+  zoom = "pasta";
+  assunto = "Vim pelo seu site";
+  $("#papel").value = "";
+  $("#carta").innerHTML =
+    `<button class="x" aria-label="Fechar o caderno"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="chips">${CARTAS.map((c, i) => `<button data-carta="${i}">${c[0]}</button>`).join("")}</div><button class="bt" id="envia" disabled>Enviar ${SETA}</button>`;
+  $("#carta").hidden = false;
+  caderno.escrever("");
+  caderno.abrir();
+  if (fino) $("#papel").focus({ preventScroll: true });
+}
+function anotar() {
+  const t = $("#papel").value;
+  caderno.escrever(t);
+  if ($("#envia")) $("#envia").disabled = !t.trim();
+}
+function sugerir(i) {
+  clearInterval(maquina);
+  assunto = CARTAS[i][2];
+  const papel = $("#papel"),
+    t = CARTAS[i][1];
+  let n = 0;
+  papel.value = "";
+  papel.focus({ preventScroll: true });
+  maquina = setInterval(() => {
+    papel.value = t.slice(0, ++n);
+    anotar();
+    if (n >= t.length) clearInterval(maquina);
+  }, 24);
+}
+function enviarCarta() {
+  const papel = $("#papel");
+  clearInterval(maquina);
+  if (!papel.value.trim() || caderno.voando()) return;
+  const link = `mailto:${CORREIO}?subject=${encodeURIComponent(assunto)}&body=${encodeURIComponent(`Oi, Raphael.\n\n${papel.value.trim()}\n`)}`;
+  papel.blur();
+  $("#carta").classList.add("foi");
+  caderno.enviar(() => {
+    if (zoom !== "pasta") return;
+    $("#carta").classList.remove("foi");
+    $("#carta").innerHTML =
+      `<p>Não abriu o seu e-mail?</p><div class="bts"><a class="bt" href="${link}">Tentar de novo</a><button class="bt l" id="copia">Copiar meu endereço</button></div><button class="x" aria-label="Fechar o caderno"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`;
+    location.href = link;
+  });
+}
+async function copiar(b) {
+  try {
+    await navigator.clipboard.writeText(CORREIO);
+    b.textContent = "Copiado";
+  } catch {
+    b.textContent = CORREIO; // sem permissão de copiar, mostra o endereço
+  }
+}
+$("#papel").maxLength = LIMITE;
+$("#papel").oninput = () => {
+  clearInterval(maquina);
+  anotar();
+};
+function responder(i) {
+  ent.abrir(i);
+  $("#resp").textContent = PERGUNTAS[i].r;
 }
 
 // ---------- âncoras: rótulos em HTML presos a pontos da cena ----------
@@ -640,12 +812,31 @@ const nova = (grupo, pos, html, cls = "", dono) => {
     n: ancs.filter((x) => x.grupo === grupo).length,
   });
 };
-ANCORAS.provas.forEach(([o, p, t]) =>
-  nova("provas", p, `<button data-caso="${o}">${t}</button>`, "", o),
+ANCORAS.projetos.forEach(([o, p, t]) =>
+  nova("projetos", p, `<button data-caso="${o}">${t}</button>`, "", o),
 );
 ANCORAS.marcos.forEach(([p, a, t]) =>
   nova("marcos", p, `<b>${a}</b>${t}`, "marco"),
 );
+function mostrarLiga(times, jogo) {
+  const p = $("#liga");
+  if (!times) {
+    if (p) p.textContent = "A API não respondeu agora. Tente daqui a pouco.";
+    return;
+  }
+  times.forEach((t) =>
+    nova("liga", t.pos, `<b>${t.pontos}</b>${t.time}`, "time"),
+  );
+  if (!p || !jogo) return;
+  const quando = new Date(jogo.matchDate).toLocaleString("pt-BR", {
+    day: "numeric",
+    month: "long",
+    hour: "2-digit",
+    minute: "2-digit",
+    timeZone: "America/Sao_Paulo",
+  });
+  p.textContent += ` Próximo jogo: ${jogo.homeTeam} x ${jogo.awayTeam}, ${quando}.`;
+}
 let apontado = null;
 
 // ---------- o que dá para mexer ----------
@@ -658,15 +849,24 @@ const MEXE = {
     () => mexer.acender(),
     () => alvoP.y > 0.5,
   ],
-  notebook: ["Abrir o terminal", () => ir("dev/terminal")],
-  pasta: ["Escrever para mim", () => (location.href = EM)],
+  notebook: [
+    () => (visita === "trabalho" ? "Fazer uma pergunta" : "Abrir o terminal"),
+    () => ir(visita === "trabalho" ? "trabalho/perguntas" : "codigo/terminal"),
+  ],
+  pasta: [
+    "Escrever para mim",
+    () => {
+      ir("trabalho/contato");
+      abrirCarta();
+    },
+  ],
 };
 const pode = (n) => MEXE[n] && (MEXE[n][2]?.() ?? true);
 const rotulo = (n) =>
   typeof MEXE[n][0] === "function" ? MEXE[n][0]() : MEXE[n][0];
 function agir(n) {
   if (pode(n)) MEXE[n][1]();
-  $$("[data-mexe]").forEach((b) => {
+  $$(".ponto").forEach((b) => {
     b.querySelector("span").textContent = rotulo(b.dataset.mexe);
   });
 }
@@ -692,7 +892,7 @@ ancs.forEach((a) => {
     });
   }
 });
-const grupoAlto = (x) => x.grupo === "provas" && x.n === 1;
+const grupoAlto = (x) => x.grupo === "projetos" && x.n === 1;
 const q = new THREE.Vector3();
 function projetar(v) {
   q.copy(v).project(camera);
@@ -729,7 +929,7 @@ function mostrar(n) {
   $("#insp pre").textContent = (window.FONTES ?? {})[n] ?? "";
 }
 function inspecionar() {
-  if (visita !== "dev" || idx) return;
+  if (visita !== "codigo" || idx) return;
   const cx = $("#caixa");
   if (!preso && moveu) {
     moveu = false;
@@ -801,21 +1001,29 @@ const pertoDaBola = () => {
 function alvoAtual() {
   if (!mexer || !dentroCanvas || zoom) return null;
   const ps = VISITAS[visita].paradas[idx];
-  if (noMuseu) {
+  if (ps.forma) {
     raio.setFromCamera(ptr, camera);
-    const a = museu.alvo(raio);
+    const a = futebol.alvo(raio);
     if (!a) return null;
     return {
       dica: a.dica,
       faz() {
-        if (a.que === "placar") museu.virar();
-        if (a.que !== "placa" || ps.nome !== "Desafio") return;
-        const m = museu.escolher(a.placa);
+        const m = a.que === "carta" && futebol.escolher(a.carta);
         if (m) $("#quiz").textContent = m;
       },
     };
   }
-  if (["Código", "Malha", "Terminal"].includes(ps.nome)) return null;
+  if (ps.nome === "Perguntas") {
+    raio.setFromCamera(ptr, camera);
+    const uv = raio.intersectObject(obj.tela, true)[0]?.uv,
+      faz = ent.alvo(uv);
+    return faz ? { faz } : null;
+  }
+  if (ps.nome === "Terminal")
+    return {
+      faz: () => $("#linha").focus({ preventScroll: true }),
+    };
+  if (["Objetos", "Malha"].includes(ps.nome)) return null;
   if (pertoDaBola())
     return { dica: "Mais um toque", faz: () => mexer.chutar(camera) };
   const n = donoSob(),
@@ -826,7 +1034,7 @@ function alvoAtual() {
       dica: $(`[data-dono=${n}] b`).textContent,
       faz: () => ir(e[1]),
     };
-  if (ps.anc === "provas" && CASOS[n])
+  if (ps.anc === "projetos" && CASOS[n])
     return { n, dica: "Ver de perto", faz: () => abrirCaso(n) };
   return pode(n) ? { n, dica: rotulo(n), faz: () => agir(n) } : null;
 }
@@ -839,8 +1047,8 @@ function tocavel() {
   else if (dentroCanvas) apontado = a?.n ?? null;
   document.body.style.cursor = arrasto?.andou ? "grabbing" : a ? "pointer" : "";
   const d = $("#dica");
-  d.classList.toggle("on", !!a && fino);
-  if (a) d.textContent = a.dica;
+  d.classList.toggle("on", !!a?.dica && fino);
+  if (a?.dica) d.textContent = a.dica;
   d.style.transform = `translate(${((ptr.x + 1) / 2) * innerWidth + 18}px,${((1 - ptr.y) / 2) * innerHeight + 20}px)`;
   $$("[data-dono]").forEach((b) =>
     b.classList.toggle("aceso", b.dataset.dono === apontado),
@@ -851,7 +1059,7 @@ const fino = matchMedia("(hover:hover)").matches;
 // arrastar olha em volta; de perto, gira a maquete ou o estádio
 let arrasto = null;
 addEventListener("pointerdown", (e) => {
-  if (e.target.closest?.("button,a,input,aside,header,footer")) return;
+  if (e.target.closest?.("button,a,input,textarea,aside,header,footer")) return;
   arrasto = {
     x: e.clientX,
     y: e.clientY,
@@ -869,9 +1077,10 @@ addEventListener("pointermove", (e) => {
   if (!arrasto.andou) return;
   arrasto.px = e.clientX;
   arrasto.py = e.clientY;
+  if (zoom === "pasta") return;
   if (zoom) obj[zoom].rotation.y += dx * 0.01;
-  else if (noMuseu && VISITAS[visita].paradas[idx].nome === "Camp Nou")
-    museu.girar(dx * 0.006);
+  else if (VISITAS[visita].paradas[idx].forma === "estadio")
+    futebol.girar(dx * 0.006);
   else {
     const k = 1.7 / innerWidth;
     olhar3.x = Math.max(-0.75, Math.min(0.75, olhar3.x + dx * k));
@@ -897,11 +1106,13 @@ addEventListener("pointermove", (e) => {
 document.addEventListener("click", (e) => {
   if (e.target.closest("button,a,aside,header,footer,input")) return;
   if (performance.now() - acabouArrasto < 60) return;
+  if (zoom === "pasta")
+    return caderno.voando() || $("#papel").focus({ preventScroll: true });
   if (zoom) return fecharCaso();
   ptr.set((e.clientX / innerWidth) * 2 - 1, 1 - (e.clientY / innerHeight) * 2);
   raio.setFromCamera(ptr, camera);
   dentroCanvas = true;
-  if (visita === "dev" && !idx) {
+  if (visita === "codigo" && !idx) {
     moveu = true;
     const era = preso;
     preso = null;
@@ -930,7 +1141,7 @@ let antes = performance.now(),
 const emPe = () => Math.max(0, Math.min(1, (1.25 - camera.aspect) / 0.75));
 
 function quadro(agora) {
-  const dt = Math.min(0.05, (agora - antes) / 1000);
+  const dt = Math.min(0.05, (agora - antes) / 1000) * (window.RITMO ?? 1); // RITMO: os testes param a cena
   antes = agora;
   T += dt;
   window.TEMPO = T; // os testes esperam pelo relógio da cena
@@ -943,24 +1154,9 @@ function quadro(agora) {
   const i = Math.min(n - 1, Math.floor(prog)),
     j = Math.min(n - 1, i + 1),
     f = prog - i;
-  let a = ps[i],
+  const a = ps[i],
     b = ps[j],
     k = sv(Math.max(0, Math.min(1, (f - 0.12) / 0.76)));
-  let escuro = 0,
-    dm = !!a.museu,
-    passagem = false;
-  if (!a.museu && b.museu) {
-    passagem = true;
-    dm = f > 0.5;
-    escuro = 1 - Math.min(1, Math.abs(f - 0.5) / 0.16);
-    if (!dm) {
-      b = { p: [0, 2.7, 1.5], m: [0, 8, 1.3], v: 50 };
-      k = sv(Math.min(1, f / 0.5));
-    } else {
-      a = { ...b, p: [b.p[0], b.p[1] - 5, b.p[2] + 0.4] };
-      k = sv((f - 0.5) / 0.5);
-    }
-  }
   A.copy(V(...a.p)).lerp(B.copy(V(...b.p)), k);
   C1.copy(V(...a.m)).lerp(C2.copy(V(...b.m)), k);
   let v = a.v + (b.v - a.v) * k;
@@ -974,13 +1170,27 @@ function quadro(agora) {
       e * (ra[1] + (rb[1] - ra[1]) * k);
     C1.z -= e * (ra[1] + (rb[1] - ra[1]) * k);
   }
-  if (visita === "dev") {
+  if (visita === "codigo") {
     A.z += inspec.explode * 1.7;
     A.y += inspec.explode * 0.3;
     C1.y += inspec.explode * 0.5;
   }
-  if (zoom && obj[zoom] && visita === "recrutador") {
-    const c = ANCORAS.provas.find((x) => x[0] === zoom)[1];
+  if (zoom === "pasta") {
+    // de cima, com a folha em pé na tela; no voo, o olhar acompanha o avião
+    A.copy(FOLHA).add(
+      leve ? C2.set(0.035, 0.66, 0.2) : C2.set(0.035, 0.5, 0.27),
+    );
+    C1.copy(FOLHA).add(C2.set(0, 0, leve ? 0.075 : 0.035));
+    v = leve ? 36 : 42;
+    if (caderno.voando()) {
+      // a câmera desce para trás do avião e vai com ele até a janela
+      const w = caderno.segue(),
+        q = caderno.onde();
+      A.lerp(C2.copy(FOLHA).add(B.set(-0.06, 0.42, 0.85)), w);
+      C1.lerp(C2.copy(q).add(B.set(0, 0.02, 0)), w);
+    }
+  } else if (zoom && obj[zoom] && visita === "trabalho") {
+    const c = ANCORAS.projetos.find((x) => x[0] === zoom)[1];
     A.copy(V(c[0] + 1.25, c[1] + (leve ? 0 : 0.18), 1.2));
     C1.copy(V(c[0], c[1] + (leve ? 0 : 0.22), leve ? 0.5 : 0.8));
     v = 40;
@@ -996,23 +1206,18 @@ function quadro(agora) {
       v -= 3;
     }
   }
-  v += Math.sin(Math.PI * k) * (passagem ? 0 : 5); // abre a lente no meio do caminho
-  v += emPe() * (a.museu || dm ? 14 : 24);
+  v += Math.sin(Math.PI * k) * 5; // abre a lente no meio do caminho
+  v += emPe() * 24;
   ptrS.lerp(ptr, 1 - Math.exp(-dt * 3));
   const chegando = T - tVisita;
-  const sol = passagem
-      ? 14
+  const sol = caderno.voando()
+      ? 6
       : tVisita === 0 && chegando < 4
         ? 1.3
-        : chegando < 2.2 || visita === "entrada"
+        : chegando < 2.2 || visita === "entrada" || zoom === "pasta"
           ? 2.4
           : 5,
     e = calmo ? 1 : 1 - Math.exp(-dt * sol);
-  if (dm !== noMuseu) {
-    cam.p.copy(A);
-    cam.m.copy(C1);
-    noMuseu = dm;
-  }
   cam.p.lerp(A, e);
   cam.m.lerp(C1, e);
   cam.v += (v - cam.v) * e;
@@ -1028,9 +1233,7 @@ function quadro(agora) {
   camera.quaternion.premultiply(giroY.setFromAxisAngle(CIMA, olhar3.sx));
   camera.updateProjectionMatrix();
   camera.updateMatrixWorld();
-  $("#preto").style.opacity = Math.max(0, escuro);
 
-  const ant = mPeso.clone();
   mPeso.lerp(alvoP, calmo ? 1 : 1 - Math.exp(-dt * 2.4));
   const dom =
     ORDEM[
@@ -1038,9 +1241,12 @@ function quadro(agora) {
     ];
   if (ambientes[dom] && sala.environment !== ambientes[dom])
     sala.environment = ambientes[dom];
+  penumbra.value +=
+    ((futebol?.ativa() ? 0.13 : 1) - penumbra.value) * (1 - Math.exp(-dt * 2));
   sala.environmentIntensity =
-    0.95 * Math.max(0.1, Math.max(mPeso.x, mPeso.y, mPeso.z) * 1.6 - 0.6);
-  void ant;
+    0.95 *
+    penumbra.value *
+    Math.max(0.1, Math.max(mPeso.x, mPeso.y, mPeso.z) * 1.6 - 0.6);
   for (const nome in obj) {
     const o = obj[nome],
       z = inicial[nome];
@@ -1063,6 +1269,7 @@ function quadro(agora) {
         y += nome === "tapete" ? ex * 0.12 : ex * (0.2 + c.y * 0.6);
       }
     }
+    if (nome === "cadeira" && ps[idx].forma) dx += 1.7; // dá lugar ao palco
     if (nome === "bola" && mexer.bola.solta) continue;
     o.position.x += (z.x + dx - o.position.x) * (1 - Math.exp(-dt * 9));
     o.position.z += (z.z + dz - o.position.z) * (1 - Math.exp(-dt * 9));
@@ -1072,7 +1279,7 @@ function quadro(agora) {
   if (obj.cadeira)
     obj.cadeira.visible = !(
       leve &&
-      visita === "recrutador" &&
+      visita === "trabalho" &&
       prog > 1.3 &&
       prog < 2.6
     ); // de pé, ela tapa a parede
@@ -1084,7 +1291,7 @@ function quadro(agora) {
   );
   const g = ps[parada].anc;
   ancs.forEach((x) => {
-    const lig = carregou && x.grupo === g && assenta && !zoom && !noMuseu;
+    const lig = carregou && x.grupo === g && assenta && !zoom;
     x.d.classList.toggle("on", lig);
     if (!lig) return;
     const [px, py] = projetar(x.pos);
@@ -1096,12 +1303,7 @@ function quadro(agora) {
   });
   pontosVivos.forEach((b) => {
     const n = b.dataset.mexe,
-      lig =
-        assenta &&
-        !zoom &&
-        !noMuseu &&
-        pode(n) &&
-        !(n === "bola" && mexer.bola.solta);
+      lig = assenta && !zoom && pode(n) && !(n === "bola" && mexer.bola.solta);
     b.classList.toggle("on", lig);
     if (!lig) return;
     C2.copy(centro[n]).add(obj[n].position).sub(inicial[n]);
@@ -1121,16 +1323,21 @@ function quadro(agora) {
   term.anima(dt);
   inspecionar();
   tocavel();
-  if (noMuseu && museu) {
-    raio.setFromCamera(ptrS, camera);
-    museu.iluminar(raio);
-    museu.anima(T, dt);
-    r.toneMappingExposure = 1.25;
-    r.render(museu.cena, camera);
-  } else {
-    r.toneMappingExposure = 1.15 + mPeso.x * 0.2;
-    r.render(sala, camera);
-  }
+  caderno.anima(dt);
+  ent.anima(dt);
+  teclas.forEach((t) => {
+    t.material.opacity *= Math.exp(-dt * 5);
+    t.visible = t.material.opacity > 0.02;
+  });
+  raio.setFromCamera(ptrS, camera);
+  futebol?.anima(
+    dt,
+    fino && dentroCanvas ? raio : null,
+    r.domElement.height,
+    camera.fov,
+  );
+  r.toneMappingExposure = 1.15 + mPeso.x * 0.2;
+  r.render(sala, camera);
   requestAnimationFrame(quadro);
 }
 let carregou = false;

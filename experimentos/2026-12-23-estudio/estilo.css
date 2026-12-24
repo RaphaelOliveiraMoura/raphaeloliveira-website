@@ -8,10 +8,10 @@
   --luz: #ffc27a;
   --sai: cubic-bezier(0.16, 1, 0.3, 1);
 }
-body[data-visita="recrutador"] {
+body[data-visita="trabalho"] {
   --luz: #ffb98a;
 }
-body[data-visita="dev"] {
+body[data-visita="codigo"] {
   --luz: #8fbcff;
 }
 body[data-visita="futebol"] {
@@ -91,7 +91,7 @@ body:before {
     linear-gradient(to top, #0a0705e6, #0a070500 26%),
     radial-gradient(ellipse 70% 80% at 0% 78%, #0a0705c4 0, #0a070500 74%);
 }
-body[data-visita="recrutador"]:before {
+body[data-visita="trabalho"]:before {
   background:
     linear-gradient(to bottom, #0a0705a0, #0a070500 17%),
     linear-gradient(to top, #0a0705e6, #0a070500 26%),
@@ -109,20 +109,13 @@ body[data-visita]:has(section.claro.on):before {
     linear-gradient(to top, #0a0705e6, #0a070500 24%);
 }
 body[data-parada="terminal"]:before,
+body[data-parada="perguntas"]:before,
+body:has(#carta:not([hidden])):before,
 body:has(#caso:not([hidden])):before {
   background:
     linear-gradient(to bottom, #0a0705a0, #0a070500 17%),
     linear-gradient(to top, #0a0705f0 4%, #0a070500 30%);
 }
-#preto {
-  z-index: 1;
-  position: fixed;
-  inset: 0;
-  background: #000;
-  opacity: 0;
-  pointer-events: none;
-}
-
 #carga {
   position: fixed;
   inset: 0;
@@ -550,6 +543,9 @@ body[data-visita="entrada"]:before {
   transition: color 0.3s;
   text-shadow: 0 1px 8px #000;
 }
+#passos span {
+  white-space: nowrap;
+}
 #passos i {
   width: 12px;
   height: 12px;
@@ -815,32 +811,169 @@ body:has(.ponto:hover) #dica {
   background: #fff;
 }
 
+#caso > img {
+  display: block;
+  width: calc(100% + 72px);
+  height: 190px;
+  margin: -34px -36px 26px;
+  object-fit: cover;
+  object-position: 50% 20%;
+  border-radius: 28px 28px 0 0;
+}
+#caso > img + .x {
+  background: #14100dc7;
+}
+
+/* o projeto de verdade: a tela real leva até ele */
+.tela {
+  flex: none;
+  margin-top: 26px;
+  width: min(370px, 100%);
+  display: grid;
+  overflow: hidden;
+  border-radius: 20px;
+  background: #14100dd9;
+  text-decoration: none;
+  box-shadow: 0 24px 60px #0008;
+}
+.tela img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16/9;
+  object-fit: cover;
+  object-position: 50% 0;
+  transition: transform 1.2s var(--sai);
+}
+.tela span {
+  position: relative;
+  display: grid;
+  padding: 13px 18px 15px;
+  background: #14100d;
+  color: #d9d0c4;
+  font-size: 15px;
+  transition:
+    background 0.3s,
+    color 0.3s;
+}
+.tela b {
+  font-size: 18px;
+  font-weight: 620;
+  color: #fff;
+  transition: color 0.3s;
+}
+.tela:hover img {
+  transform: scale(1.05);
+}
+.tela:hover span,
+.tela:hover b {
+  background: var(--luz);
+  color: #16110c;
+}
+.anc.time {
+  font-size: 15px;
+  line-height: 1.25;
+  text-shadow: 0 1px 8px #000;
+}
+.anc.time b {
+  display: block;
+  font-size: 26px;
+  font-weight: 640;
+  font-stretch: 118%;
+  letter-spacing: -0.03em;
+}
+
+/* caderno */
+#carta {
+  position: fixed;
+  z-index: 9;
+  inset: auto 0 0;
+  padding: 0 var(--lat) 30px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  transition: opacity 0.4s;
+}
+#carta.foi {
+  opacity: 0;
+  pointer-events: none;
+}
+#carta .chips,
+#carta .bts {
+  margin: 0;
+}
+#carta .chips button {
+  font: 550 16px Archivo;
+  padding: 13px 20px;
+  background: #14100dc7;
+}
+#carta .chips button:hover {
+  background: #fff;
+}
+#carta .bt {
+  background: var(--luz);
+}
+#carta .bt:hover {
+  background: #fff;
+}
+#carta .bt.l {
+  background: #14100dc7;
+}
+#carta .bt:disabled {
+  background: #14100dc7;
+  color: #a89d8f;
+  cursor: default;
+}
+#carta p {
+  text-shadow: 0 1px 10px #000;
+}
+#carta .x {
+  position: fixed;
+  right: var(--lat);
+  top: 84px;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  display: grid;
+  place-content: center;
+  background: #14100dc7;
+}
+#carta .x:hover {
+  background: #fff;
+  color: #16110c;
+}
+body:has(#carta:not([hidden])) #barra {
+  opacity: 0;
+  visibility: hidden;
+}
+
 /* terminal */
 section.term {
   align-items: center;
   padding-bottom: 128px;
 }
-#cmd {
-  width: min(520px, 100%);
-}
-#linha {
-  width: 100%;
-  height: 50px;
-  padding: 0 24px;
+/* o campo existe para o teclado, mas quem mostra o texto é o notebook ou o caderno */
+.fantasma {
+  position: fixed;
+  left: 50%;
+  top: 30%;
+  width: 2px;
+  height: 24px;
+  padding: 0;
   border: 0;
-  border-radius: 99px;
-  background: #0b0f17d9;
-  box-shadow: inset 0 0 0 1.5px #8fbcff80;
-  font: 16px var(--mono);
+  opacity: 0;
+  resize: none;
+  font-size: 16px;
+  pointer-events: none !important;
   user-select: text;
   -webkit-user-select: text;
 }
-#linha::placeholder {
-  color: #aab6ca;
-}
-#linha:focus {
-  outline: 0;
-  box-shadow: inset 0 0 0 2px var(--luz);
+@media (hover: hover) {
+  section.term .chips {
+    display: none;
+  }
 }
 .chips {
   display: flex;
@@ -985,6 +1118,23 @@ input[type="range"]::-moz-range-thumb {
   white-space: nowrap;
 }
 
+@media (max-height: 760px) and (min-width: 901px) {
+  .tela {
+    grid-template-columns: 130px 1fr;
+    margin-top: 18px;
+  }
+  .tela img {
+    height: 100%;
+    aspect-ratio: auto;
+  }
+  .tela span {
+    align-content: center;
+  }
+  h1,
+  h2 {
+    font-size: clamp(33px, 7.4vh, 56px);
+  }
+}
 @media (max-width: 900px) {
   header {
     padding: 14px 20px;
@@ -1077,6 +1227,49 @@ input[type="range"]::-moz-range-thumb {
     transform: none;
     padding: 24px;
     border-radius: 24px;
+  }
+  #caso > img {
+    width: calc(100% + 48px);
+    height: 120px;
+    margin: -24px -24px 18px;
+    border-radius: 24px 24px 0 0;
+  }
+  .tela {
+    grid-template-columns: 112px 1fr;
+    margin-top: 16px;
+    border-radius: 16px;
+  }
+  .tela img {
+    height: 100%;
+    aspect-ratio: auto;
+  }
+  .tela span {
+    padding: 10px 14px;
+    font-size: 14px;
+    align-content: center;
+  }
+  .tela b {
+    font-size: 16px;
+  }
+  .anc.time {
+    white-space: normal;
+    width: 62px;
+    font-size: 12px;
+  }
+  .anc.time b {
+    font-size: 18px;
+  }
+  #carta {
+    padding: 0 16px 20px;
+    gap: 10px;
+  }
+  #carta .chips button {
+    padding: 10px 14px;
+    font-size: 15px;
+  }
+  #carta .x {
+    top: 14px;
+    right: 14px;
   }
   #caso dl {
     margin-top: 16px;

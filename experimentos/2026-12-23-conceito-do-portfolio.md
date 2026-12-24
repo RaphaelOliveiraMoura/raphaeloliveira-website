@@ -3,7 +3,7 @@ titulo: "Conceito novo do portfólio"
 pergunta: "Qual conceito de abertura dá ao portfólio o impacto do Camp Nou 3D sem deixar de parecer profissional?"
 status: rodando
 aguarda: raphael
-proximo_passo: "Raphael anda pelo protótipo do estúdio (http://raphaelserver.tail26c7d4.ts.net:5310) já com os objetos interativos e a interface nova, e diz o que ainda falta de imersão e qual ideia quer na visita do dev; faltam dele um resultado publicável da nata.house ou do Boticário e o PDF do currículo"
+proximo_passo: "Raphael anda pelo protótipo do estúdio (http://raphaelserver.tail26c7d4.ts.net:5310) e diz se os textos novos, o caderno, a entrevista no notebook e o Camp Nou em pontos ficaram como queria; faltam dele um resultado publicável da nata.house ou do Boticário e o PDF do currículo; depois, medir num celular de verdade"
 aberto_em: 2026-12-23
 atualizado: 2026-12-23
 sessoes: [94954abf-ef3a-4c72-99b2-a3e391810b80]
@@ -85,3 +85,15 @@ chega naquela imagem: isso é o passo seguinte, com um quadro no Blender e um pr
   na parede, com um pino que corre com a câmera. Tipografia: Archivo larga no lugar da serifada.
   Física simulada 400 vezes sem a bola sair da sala. Com a placa ocupada por outra sessão, a maior parte da
   conferência foi por software; quadros por segundo em celular de verdade seguem sem medida.
+- **2026-12-23, retorno do Raphael:** "Quero contratar" não serve, porque ninguém entra declarando isso; o caderno
+  deve abrir numa animação antes do e-mail; o notebook não precisa de campo de texto; na visita de trabalho a tela
+  dele deve mostrar algo para esse público; o museu ficou pesado, quer algo mais leve que mostre os projetos reais.
+- **2026-12-23, rodada 6:** a entrada pergunta por onde começar e as opções dizem o conteúdo, não quem a pessoa é
+  (Meu trabalho, Por trás do código, Futebol; links antigos continuam valendo). O caderno abre, recebe o texto
+  digitado e, ao enviar, a folha vira avião, sai pela janela e só então abre o e-mail pronto (`caderno.js`). O
+  notebook recebe o teclado direto e, em Trabalho, vira uma entrevista com cinco perguntas (`entrevista.js`, só fatos
+  do currículo). O museu saiu: o Camp Nou é uma nuvem de 32 mil pontos tirada do modelo e dos assentos de verdade
+  (`pontos.py`, 262 KB no lugar de 17 MB), e os mesmos pontos viram a tabela da La Liga (uma ficha por ponto) e o ano
+  da carta no desafio. Cada projeto leva ao site real por um cartão com a tela dele.
+  Conferido por software (a placa estava com outra sessão): navegação, carta, cartas do desafio com mouse e toque, e
+  telas de celular. Falta medir quadros por segundo desta versão.

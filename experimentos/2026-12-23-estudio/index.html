@@ -9,14 +9,13 @@
     <title>Raphael de Oliveira Moura, engenheiro de software</title>
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Geist+Mono:wght@400;500&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Geist+Mono:wght@400;500&family=Caveat:wght@500;600&display=swap"
       rel="stylesheet"
     />
     <link rel="stylesheet" href="estilo.css" />
   </head>
   <body data-visita="entrada">
     <canvas id="c" aria-hidden="true"></canvas>
-    <div id="preto"></div>
     <div id="carga">
       <p>Raphael de Oliveira Moura</p>
       <div><i></i></div>
@@ -24,8 +23,8 @@
     <header>
       <a href="#" id="nome">Raphael de Oliveira Moura</a>
       <nav aria-label="Visitas">
-        <button data-ir="recrutador">Contratar</button
-        ><button data-ir="dev">Dev</button
+        <button data-ir="trabalho">Trabalho</button
+        ><button data-ir="codigo">Código</button
         ><button data-ir="futebol">Futebol</button>
       </nav>
     </header>
@@ -54,6 +53,12 @@
     </footer>
     <aside id="caso" aria-live="polite" hidden></aside>
     <aside id="insp" hidden></aside>
+    <textarea
+      id="papel"
+      class="fantasma"
+      aria-label="Seu recado para o Raphael"
+    ></textarea>
+    <aside id="carta" hidden></aside>
     <div id="caixa" hidden><span></span></div>
     <script type="module" src="app.js"></script>
   </body>

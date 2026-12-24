@@ -1,9 +1,12 @@
 // O notebook de verdade: um terminal desenhado na tela da cena, que manda na sala.
-const COL = 62,
-  LIN = 13;
-
-export function criarTerminal({ canvas, textura, mandar }) {
+export function criarTerminal({ canvas, textura, mandar, leve }) {
+  // no celular a tela é pequena: menos colunas e letra maior
+  const COL = leve ? 34 : 62,
+    PX = leve ? 48 : 28,
+    ALT = leve ? 72 : 45,
+    LIN = leve ? 9 : 15;
   const g = canvas.getContext("2d");
+  let ligado = false;
   let linhas = [],
     fila = [],
     digitado = "",
@@ -37,7 +40,7 @@ export function criarTerminal({ canvas, textura, mandar }) {
       "lampada     acende ou apaga",
       "bola        chuta a bola",
       "cadeira     gira a cadeira",
-      "contratar   vai direto ao ponto",
+      "contato     fala comigo",
       "limpar      limpa a tela",
     ],
     quem: () => [
@@ -68,9 +71,9 @@ export function criarTerminal({ canvas, textura, mandar }) {
       mandar("cadeira");
       return ["Girando."];
     },
-    contratar: () => {
-      setTimeout(() => mandar("contratar"), 900);
-      return ["Boa decisão. Indo para o contato."];
+    contato: () => {
+      setTimeout(() => mandar("contato"), 900);
+      return ["Abrindo o caderno."];
     },
     limpar: () => {
       linhas = [];
@@ -79,13 +82,15 @@ export function criarTerminal({ canvas, textura, mandar }) {
   };
 
   function pintar() {
+    if (!ligado) return;
     const { width: w, height: h } = canvas;
     g.fillStyle = "#0b0f17";
     g.fillRect(0, 0, w, h);
-    g.font = "500 28px 'Geist Mono', monospace";
+    g.textAlign = "left";
+    g.font = `500 ${PX}px 'Geist Mono', monospace`;
     const tudo = [...linhas.slice(-(LIN - 1)), `>${digitado}`];
     tudo.forEach((l, i) => {
-      const y = 62 + i * 45;
+      const y = PX * 2.2 + i * ALT;
       const eu = l[0] === ">",
         erro = l[0] === "*";
       if (eu) {
@@ -93,20 +98,31 @@ export function criarTerminal({ canvas, textura, mandar }) {
         g.fillText("~", 40, y);
       }
       g.fillStyle = eu ? "#fff" : erro ? "#ffb27d" : "#b9c4d6";
-      g.fillText(eu || erro ? l.slice(1) : l, eu ? 74 : 40, y);
+      g.fillText(eu || erro ? l.slice(1) : l, eu ? 40 + PX * 1.2 : 40, y);
       if (i === tudo.length - 1 && (pisca || !ativo)) {
         g.fillStyle = "#8fbcff";
-        g.fillRect(78 + g.measureText(digitado).width, y - 24, 14, 31);
+        const x = 44 + PX * 1.2 + g.measureText(digitado).width;
+        g.fillRect(x, y - PX * 0.86, PX / 2, PX * 1.1);
+        if (dica && !digitado) {
+          g.fillStyle = "#7d8ba3";
+          g.fillText("ajuda", x + PX, y);
+        }
       }
     });
     textura.needsUpdate = true;
   }
-  const quebrar = (l) => l.match(new RegExp(`.{1,${COL}}`, "g")) ?? [""];
-  linhas = ["Terminal do estúdio. Digite ajuda.", ""];
+  const quebrar = (l) =>
+    l.match(new RegExp(`.{1,${COL}}(?:\\s|$)|.{1,${COL}}`, "g")) ?? [""];
+  linhas = [leve ? "Toque na tela e digite." : "Pode digitar.", ""];
+  let dica = true;
   pintar();
   document.fonts?.load("500 28px 'Geist Mono'").then(pintar);
 
   return {
+    ligar(v) {
+      ligado = v;
+      pintar();
+    },
     digitar(t) {
       digitado = t.slice(0, COL - 6);
       pisca = true;
@@ -114,6 +130,8 @@ export function criarTerminal({ canvas, textura, mandar }) {
       pintar();
     },
     rodar(t) {
+      if (!t.trim() && dica) t = "ajuda"; // Enter na sugestão apagada aceita a sugestão
+      dica = false;
       const [nome, ...r] = t
         .trim()
         .toLowerCase()
@@ -143,6 +161,7 @@ export function criarTerminal({ canvas, textura, mandar }) {
       pintar();
     },
     anima(dt) {
+      if (!ligado) return;
       relogio += dt;
       if (fila.length && relogio > 0.045) {
         relogio = 0;

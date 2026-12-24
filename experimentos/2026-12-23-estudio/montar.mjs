@@ -1,5 +1,5 @@
 // Monta o protótipo em assets/conceitos/estudio/web. Da raiz: node experimentos/2026-12-23-estudio/montar.mjs
-// Antes: baixar-pecas.py, scripts/vistas-janela.sh e estudio.py -- --gravar. O Camp Nou vem do repo campnou-3d ao lado.
+// Antes: baixar-pecas.py, scripts/vistas-janela.sh, estudio.py -- --gravar e pontos.py. O Camp Nou vem do repo campnou-3d ao lado.
 import {
   copyFileSync,
   existsSync,
@@ -18,7 +18,7 @@ const aqui = "experimentos/2026-12-23-estudio/",
   W = M + "web/",
   C = "../campnou-3d/public/";
 const ALCANCE = 6;
-for (const d of ["draco", "campnou"]) mkdirSync(W + d, { recursive: true });
+for (const d of ["draco", "telas"]) mkdirSync(W + d, { recursive: true });
 const velho = (de, para) =>
   !existsSync(para) || statSync(de).mtimeMs > statSync(para).mtimeMs;
 await Promise.all(
@@ -57,8 +57,11 @@ await Promise.all(
 );
 for (const [a, b] of [
   [M + "estudio.glb", "estudio.glb"],
-  [C + "modelo/campnou.glb", "campnou/campnou.glb"],
-  [C + "modelo/assentos.bin", "campnou/assentos.bin"],
+  [M + "pontos.bin", "pontos.bin"],
+  ...["campnou", "api", "momento", "ibirite"].map((x) => [
+    `${aqui}telas/${x}.webp`,
+    `telas/${x}.webp`,
+  ]),
   ...["draco_decoder.js", "draco_decoder.wasm", "draco_wasm_wrapper.js"].map(
     (x) => [C + "draco/" + x, "draco/" + x],
   ),
