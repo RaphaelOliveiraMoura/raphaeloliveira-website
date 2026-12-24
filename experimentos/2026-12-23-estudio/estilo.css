@@ -739,8 +739,9 @@ body:has(.ponto:hover) #dica {
   position: fixed;
   z-index: 9;
   right: var(--lat);
-  top: 50%;
-  transform: translateY(-54%);
+  bottom: 106px;
+  max-height: calc(100svh - 190px);
+  overflow: auto;
   width: min(440px, calc(100vw - 40px));
   padding: 34px 36px 36px;
   border-radius: 28px;
@@ -755,7 +756,7 @@ body:has(.ponto:hover) #dica {
 @keyframes entra {
   from {
     opacity: 0;
-    transform: translate(50px, -54%);
+    transform: translateX(50px);
   }
 }
 #caso h3 {
@@ -814,11 +815,14 @@ body:has(.ponto:hover) #dica {
 #caso > img {
   display: block;
   width: calc(100% + 72px);
-  height: 190px;
+  height: clamp(70px, calc(100svh - 740px), 190px);
   margin: -34px -36px 26px;
   object-fit: cover;
   object-position: 50% 20%;
   border-radius: 28px 28px 0 0;
+}
+#caso > img[src*="campnou"] {
+  object-position: 50% 62%;
 }
 #caso > img + .x {
   background: #14100dc7;
@@ -1118,7 +1122,19 @@ input[type="range"]::-moz-range-thumb {
   white-space: nowrap;
 }
 
-@media (max-height: 760px) and (min-width: 901px) {
+@media (max-height: 780px) and (min-width: 901px) {
+  #caso > img {
+    display: none;
+  }
+  #caso {
+    padding: 24px 32px 26px;
+  }
+  #caso dl {
+    margin-top: 16px;
+  }
+  #caso .bts {
+    margin-top: 18px;
+  }
   .tela {
     grid-template-columns: 130px 1fr;
     margin-top: 18px;
