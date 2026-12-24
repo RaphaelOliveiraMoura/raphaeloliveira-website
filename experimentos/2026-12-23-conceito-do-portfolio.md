@@ -1,13 +1,13 @@
 ---
 titulo: "Conceito novo do portfólio"
 pergunta: "Qual conceito de abertura dá ao portfólio o impacto do Camp Nou 3D sem deixar de parecer profissional?"
-status: rodando
-aguarda: raphael
-proximo_passo: "Raphael valida a versão simples (porta 5310, /simples), testa no celular dele, decide se o Nexus fica na estante e autoriza a publicação. Para o recado chegar: senha de app do Gmail nas variáveis RECADO_SMTP_USER e RECADO_SMTP_SENHA da Vercel"
+status: deu-certo
+aguarda: nada
+proximo_passo: ""
 aberto_em: 2026-12-23
 atualizado: 2026-12-24
 sessoes: [94954abf-ef3a-4c72-99b2-a3e391810b80]
-resultado_em: ""
+resultado_em: README.md
 ---
 
 # Conceito novo do portfólio
@@ -181,3 +181,11 @@ chega naquela imagem: isso é o passo seguinte, com um quadro no Blender e um pr
   simples (`/simples`, que também aparece sem 3D ou sem JavaScript), uma página por projeto com link, metadados, dados
   estruturados, sitemap, ícones e imagens de compartilhamento. O caderno envia por `/api/recado`, com o e-mail de quem visita como
   caminho de reserva. Testado em Chrome sem tela, com o envio simulado; faltam um envio de verdade e um celular de verdade.
+- **2026-12-24, publicado:** com o ok do Raphael, o site novo foi ao ar em www.raphaeloliveira.dev. O teste de ponta a ponta passou
+  contra o endereço público. O sitemap já estava cadastrado no Search Console.
+
+## Resultado
+
+Deu certo: o estúdio em 3D com três visitas virou o site oficial em 2026-12-24. A escolha é do Raphael, rodada a rodada, e ainda
+não há número de público que a confirme. O que mora onde está no README do repo; o que falta (ligar o envio do recado, testar em
+celular de verdade e traduzir) está no roadmap da frente, no Nexus.
