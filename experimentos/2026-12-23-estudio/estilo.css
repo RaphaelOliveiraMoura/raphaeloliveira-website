@@ -834,6 +834,20 @@ body[data-parada="carreira"] #vari {
   font-size: clamp(30px, 2.7vw, 40px);
   padding-right: 44px;
 }
+#caso .promo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--luz);
+}
+#caso .promo svg {
+  width: 17px;
+  height: 17px;
+  stroke-width: 2.4;
+}
 #caso .abas {
   display: flex;
   gap: 4px;
@@ -865,11 +879,11 @@ body[data-parada="carreira"] #vari {
 #fundo.on {
   opacity: 1;
 }
-/* na h, a câmera chega perto do quadro antes de a foto tomar a tela */
-body[data-vari="h"] #fundo.on {
+/* nos cartazes, a câmera chega perto do quadro antes de a foto tomar a tela */
+body[data-vari="cartaz"] #fundo.on {
   transition-delay: 0.45s;
 }
-body[data-vari="h"] #caso.cheia {
+body[data-vari="cartaz"] #caso.cheia {
   animation-delay: 0.6s;
   animation-fill-mode: backwards;
 }
@@ -1546,9 +1560,7 @@ input[type="range"]::-moz-range-thumb {
   body[data-parada="carreira"] #caso .abas {
     margin-top: 12px;
   }
-  body[data-vari="d"] .anc.marco span,
-  body[data-vari="h"] .anc.marco span,
-  body[data-vari="e"] .anc.marco span {
+  body[data-vari="cartaz"] .anc.marco button span {
     display: none;
   }
   #fundo img {

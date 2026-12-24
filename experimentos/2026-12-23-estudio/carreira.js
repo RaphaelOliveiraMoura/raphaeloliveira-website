@@ -74,6 +74,7 @@ export const EMPRESAS = {
         nome: "Desenvolvedor",
         quando: "Julho de 2019 a fevereiro de 2020",
         breve: "2019 a 2020",
+        promo: "Efetivação em julho de 2019",
         itens: [APRENDIZADO, CHATBOTS],
       },
       {
@@ -102,6 +103,7 @@ export const EMPRESAS = {
         nome: "Tech Lead",
         quando: "Outubro de 2022 a julho de 2024",
         breve: "2022 a 2024",
+        promo: "Promoção em outubro de 2022",
         itens: LIDERANCA_NATA,
       },
       {
@@ -128,6 +130,7 @@ export const EMPRESAS = {
         nome: "Tech Lead",
         quando: "Desde dezembro de 2026",
         breve: "desde dez. de 2026",
+        promo: "Promoção em dezembro de 2026",
         itens: LIDERANCA_GB,
       },
       {

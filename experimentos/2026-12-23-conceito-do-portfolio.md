@@ -3,7 +3,7 @@ titulo: "Conceito novo do portfólio"
 pergunta: "Qual conceito de abertura dá ao portfólio o impacto do Camp Nou 3D sem deixar de parecer profissional?"
 status: rodando
 aguarda: raphael
-proximo_passo: "Raphael escolhe a versão da carreira na parada Carreira (porta 5310, ?carreira=b, d, e, f, g ou h) e aprova os textos; só então os commits vão para o GitHub. Depois, medir num celular de verdade e aliviar o peso da página"
+proximo_passo: "Raphael escolhe entre crachás (leque, vira, corrente) e quadros (letreiro, cartaz) na porta 5310, ?carreira=<nome>, parada Carreira, e aprova os textos. Antes de publicar: confirmar o uso das marcas, sobretudo a do Grupo Boticário. Depois, medir num celular de verdade"
 aberto_em: 2026-12-23
 atualizado: 2026-12-24
 sessoes: [94954abf-ef3a-4c72-99b2-a3e391810b80]
@@ -116,3 +116,10 @@ chega naquela imagem: isso é o passo seguinte, com um quadro no Blender e um pr
   3D em prateleiras, que giram na mão. F: a foto toma a tela. G: crachás pendurados no fio, que balançam e viram. H: os quadros
   da D, e entrar em um abre a tela cheia da F. As cinco fotos (uma por cargo) saíram do Codex, pela `scripts/imagens-carreira.sh`,
   com o estilo no próprio script. Recomendada: H.
+- **2026-12-24, retorno do Raphael:** seguir só com crachás e quadros, usando a marca real das empresas; crachás agrupados por
+  empresa e com as promoções à vista.
+- **2026-12-24, rodada 10:** cinco versões com os logos dos sites oficiais (`scripts/marcas-carreira.sh`; os arquivos ficam fora do
+  git). Leque: dois crachás no mesmo cordão. Vira: um cargo de cada lado. Corrente: o cargo inicial pende do atual, com a
+  plaquinha da promoção no meio. Letreiro: logo em relevo e uma plaqueta por cargo. Cartaz: dois quadros por empresa, o da
+  promoção maior, que abrem em tela cheia. As fotos com modelos do site do Boticário ficaram de fora, pelo direito de imagem.
+  Os crachás são desenho nosso: não copiam o crachá funcional de nenhuma empresa. Maquetes, fio e tela cheia saíram do código.

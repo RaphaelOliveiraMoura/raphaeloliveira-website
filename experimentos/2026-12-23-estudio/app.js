@@ -11,7 +11,7 @@ import { criarEntrevista, PERGUNTAS } from "./entrevista.js";
 import { criarFutebol } from "./futebol.js";
 import { criarVista, iluminar, penumbra, peso } from "./luz.js";
 import { criarMexer } from "./mexer.js";
-import { criarParede } from "./parede.js";
+import { CARTAZES, criarParede, VERSOES } from "./parede.js";
 import { criarTerminal } from "./terminal.js";
 
 const $ = (s) => document.querySelector(s),
@@ -720,18 +720,12 @@ function abrirCaso(k) {
     `${c.img ? `<img src="telas/${c.img}.webp" alt="Tela do ${c.nome}" width="640" height="400">` : ""}<button class="x" aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h3>${c.nome}</h3><p class="num">${c.numero}</p><p class="leg">${c.legenda}</p><dl><dt>Problema</dt><dd>${c.problema}</dd><dt>Decisão</dt><dd>${c.decisao}</dd></dl><div class="bts">${c.link ? `<a class="bt" href="${c.link}" target="_blank" rel="noopener">Ver no ar</a>` : ""}<button class="bt l" data-caso="${prox}">${CASOS[prox].nome} ${SETA}</button></div>`;
   $("#caso").hidden = false;
 }
-// a carreira por empresa, em seis versões para escolher: ?carreira=b (fio), d (quadros), e (maquetes), f (tela cheia), g (crachás), h (o quadro abre em tela cheia)
-const VERSOES = ["b", "d", "e", "f", "g", "h"];
-const cheia = () => vari === "f" || vari === "h";
+// a carreira por empresa, em cinco versões para escolher: ?carreira=leque, vira, corrente, letreiro ou cartaz
 let vari = new URLSearchParams(location.search).get("carreira");
-if (!VERSOES.includes(vari)) vari = "d";
+if (!VERSOES.includes(vari)) vari = VERSOES[0];
+const cheia = () => vari === "cartaz";
 const parede = criarParede({ sala, base, leve });
 let cargoAberto = 0;
-const FOTO = {
-  kukac: ["kukac", "kukac"],
-  nata: ["nata-lead", "nata-dev"],
-  boticario: ["gb-lead", "gb-dev"],
-};
 function trocarVari(v) {
   vari = v;
   document.body.dataset.vari = v;
@@ -739,11 +733,9 @@ function trocarVari(v) {
     b.setAttribute("aria-pressed", String(b.dataset.vari === v)),
   );
   history.replaceState({}, "", `?carreira=${v}${location.hash}`);
-  parede.trocar(v === "h" ? "d" : v);
-  if (cheia())
-    Object.values(FOTO)
-      .flat()
-      .forEach((n) => (new Image().src = `telas/carreira-${n}.webp`));
+  parede
+    .trocar(v)
+    .catch((e) => console.error("a parede da carreira não carregou", e));
   if (EMPRESAS[zoom]) abrirEtapa(zoom, cargoAberto);
 }
 // a foto da empresa toma a tela, e a troca de cargo passa de uma para a outra
@@ -754,10 +746,11 @@ function fundo(nome) {
   f.dataset.nome = nome;
   const i = new Image();
   i.alt = "";
-  i.src = `telas/carreira-${nome}.webp`;
+  i.src = `marcas/cartaz-${nome}.webp`;
   f.append(i);
   while (f.children.length > 2) f.firstChild.remove();
 }
+const SOBE = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>`;
 const SETA_VOLTA = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>`;
 const FECHAR = `<button class="x" aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`;
 function abrirEtapa(k, cargo = 0) {
@@ -784,7 +777,7 @@ function abrirEtapa(k, cargo = 0) {
       )
       .join(
         "",
-      )}</div><p class="leg">${g.quando}</p>${LISTA([...g.itens, ...tec])}`;
+      )}</div><p class="leg">${g.quando}</p>${g.promo ? `<p class="promo">${SOBE}${g.promo}</p>` : ""}${LISTA([...g.itens, ...tec])}`;
     html += `<div class="bts fixo">${vizinha(-1)}${vizinha(1)}</div>`;
   }
   const naAba = document.activeElement?.matches("[role=tab]");
@@ -793,7 +786,7 @@ function abrirEtapa(k, cargo = 0) {
   olhar3.x = olhar3.y = 0;
   if (x) parede.fechar();
   else parede.abrir(k, cargo);
-  fundo(!x && cheia() ? FOTO[k][cargo] : null);
+  fundo(!x && cheia() ? CARTAZES[k][cargo] : null);
   $("#caso").innerHTML = html;
   $("#caso").classList.toggle("cheia", !x && cheia());
   if (naAba) $("#caso [aria-selected=true]")?.focus();
@@ -909,19 +902,6 @@ const nova = (grupo, pos, html, cls = "", dono) => {
 ANCORAS.projetos.forEach(([o, p, t]) =>
   nova("projetos", p, `<button data-caso="${o}">${t}</button>`, "", o),
 );
-// a legenda de cada empresa muda de lugar conforme a versão: em cima do fio ou embaixo do quadro e da prateleira
-const EMBAIXO = {
-  d: {
-    kukac: [-2.32, 1.03],
-    nata: [-1.0, 1.26],
-    boticario: [0.68, 1.55],
-  },
-  e: {
-    kukac: [-2.32, 0.95],
-    nata: [-1.0, 1.15],
-    boticario: [0.62, 1.37],
-  },
-};
 for (const [k, e] of Object.entries(EMPRESAS)) {
   const [a, b] = [e.marcos[0].p, e.marcos.at(-1).p];
   nova(
@@ -930,13 +910,7 @@ for (const [k, e] of Object.entries(EMPRESAS)) {
     `<button data-etapa="${k}"><b>${e.curto}</b><span>${e.faixa}</span></button>`,
     "marco",
   );
-  Object.assign(ancs.at(-1), {
-    etapa: k,
-    disco: k === "boticario",
-    baixo: Object.fromEntries(
-      Object.entries(EMBAIXO).map(([v, o]) => [v, V(-3.9, ...o[k])]),
-    ),
-  });
+  ancs.at(-1).etapa = k;
 }
 function mostrarLiga(times, jogo) {
   const p = $("#liga");
@@ -1248,7 +1222,7 @@ document.addEventListener("click", (e) => {
   if (zoom === "pasta")
     return caderno.voando() || $("#papel").focus({ preventScroll: true });
   if (EMPRESAS[zoom]) {
-    // tocar no crachá aberto vira o verso; tocar em outra peça vai até ela
+    // tocar na peça aberta troca de cargo; tocar em outra vai até ela
     ptr.set(
       (e.clientX / innerWidth) * 2 - 1,
       1 - (e.clientY / innerHeight) * 2,
@@ -1256,9 +1230,8 @@ document.addEventListener("click", (e) => {
     raio.setFromCamera(ptr, camera);
     const p = parede.alvo(raio);
     if (p) {
-      if (p.k !== zoom || (p.cargo !== cargoAberto && p.k !== "kukac"))
-        abrirEtapa(p.k, p.cargo);
-      else parede.virar(p.k, p.cargo);
+      const mesma = p.k === zoom && p.cargo === cargoAberto;
+      abrirEtapa(p.k, mesma ? 1 - cargoAberto : p.cargo);
       return;
     }
   }
@@ -1350,16 +1323,7 @@ function quadro(agora) {
     v = 40;
   } else if (EMPRESAS[zoom]) {
     v = 44;
-    if (
-      !parede.camera(zoom, cargoAberto, camera.aspect, v + emPe() * 24, A, C1)
-    ) {
-      // no fio, enquadra o trecho que pertence à empresa
-      const ms = EMPRESAS[zoom].marcos,
-        y = (ms[0].p[1] + ms.at(-1).p[1]) / 2,
-        z = (ms[0].p[2] + ms.at(-1).p[2]) / 2;
-      A.copy(V(-1.5, y + (leve ? 0 : 0.4), 1.72));
-      C1.copy(V(-4, y + (leve ? 0 : 0.72), z - (leve ? 0.86 : 0.05)));
-    }
+    parede.camera(zoom, cargoAberto, camera.aspect, v + emPe() * 24, A, C1);
   }
   if (visita === "entrada" && leve) C1.y -= 0.42;
   if (visita === "entrada") {
@@ -1461,18 +1425,18 @@ function quadro(agora) {
       carregou &&
       x.grupo === g &&
       assenta &&
-      (!zoom || (x.etapa === zoom && vari === "b"));
+      !zoom &&
+      (!x.etapa || !!parede.legenda(x.etapa));
     x.d.classList.toggle("on", lig);
     if (!lig) return;
-    const baixo = x.baixo?.[vari === "h" ? "d" : vari],
-      [px, py] = projetar(baixo ?? x.pos);
-    if (baixo) {
-      x.d.style.transform = `translate(${px}px,${py}px) translate(-50%,${leve ? 0 : 4}px)`;
+    const lugar = x.etapa && parede.legenda(x.etapa);
+    if (lugar) x.pos.copy(V(-3.9, ...lugar));
+    const [px, py] = projetar(x.pos);
+    if (lugar) {
+      x.d.style.transform = `translate(${px}px,${py}px) translate(-50%,${vari === "cartaz" ? "0" : "-100%"})`;
       return;
     }
-    x.d.style.transform = x.etapa
-      ? `translate(${px}px,${py}px) translate(-50%,calc(-100% - ${x.disco ? (leve ? (zoom ? 46 : 22) : zoom ? 72 : 58) : leve ? 12 : 20}px))`
-      : `translate(${px}px,${py}px) translate(-50%,calc(-100% - ${leve && grupoAlto(x) ? 82 : 30}px))`;
+    x.d.style.transform = `translate(${px}px,${py}px) translate(-50%,calc(-100% - ${leve && grupoAlto(x) ? 82 : 30}px))`;
     x.d.classList.toggle("alto", leve && grupoAlto(x));
   });
   pontosVivos.forEach((b) => {

@@ -9,6 +9,8 @@ import {
   writeFileSync,
 } from "node:fs";
 import { createRequire } from "node:module";
+
+import { montarMarcas } from "./marcas.mjs";
 const exige = createRequire(process.cwd() + "/package.json");
 const sharp = exige("sharp");
 const esbuild = createRequire(exige.resolve("vite") + "/../")("esbuild");
@@ -69,15 +71,7 @@ for (const [a, b] of [
   [aqui + "estilo.css", "estilo.css"],
 ])
   copyFileSync(a, W + b);
-// as fotos da carreira vêm de scripts/imagens-carreira.sh
-for (const n of ["kukac", "nata-dev", "nata-lead", "gb-dev", "gb-lead"]) {
-  const de = `${A}carreira/${n}.png`;
-  if (existsSync(de))
-    await sharp(de)
-      .resize(1600)
-      .webp({ quality: 82 })
-      .toFile(`${W}telas/carreira-${n}.webp`);
-}
+await montarMarcas(sharp, `${A}carreira/marcas/`, W);
 // o inspetor mostra o trecho do estudio.py que criou cada objeto
 const py = readFileSync(aqui + "estudio.py", "utf8"),
   fontes = {},
