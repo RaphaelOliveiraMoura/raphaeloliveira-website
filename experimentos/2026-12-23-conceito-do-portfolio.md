@@ -3,7 +3,7 @@ titulo: "Conceito novo do portfólio"
 pergunta: "Qual conceito de abertura dá ao portfólio o impacto do Camp Nou 3D sem deixar de parecer profissional?"
 status: rodando
 aguarda: raphael
-proximo_passo: "Raphael escolhe a estante (nichos, baixa, escada, metal, suspensa) na porta 5310, ?estante=<nome>, paradas Projetos e Carreira, e aprova os textos. Depois da escolha: modelar a estante no Blender e gravar a luz de novo (placa livre), confirmar o uso das marcas antes de publicar e medir num celular de verdade"
+proximo_passo: "Raphael confere a estante com a luz definitiva na porta 5310 (paradas Projetos e Carreira) e aprova os textos dos projetos e da carreira. Depois: confirmar o uso das marcas, medir num celular de verdade, aliviar o peso e publicar"
 aberto_em: 2026-12-23
 atualizado: 2026-12-24
 sessoes: [94954abf-ef3a-4c72-99b2-a3e391810b80]
@@ -140,3 +140,9 @@ chega naquela imagem: isso é o passo seguinte, com um quadro no Blender e um pr
 - **2026-12-24, rodada 13:** a estante de seis nichos ficou como referência, com quatro novas de oito projetos: baixa (um andar e
   o tampo), escada (sobe no passo da linha de luz), metal (aberta, de ferro) e suspensa (duas tábuas). Entraram Match Moment e
   Nexus. Aparador, bancada e pedestais saíram do código. Cada maquete ganhou uma caixa invisível de toque.
+- **2026-12-24, escolha do Raphael:** a estante Baixa. As outras saíram do código, e o seletor também.
+- **2026-12-24, rodada 14:** a estante, a parede escura e as fitas de luz foram para o Blender (`estudio.py`), com as medidas num
+  arquivo só (`parede.json`), que a página também lê. A luz foi gravada duas vezes, porque no celular a estante fica 55 cm mais para
+  a esquerda. Saíram do modelo o filete de latão, o aparador e os peões, e do `montar.mjs` o remendo que apagava a sombra deles.
+  As fitas são finas e deixaram grão na luz: o `limpar-luz.py` filtra as gravações no processador, em menos de dois minutos.
+  Testado a 1280×720 (oito maquetes, crachás e botões) e em prints a 390×844; falta um celular de verdade.

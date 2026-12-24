@@ -57,20 +57,6 @@ export function criarParede({ sala, base, leve, casca }) {
   sala.add(raiz);
 
   // ---------- materiais e peças comuns ----------
-  const veio = tela(512, 128, (g, w, h) => {
-    g.fillStyle = "#5b3a22";
-    g.fillRect(0, 0, w, h);
-    for (let i = 0; i < 150; i++) {
-      const y = Math.random() * h;
-      g.strokeStyle = `rgba(${Math.random() < 0.6 ? "28,15,7" : "150,100,60"},${0.05 + Math.random() * 0.17})`;
-      g.lineWidth = 0.5 + Math.random() * 1.6;
-      g.beginPath();
-      g.moveTo(0, y);
-      g.bezierCurveTo(w * 0.3, y + 7, w * 0.7, y - 7, w, y + 3);
-      g.stroke();
-    }
-  });
-  veio.wrapS = veio.wrapT = THREE.RepeatWrapping;
   // tinta de marca: não passa pela luz da sala, para a cor sair igual à do logo
   const tinta = (map, claro = "#e6e3df") =>
     new THREE.MeshBasicMaterial({
@@ -328,8 +314,8 @@ export function criarParede({ sala, base, leve, casca }) {
   }
   const cenario = criarCenario({
     raiz,
+    sala,
     casca,
-    veio,
     latao,
     tela,
     borrao,
@@ -360,7 +346,8 @@ export function criarParede({ sala, base, leve, casca }) {
   }
   return {
     maquetes: cenario.maquetes,
-    movel: cenario.movel,
+    itens: cenario.itens,
+    desvio: cenario.desvio,
     centro: cenario.centro,
     alvo: acha,
     // onde fica o nome da empresa
@@ -406,6 +393,7 @@ export function criarParede({ sala, base, leve, casca }) {
       return true;
     },
     anima(dt, raio, ptr, visivel) {
+      cenario.anima();
       T += dt;
       if (!pronta || !visivel) return;
       sob = raio ? acha(raio) : null;

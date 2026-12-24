@@ -7,7 +7,6 @@ import { HDRLoader } from "three/addons/loaders/HDRLoader.js";
 
 import { criarCaderno, FOLHA, LIMITE } from "./caderno.js";
 import { EMPRESAS, EXTRAS, LISTA } from "./carreira.js";
-import { MOVEIS } from "./cenario.js";
 import { criarEntrevista, PERGUNTAS } from "./entrevista.js";
 import { criarFutebol } from "./futebol.js";
 import { criarVista, iluminar, penumbra, peso } from "./luz.js";
@@ -70,7 +69,7 @@ const VISITAS = {
         v: 46,
         r: [1.1, 0.2],
         nome: "Projetos",
-        html: `<h2>Três projetos por dentro</h2><p class="sub">Escolha um e veja o problema que ele tinha e o que eu decidi.</p>`,
+        html: `<h2>Oito projetos por dentro</h2><p class="sub">Escolha um e veja o problema que ele tinha e o que eu decidi.</p>`,
         cls: "chao",
         anc: "projetos",
       },
@@ -308,7 +307,7 @@ const tex = (u, luz) => {
 };
 const suf = leve ? "-m" : "",
   grupos = Object.fromEntries(
-    ["casca", "moveis", "objetos"].map((g) => [
+    ["casca", "moveis", "armario", "objetos"].map((g) => [
       g,
       ORDEM.map((e) => tex(`luz-${e}-${g}${suf}.webp`, true)),
     ]),
@@ -427,10 +426,12 @@ new GLTFLoader(ger)
     const pg = VISITAS.trabalho.paradas.find((x) => x.nome === "Perguntas");
     pg.m = par.m;
     pg.p = par.p;
-    // o filete de latão deu lugar à linha de luz: sai do desenho e do toque
-    obj.trajetoria.traverse((o) => o.layers.disableAll());
+    // no celular a estante fica noutro ponto da parede, com a luz gravada para lá
+    obj.armario.position.z -= parede.desvio;
+    inicial.armario.z -= parede.desvio;
+    centro.armario.z -= parede.desvio;
     sala.updateMatrixWorld(true);
-    entregarCasca({ malha: obj.paredes, mapas: grupos.casca });
+    entregarCasca({ malha: obj.armario, mapas: grupos.armario });
     caderno = criarCaderno({ sala, obj });
     for (const t of teclas) sala.add(t);
     mexer = criarMexer({ sala, obj, inicial, leve });
@@ -718,8 +719,7 @@ document.addEventListener("click", (e) => {
   else if (d.aba) {
     b.focus();
     abrirEtapa(zoom, +d.aba);
-  } else if (d.movel) trocarMovel(d.movel);
-  else if (d.cmd) term.rodar(d.cmd);
+  } else if (d.cmd) term.rodar(d.cmd);
   else if (d.perg) responder(+d.perg);
   else if (d.carta) sugerir(+d.carta);
   else if (b.id === "envia") enviarCarta();
@@ -769,30 +769,18 @@ let zoom = null;
 const SETA = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>`;
 function abrirCaso(k) {
   const c = CASOS[k],
-    ks = Object.keys(movel.itens),
+    ks = Object.keys(parede.itens),
     prox = ks[(ks.indexOf(k) + 1) % ks.length];
   zoom = k;
   $("#caso").innerHTML =
     `${c.img ? `<img src="telas/${c.img}.webp" alt="Tela do ${c.nome}" width="640" height="400">` : ""}<button class="x" aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h3>${c.nome}</h3><p class="num">${c.numero}</p><p class="leg">${c.legenda}</p><dl><dt>Problema</dt><dd>${c.problema}</dd><dt>Decisão</dt><dd>${c.decisao}</dd></dl><div class="bts">${c.link ? `<a class="bt" href="${c.link}" target="_blank" rel="noopener">Ver no ar</a>` : ""}<button class="bt l" data-caso="${prox}">${CASOS[prox].nome} ${SETA}</button></div>`;
   $("#caso").hidden = false;
 }
-// a estante dos projetos, em cinco versões para escolher: ?estante=nichos, baixa, escada, metal ou suspensa
 let entregarCasca;
 const casca = new Promise((ok) => (entregarCasca = ok));
 const parede = criarParede({ sala, base, leve, casca });
-let cargoAberto = 0,
-  movel = { itens: {} };
-// some do desenho e do toque
-const some = (o, x) => {
-  o.visible = !x;
-  o.traverse((m) => (x ? m.layers.disableAll() : m.layers.set(0)));
-};
-async function trocarMovel(v) {
-  document.body.dataset.movel = v;
-  $$("#movel button").forEach((b) =>
-    b.setAttribute("aria-pressed", String(b.dataset.movel === v)),
-  );
-  history.replaceState({}, "", `?estante=${v}${location.hash}`);
+let cargoAberto = 0;
+async function arrumarEstante() {
   const maquetes = await parede.maquetes;
   for (const [n, g] of Object.entries(maquetes)) {
     if (obj[n]) continue;
@@ -811,42 +799,16 @@ async function trocarMovel(v) {
     m.userData.dono = n;
     obj[n].add(m);
   }
-  const novo = await parede.movel(v);
-  if (document.body.dataset.movel !== v) return;
-  movel = novo;
-  const { d, alto, cel } = movel.olho,
-    par = VISITAS.trabalho.paradas.find((x) => x.anc === "projetos"),
-    y = parede.centro;
-  par.p = [-3.75 + d, y, 1.52];
-  par.m = [-3.75, y, alto];
-  par.r = [cel, 0];
-  some(obj.peoes, true);
-  some(obj.aparador, true);
-  for (const n of Object.keys(CASOS)) {
-    const l = movel.itens[n];
-    some(obj[n], !l);
-    if (!l) continue;
-    const [px, py, pz] = l;
+  for (const [n, [px, py, pz]] of Object.entries(parede.itens)) {
     inicial[n].set(-3.985 + pz, py, -px);
     obj[n].position.copy(inicial[n]);
     centro[n] = inicial[n].clone().setY(py + 0.1);
+    // o nome fica na borda da prateleira, embaixo da maquete
+    const { pos } = ancs.find((k) => k.dono === n);
+    pos.copy(inicial[n]);
+    pos.y -= 0.03;
+    pos.x = -3.46;
   }
-  // o nome fica na borda da prateleira, embaixo da maquete
-  for (const n of Object.keys(movel.itens)) {
-    const x = ancs.find((k) => k.dono === n);
-    x.pos.copy(inicial[n]);
-    // acima da altura do olho, o nome desce um pouco para não tapar a base da maquete
-    x.pos.y -= x.pos.y > 1.2 ? 0.1 : 0.03;
-    x.pos.x = -3.46;
-  }
-  const TROCA = [
-    /Três|Seis|Oito/,
-    { 6: "Seis", 8: "Oito" }[Object.keys(movel.itens).length],
-  ];
-  par.html = par.html.replace(...TROCA);
-  const titulo = $("section.chao h2");
-  if (titulo) titulo.innerHTML = titulo.innerHTML.replace(...TROCA);
-  if (CASOS[zoom] && !movel.itens[zoom]) fecharCaso();
 }
 const SOBE = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>`;
 const SETA_VOLTA = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>`;
@@ -1407,7 +1369,7 @@ function quadro(agora) {
     }
   } else if (zoom && obj[zoom] && visita === "trabalho") {
     // dentro da estante, o olhar entra reto, por baixo da tábua de cima
-    const [y, z, , coberto] = movel.itens[zoom] ?? [0, 0],
+    const [y, z, , coberto] = parede.itens[zoom] ?? [0, 0],
       sobe = coberto ? 0.2 : 0.52;
     A.copy(V(-2.45, y + (leve ? 0 : 0.18), z + sobe));
     C1.copy(V(-3.7, y + (leve ? 0 : 0.22), z + (leve ? -0.18 : 0.12)));
@@ -1515,7 +1477,6 @@ function quadro(agora) {
     const lig =
       carregou &&
       x.grupo === g &&
-      (g !== "projetos" || !!movel.itens[x.dono]) &&
       assenta &&
       !zoom &&
       (!x.etapa || !!parede.legenda(x.etapa));
@@ -1583,10 +1544,11 @@ function quadro(agora) {
   requestAnimationFrame(quadro);
 }
 let carregou = false;
-const pedido = new URLSearchParams(location.search).get("estante");
-trocarMovel(MOVEIS.includes(pedido) ? pedido : MOVEIS[0]).catch((e) =>
-  console.error("o móvel dos projetos não carregou", e),
-);
+const par = VISITAS.trabalho.paradas.find((x) => x.anc === "projetos");
+par.p = [-0.25, parede.centro, 1.52];
+par.m = [-3.75, parede.centro, 0.5];
+par.r = [3.4, 0];
+arrumarEstante().catch((e) => console.error("a estante não carregou", e));
 ir(location.hash.slice(1) || "entrada", false);
 mPeso.copy(alvoP);
 ger.onLoad = () => {

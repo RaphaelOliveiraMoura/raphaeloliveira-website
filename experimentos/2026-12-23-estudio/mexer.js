@@ -4,10 +4,10 @@ import * as THREE from "three";
 import { lampada, peso } from "./luz.js";
 
 const R = 0.11;
-// mesa e aparador, em coordenadas do three: [mínimo, máximo]
+// mesa e estante dos projetos, em coordenadas do three: [mínimo, máximo]
 const CAIXAS = [
   [new THREE.Vector3(-0.9, 0.71, -1.75), new THREE.Vector3(1.8, 0.76, -0.75)],
-  [new THREE.Vector3(-4, 0, -0.67), new THREE.Vector3(-3.4, 0.68, 1.77)],
+  [new THREE.Vector3(-4, 0, -2.25), new THREE.Vector3(-3.46, 0.654, 2.05)],
 ];
 const SALA = [
   new THREE.Vector3(-4 + R, R, -2.95 + R),

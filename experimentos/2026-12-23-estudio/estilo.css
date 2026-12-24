@@ -789,36 +789,6 @@ body:has(.ponto:hover) #dica {
     margin-top: 6px;
   }
 }
-/* seletor das variações: só enquanto o Raphael escolhe */
-#movel {
-  position: fixed;
-  z-index: 10;
-  top: 20px;
-  left: 50%;
-  transform: translateX(-50%);
-  display: none;
-  gap: 2px;
-  padding: 4px;
-  border-radius: 99px;
-  background: #fff;
-  color: #16110c;
-}
-body:is([data-parada="carreira"], [data-parada="projetos"]) #movel {
-  display: flex;
-}
-#movel button {
-  padding: 0 11px;
-  font-size: 14px;
-  white-space: nowrap;
-  height: 36px;
-  border-radius: 99px;
-  font-weight: 650;
-}
-#movel button[aria-pressed="true"] {
-  background: #16110c;
-  color: #fff;
-}
-
 /* projeto de perto */
 #caso {
   position: fixed;
@@ -1442,18 +1412,6 @@ input[type="range"]::-moz-range-thumb {
   }
   .anc.marco span {
     white-space: nowrap;
-  }
-  #movel {
-    top: 8px;
-    left: auto;
-    right: 12px;
-    transform: none;
-  }
-  #movel button {
-    padding: 0 6px;
-  }
-  #movel span {
-    display: none;
   }
   /* a peça aberta precisa caber entre o menu e o painel */
   body[data-parada="carreira"] #caso:has(.fixo) {
