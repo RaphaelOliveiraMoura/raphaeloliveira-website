@@ -24,7 +24,11 @@ test("o estúdio abre sem erro e sem furar a política de segurança", async ({
 }) => {
   const erros = vigiar(page);
   await abrir(page, "/");
-  await expect(page.locator("#rolo h1")).toHaveText("Por onde a gente começa?");
+  // abre direto no trabalho, com o menu à vista
+  await expect(page.locator("#rolo h1")).toHaveText(
+    "Tech Lead no Grupo Boticário",
+  );
+  await expect(page.getByRole("navigation", { name: "Visitas" })).toBeVisible();
   await expect(page.locator("[data-texto]")).toBeHidden();
   expect(erros).toEqual([]);
 });

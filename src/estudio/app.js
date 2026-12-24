@@ -42,23 +42,8 @@ const palco = (p, m, r) =>
     : { p, m, r, v: 46 };
 
 // ---------- conteúdo ----------
+const INICIO = "trabalho";
 const VISITAS = {
-  entrada: {
-    luz: "noite",
-    paradas: [
-      {
-        p: [-0.75, -2.15, 1.62],
-        m: [0.62, 1.4, 0.98],
-        v: 50,
-        nome: "Início",
-        px: ["cadeira", "luminaria"],
-        html: `<h1>Por onde a gente começa?</h1><p class="sub">Raphael de Oliveira Moura, engenheiro de software em Ibirité, na Grande BH.</p><div class="escolhas">
-        <button data-ir="trabalho" data-dono="pasta"><b>Meu trabalho</b><span>Projetos, carreira e contato</span></button>
-        <button data-ir="codigo" data-dono="notebook"><b>Por trás do código</b><span>Como esta sala foi feita</span></button>
-        <button data-ir="futebol" data-dono="bola"><b>Futebol</b><span>Camp Nou, Barça e um desafio</span></button></div><p class="miudo"><a href="/simples">Versão simples</a><a href="/privacidade">Privacidade</a><a href="https://hashord.com" target="_blank" rel="noopener">Site feito pela Hashord</a></p>`,
-      },
-    ],
-  },
   trabalho: {
     luz: "dia",
     paradas: [
@@ -68,7 +53,7 @@ const VISITAS = {
         v: 52,
         nome: "Quem sou",
         px: ["bola", "cadeira", "planta"],
-        html: `<h1>Tech Lead no Grupo Boticário</h1><p class="sub">Trabalho com arquitetura de software, desenvolvimento full stack e engenharia com IA. Programo há mais de 10 anos.</p><div class="bts"><button class="bt" data-parada="2">Ver a carreira</button><button class="bt l" data-parada="1">Ver projetos</button><button class="bt l" data-cv>Currículo</button></div>`,
+        html: `<h1>Tech Lead no Grupo Boticário</h1><p class="sub">Sou o Raphael. Programo há mais de 10 anos e trabalho com arquitetura de software, desenvolvimento full stack e engenharia com IA.</p><div class="bts"><button class="bt" data-parada="1">Projetos</button><button class="bt l" data-parada="2">Carreira</button><button class="bt l" data-cv>Currículo</button></div>`,
       },
       {
         p: [-1.2, -0.75, 1.5],
@@ -101,11 +86,11 @@ const VISITAS = {
       },
       {
         p: [-0.35, 0.42, 1.5],
-        m: [0.12, 1.32, 0.76],
+        m: [0.0, 1.32, 0.76],
         v: 48,
         nome: "Contato",
         px: ["notebook", "pasta"],
-        html: `<h2>Vamos conversar?</h2><p class="sub">Deixe um recado no caderno. Ele chega no meu e-mail.</p><div class="bts"><button class="bt" data-mexe="pasta">Abrir o caderno</button><button class="bt l" data-cv>Ver meu currículo</button><a class="bt l" href="${LI}" target="_blank" rel="noopener">LinkedIn</a></div>`,
+        html: `<h2>Vamos conversar?</h2><p class="sub">Deixe um recado no caderno. Ele chega no meu e-mail.</p><div class="bts"><button class="bt" data-mexe="pasta">Abrir o caderno</button><button class="bt l" data-cv>Currículo</button><a class="bt l" href="${LI}" target="_blank" rel="noopener">LinkedIn</a></div><p class="miudo"><a href="/simples">Versão simples</a><a href="/privacidade">Privacidade</a><a href="https://hashord.com" target="_blank" rel="noopener">Site feito pela Hashord</a></p>`,
       },
     ],
   },
@@ -150,7 +135,7 @@ const VISITAS = {
         p: [-1.4, -2.9, 1.6],
         m: [0.5, 1.3, 1.1],
         v: 52,
-        html: `<h2>Só os triângulos</h2><p class="sub">É isto que a placa de vídeo recebe.</p><div class="bts"><button class="bt l" id="mal">Ver a sala pronta</button><a class="bt" href="${GH}" target="_blank" rel="noopener">Meu GitHub</a></div>`,
+        html: `<h2>Só os triângulos</h2><p class="sub">É isto que a placa de vídeo recebe.</p><div class="bts"><a class="bt" href="${GH}" target="_blank" rel="noopener">Meu GitHub</a><button class="bt l" id="mal">Ver a sala pronta</button></div>`,
       },
     ],
   },
@@ -187,14 +172,6 @@ const VISITAS = {
     ],
   },
 };
-const ANCORAS = {
-  escolha: [
-    ["pasta", "trabalho"],
-    ["notebook", "codigo"],
-    ["bola", "futebol"],
-  ],
-};
-
 // ---------- cena ----------
 const r = new THREE.WebGLRenderer({
   canvas: $("#c"),
@@ -473,7 +450,7 @@ let mergulho = null;
 const PECA = { trabalho: "pasta", codigo: "notebook", futebol: "bola" };
 function trocar(rota) {
   if (rota === visita) return fecharCaso();
-  const troca = VISITAS[rota] && visita !== "entrada" && !calmo;
+  const troca = VISITAS[rota] && !calmo;
   if (troca) {
     if (mergulho) return;
     fecharCaso();
@@ -486,18 +463,18 @@ function trocar(rota) {
   ir(rota);
 }
 function passo(d) {
-  if (visita === "entrada") return;
   if (zoom) return fecharCaso();
   const n = VISITAS[visita].paradas.length;
   if (idx + d >= n) trocar(seguinte());
-  else if (idx + d < 0) ir("entrada");
+  else if (idx + d < 0) ir(INICIO);
   else chegar(idx + d);
 }
 function barra() {
   const ps = VISITAS[visita].paradas,
     fim = idx === ps.length - 1,
     outra = `Ir para ${MUNDOS[seguinte()]}`;
-  $("#barra").hidden = $("nav").hidden = visita === "entrada";
+  $("#barra").hidden = false;
+  $("#volta").style.visibility = visita === INICIO && !idx ? "hidden" : "";
   $("#passos").innerHTML = ps
     .map(
       (x, i) =>
@@ -510,6 +487,7 @@ function barra() {
     "aria-label",
     fim ? outra : `Próximo: ${ps[idx + 1].nome}`,
   );
+  $("#segue").classList.toggle("fim", fim);
   $("#segue span").textContent = fim ? outra : ps[idx + 1].nome;
 }
 function chegar(i) {
@@ -581,7 +559,7 @@ const quebrar = (h) =>
 function ir(rota, empurra = true) {
   const [bruta, onde] = rota.split("/"),
     pedida = ANTIGOS[bruta] ?? bruta,
-    nome = VISITAS[pedida] ? pedida : "entrada";
+    nome = VISITAS[pedida] ? pedida : INICIO;
   const cfg = VISITAS[nome],
     i = Math.max(
       0,
@@ -639,14 +617,10 @@ function ir(rota, empurra = true) {
     history.pushState(
       {},
       "",
-      nome === "entrada"
-        ? "#"
-        : `#${nome}${i ? `/${slug(cfg.paradas[i].nome)}` : ""}`,
+      `#${nome}${i ? `/${slug(cfg.paradas[i].nome)}` : ""}`,
     );
 }
-addEventListener("popstate", () =>
-  ir(location.hash.slice(1) || "entrada", false),
-);
+addEventListener("popstate", () => ir(location.hash.slice(1) || INICIO, false));
 // um gesto anda uma parada só: a roda (e a inércia do trackpad) espera silenciar antes de valer de novo
 let ultimaRoda = 0,
   ultimoPasso = 0,
@@ -694,7 +668,7 @@ document.addEventListener("click", (e) => {
   const d = b.dataset;
   if (b.id === "nome") {
     e.preventDefault();
-    ir("entrada");
+    ir(INICIO);
   } else if (d.ir) trocar(d.ir);
   else if ("cv" in d) abrirCurriculo();
   else if (d.parada) chegar(+d.parada);
@@ -743,7 +717,7 @@ addEventListener("keydown", (e) => {
     ArrowUp: -1,
     PageUp: -1,
   }[e.key];
-  if (!d || visita === "entrada" || zoom) return;
+  if (!d || zoom) return;
   e.preventDefault();
   passo(d);
 });
@@ -1204,14 +1178,7 @@ function alvoAtual() {
   if (["Objetos", "Malha"].includes(ps.nome)) return null;
   if (pertoDaBola())
     return { dica: "Mais um toque", faz: () => mexer.chutar(camera) };
-  const n = donoSob(),
-    e = visita === "entrada" && ANCORAS.escolha.find((x) => x[0] === n);
-  if (e)
-    return {
-      n,
-      dica: $(`[data-dono=${n}] b`).textContent,
-      faz: () => ir(e[1]),
-    };
+  const n = donoSob();
   if (ps.anc === "projetos" && CASOS[n])
     return { n, dica: "Ver de perto", faz: () => abrirCaso(n) };
   if (ps.anc === "marcos") {
@@ -1228,17 +1195,12 @@ function tocavel() {
   if (!olhar && !mexer.bola.solta) return;
   olhar = false;
   const a = arrasto?.andou ? null : alvoAtual();
-  if (visita === "entrada" && dentroCanvas)
-    apontado = ANCORAS.escolha.some((x) => x[0] === a?.n) ? a.n : null;
-  else if (dentroCanvas) apontado = a?.n ?? null;
+  if (dentroCanvas) apontado = a?.n ?? null;
   document.body.style.cursor = arrasto?.andou ? "grabbing" : a ? "pointer" : "";
   const d = $("#dica");
   d.classList.toggle("on", !!a?.dica && fino);
   if (a?.dica) d.textContent = a.dica;
   d.style.transform = `translate(${((ptr.x + 1) / 2) * innerWidth + 18}px,${((1 - ptr.y) / 2) * innerHeight + 20}px)`;
-  $$("[data-dono]").forEach((b) =>
-    b.classList.toggle("aceso", b.dataset.dono === apontado),
-  );
 }
 const fino = matchMedia("(hover:hover)").matches;
 
@@ -1263,8 +1225,10 @@ addEventListener("pointermove", (e) => {
   if (!arrasto) return;
   const dx = e.clientX - arrasto.px,
     dy = e.clientY - arrasto.py;
-  if (Math.hypot(e.clientX - arrasto.x, e.clientY - arrasto.y) > 7)
+  if (Math.hypot(e.clientX - arrasto.x, e.clientY - arrasto.y) > 7) {
     arrasto.andou = true;
+    $("#arraste").classList.add("foi");
+  }
   if (!arrasto.andou) return;
   arrasto.px = e.clientX;
   arrasto.py = e.clientY;
@@ -1295,8 +1259,6 @@ addEventListener("pointermove", (e) => {
   );
   moveu = true;
   olhar = true;
-  const c = e.target.closest?.("[data-dono]");
-  if (visita === "entrada") apontado = c ? c.dataset.dono : null;
 });
 document.addEventListener("click", (e) => {
   if (e.target.closest("button,a,aside,header,footer,input,details,#carga"))
@@ -1416,17 +1378,6 @@ function quadro(agora) {
     v = 44;
     parede.camera(zoom, camera.aspect, v + emPe() * 24, A, C1);
   }
-  if (visita === "entrada" && leve) C1.y -= 0.42;
-  if (visita === "entrada") {
-    // passar por uma opção já mostra a sala daquela visita
-    const e = ANCORAS.escolha.find((x) => x[0] === apontado);
-    luzDe(ORDEM.indexOf(e ? VISITAS[e[1]].luz : "noite"));
-    if (e) {
-      C1.lerp(centro[e[0]], 0.3);
-      A.lerp(centro[e[0]], 0.14);
-      v -= 3;
-    }
-  }
   if (mergulho) {
     C1.copy(centro[mergulho]);
     A.sub(C1).setLength(0.42).add(C1);
@@ -1440,7 +1391,7 @@ function quadro(agora) {
       ? 6
       : tVisita === 0 && chegando < 4
         ? 1.3
-        : chegando < 2.2 || visita === "entrada" || zoom === "pasta"
+        : chegando < 2.2 || zoom === "pasta"
           ? 2.4
           : 5,
     e = calmo ? 1 : 1 - Math.exp(-dt * sol);
@@ -1602,8 +1553,11 @@ par.p = [-0.25, parede.centro, 1.52];
 par.m = [-3.75, parede.centro, 0.5];
 par.r = [3.4, 0];
 arrumarEstante().catch((e) => console.error("a estante não carregou", e));
-ir(location.hash.slice(1) || "entrada", false);
-mPeso.copy(alvoP);
+const pedida = location.hash.slice(1);
+ir(pedida || INICIO, false);
+// quem chega sem endereço sai da cidade à noite, a do carregamento, e a sala amanhece
+if (pedida) mPeso.copy(alvoP);
+else mPeso.set(0, 1, 0);
 let pronto = false;
 ger.onLoad = () => {
   if (pronto) return;
@@ -1615,7 +1569,7 @@ ger.onLoad = () => {
     cam.p.copy(carga.olho.p);
     cam.m.copy(carga.olho.m);
     cam.v = carga.olho.v;
-    if (visita !== "entrada") cam.p.copy(V(...VISITAS[visita].paradas[idx].p));
+    if (pedida) cam.p.copy(V(...VISITAS[visita].paradas[idx].p));
     requestAnimationFrame((t) => {
       antes = t;
       quadro(t);

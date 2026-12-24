@@ -17,7 +17,8 @@ const CASCA = `<canvas id="c" aria-hidden="true"></canvas>
 <aside id="note" aria-label="Perguntas para o Raphael" inert></aside>
 <aside id="cv" aria-label="Currículo" hidden></aside><aside id="insp" hidden></aside>
 <textarea id="papel" class="fantasma" aria-label="Seu recado para o Raphael"></textarea>
-<aside id="carta" hidden></aside><div id="caixa" hidden><span></span></div>`;
+<aside id="carta" hidden></aside><div id="caixa" hidden><span></span></div>
+<p id="arraste" aria-hidden="true">${SETA("M8 8l-4 4 4 4M16 8l4 4-4 4M4 12h16")}Arraste para olhar a sala</p>`;
 
 function temPlaca() {
   try {
