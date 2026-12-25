@@ -1,12 +1,12 @@
-// Gera as imagens de compartilhamento e os ícones, com o site de pé. Da raiz:
-// node scripts/estudio/compartilhar.mjs [http://localhost:5310] ; o navegador pode vir de NAVEGADOR=<caminho>
+// Gera as imagens de compartilhamento dos projetos. Os ícones saem do favicon.mjs. Da raiz:
+// node scripts/estudio/compartilhar.mjs [--capa] [http://localhost:5310] ; o navegador pode vir de NAVEGADOR=<caminho>
 import { chromium } from "@playwright/test";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import sharp from "sharp";
 
 import { CASOS } from "../../src/estudio/projetos.js";
 
-const url = process.argv[2] ?? "http://localhost:5310",
+const args = process.argv.slice(2),
+  url = args.find((a) => a.startsWith("http")) ?? "http://localhost:5310",
   b = await chromium.launch({
     executablePath: process.env.NAVEGADOR,
     args: [
@@ -38,31 +38,19 @@ for (const c of Object.values(CASOS).filter((x) => x.link)) {
     `${SAI}${c.slug}.jpg`,
   );
 }
-const icone = `<style>${letra}body{width:512px;height:512px}div{width:512px;height:512px;display:grid;place-content:center;background:linear-gradient(140deg,#d9683d,#9c3714);color:#fff;font:700 250px/1 Archivo;font-stretch:112%;letter-spacing:-.05em}</style><div>RO</div>`;
-await p.setViewportSize({ width: 512, height: 512 });
-await p.setContent(icone);
-await p.evaluate(() => document.fonts.ready);
-const ic = await p.screenshot({ type: "png" }),
-  em = (n) => sharp(ic).resize(n, n).ensureAlpha().png().toBuffer();
-writeFileSync("public/icone-512.png", ic);
-writeFileSync("public/icone-192.png", await em(192));
-writeFileSync("src/app/icon.png", await em(96));
-writeFileSync("src/app/apple-icon.png", await em(180));
-// favicon.ico é um pacote com um png dentro
-const p48 = await em(48),
-  cab = Buffer.from([0, 0, 1, 0, 1, 0, 48, 48, 0, 0, 1, 0, 32, 0]),
-  fim = Buffer.alloc(8);
-fim.writeUInt32LE(p48.length, 0);
-fim.writeUInt32LE(22, 4);
-writeFileSync("src/app/favicon.ico", Buffer.concat([cab, fim, p48]));
-// a capa do site é a sala de verdade
+// a capa no ar é a sala de noite, escolhida em 2026-12-25. O site hoje abre de dia, e refazer trocaria a foto:
+// por isso só com --capa e o site de pé, e o alt precisa acompanhar a luz que sair
+if (!args.includes("--capa")) {
+  await b.close();
+  process.exit(0);
+}
 await p.setViewportSize({ width: 1200, height: 630 });
 await p.goto(url);
 await p.waitForFunction(() => window.PRONTO, null, { timeout: 50000 });
 await p.waitForTimeout(6000);
 await p.addStyleTag({
   content:
-    "#rolo,#pontos,#dica,#toques,header{display:none!important}.capa{position:fixed;z-index:9;left:64px;bottom:58px;color:#fff;font:500 29px/1.3 Archivo}.capa b{display:block;font:600 76px/.98 Archivo;font-stretch:118%;letter-spacing:-.045em;margin-bottom:20px}",
+    "#rolo,#pontos,#dica,#toques,#barra,#arraste,header{display:none!important}.capa{position:fixed;z-index:9;left:64px;bottom:58px;color:#fff;font:500 29px/1.3 Archivo}.capa b{display:block;font:600 76px/.98 Archivo;font-stretch:118%;letter-spacing:-.045em;margin-bottom:20px}",
 });
 await p.evaluate(() =>
   document.body.insertAdjacentHTML(

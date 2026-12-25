@@ -31,7 +31,7 @@ O site anterior está na branch `site-antigo`.
 ## Refazer a cena
 
 `npm run estudio` gera `public/estudio/` a partir das fontes do Blender em `assets/conceitos/`, que ficam fora do git. A
-ordem dos passos está no começo de `scripts/estudio/montar.mjs`. As imagens de compartilhamento e os ícones saem de
-`scripts/estudio/compartilhar.mjs`, com o site de pé.
+ordem dos passos está no começo de `scripts/estudio/montar.mjs`. As imagens de compartilhamento saem de
+`scripts/estudio/compartilhar.mjs`, e os ícones, de `scripts/estudio/favicon.mjs`, a partir do `favicon.svg` ao lado.
 
 Site feito pela [Hashord](https://hashord.com).
